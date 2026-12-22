@@ -21,6 +21,7 @@ version: 6.8
 | **개조식 자동 변환 비문** | `한다/했다/있다/이다` 무조건 삭제 규칙으로 `"높이고 있다."` → `"높이고"` 등 미완성 비문 생성 | 무조건 삭제 제거 → 문법적으로 안전한 명사형 치환 패턴만 자동 적용, 미지원 서술형은 원문 보존 후 `concise_style_violations`로 경고 |
 | **표 셀 자투리 5cm 충돌** | 좁은 표 열(<5.5cm)에도 본문과 동일한 5cm 하한을 적용해 물리적으로 통과 불가 | 본문은 `≤7자 또는 ≤5cm` 유지, **표 셀은 `≤5자 또는 ≤min(5cm, 셀 가용폭×35%)`**로 현실화 |
 | **참고자료 표 쪽나눔 무시** | 규칙 7(10pt 대용량 참고표 `page_break="1"` 분할)과 규칙 17(`body/table` 쪽나눔 금지)이 충돌해 참고표 쪽나눔이 무시됨 | 본문은 `□/○` 쪽나눔 엄수 유지, **참고자료(`reference`) 내 `table`의 `page_break="1"`은 정상 허용** 및 참고자료 표 뒤 `□` 간격(`tbl_host_h1`) 지원 |
+| **본문 장평 96%·자간 -4% 강제·검증** | 템플릿 기본값에만 의존하고 코드 강제 적용 및 자체검증 항목이 누락됨 | 본문 계층(`□/ㅇ/－/※`, `charPr 13~16·23~25`)에 **장평 96% · 자간 -4%**를 엔진에서 명시적 강제 적용하고 **`body_ratio_spacing_ok` 자체검증** 추가 |
 
 ## 0-1. v6.7 누적 변경 요약 (v6.6 대비)
 
@@ -43,7 +44,7 @@ version: 6.8
    - 작성자란은 `paraPrIDRef="23"`(배분정렬)·`charPrIDRef="11"` 서식으로 칸에 맞춰 자동 배치하며, 별도 지정이 없으면 기본 양식 **`OO처장:OOO☎0000-0000 OO팀장:OOO☎0000 담당:OOO☎0000`**로 자동 표기. (완전 공란이 필요할 때만 `"author": "NONE"` 지정)
    - **하늘색 요약 박스 최대 2줄 엄수:** 제목 바로 아래 하늘색 요약 박스(`summary`, 한컴돋움 15pt 굵게, 안전 폭 `45,600 HWPUNIT`)는 **최대 2줄 이내(공백 포함 약 55~62자 수준)**로 핵심 결론만 간결하게 작성한다. 2줄을 초과하면 엔진(`_enforce_summary_limit`)이 자동 간결화하고 자체검증(`summary_within_2_lines`)에서 확인한다.
 3. **계층 서식·괄호·연도 따옴표·단위 붙여쓰기:**
-   - `□`(HY견고딕 17pt 굵게, 번호 금지) → `ㅇ`(한컴돋움 15pt 굵게) → `－`(휴먼명조 14pt, 중요어 `**진하게**`) → `※`(한컴돋움 13pt), 본문 장평 `96%`·자간 `-4%`.
+   - `□`(HY견고딕 17pt 굵게, 번호 금지) → `ㅇ`(한컴돋움 15pt 굵게) → `－`(휴먼명조 14pt, 중요어 `**진하게**`) → `※`(한컴돋움 13pt) — **본문 전 계층 장평 `96%` · 자간 `-4%` 강제 적용** (`BODY_RATIO=96`, `BODY_SPACING=-4`, `body_ratio_spacing_ok` 자체검증).
    - **괄호 서식 통일**: 괄호 `(...)` 포함 괄호 내 글자는 **한컴돋움 12pt, 장평 85%**로 통일 적용.
    - **단위 붙여쓰기**: `만원`, `억원`, `조원`, `천원`, `만주` 등 화폐·수량 단위는 자동 붙여쓰기.
    - 휴먼명조 본문 내 2자리 연도 앞 따옴표(`'26`, `'27` 등)는 **한컴돋움 14pt**로 분리 적용.
@@ -291,6 +292,8 @@ PRE_TBL_SP_MIN_1L = 160
 PRE_TBL_SP_MIN_2L = 175
 TBL_BOTTOM_GAP_MAX_PT = 2
 DEFAULT_AUTHOR = "OO처장:OOO☎0000-0000 OO팀장:OOO☎0000 담당:OOO☎0000"
+BODY_RATIO = 96           # 본문(□·ㅇ·－·※) 장평 96% 고정
+BODY_SPACING = -4         # 본문(□·ㅇ·－·※) 자간 -4% 고정
 
 # v6.6 표 셀 규칙 상수
 CELL_FONT_MIN_HU = 1000   # 10pt 하한
@@ -1748,6 +1751,7 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
     page_break_at_body_violations = []
     h1_gaps = []
     concise_style_violations = []
+    body_ratio_spacing_violations = []
     prev_top_level = {"level": None, "next_hu": 0}
 
     def _classify_level(p_el, full_txt):
@@ -1843,6 +1847,23 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
         if lvl in ("h2", "body", "note") and pi >= 2:
             if CONCISE_ENDING_VIOLATION_RE.search(full_txt.strip()):
                 concise_style_violations.append({"level": lvl, "text": full_txt.strip()[:60]})
+
+        # v6.8: 본문 계층(□/ㅇ/－/※) 장평 96% · 자간 -4% 검증 (괄호 전용 26/27 제외)
+        if not in_ref and pi >= 2 and lvl in ("h1", "h2", "body", "note"):
+            for r in runs:
+                cid_r = str(r.attrib.get("charPrIDRef", ""))
+                t_el = r.find(f"{HP}t")
+                if t_el is None or not (t_el.text or "").strip():
+                    continue
+                if cid_r in ("26", "27"):
+                    continue
+                cm_b = char_meta.get(cid_r)
+                if cm_b and (cm_b["ratio"] != BODY_RATIO or cm_b["spacing"] != BODY_SPACING):
+                    body_ratio_spacing_violations.append({
+                        "level": lvl, "charPr": cid_r,
+                        "ratio": cm_b["ratio"], "spacing": cm_b["spacing"],
+                        "text": (t_el.text or "")[:40]
+                    })
 
         if not in_ref and pi >= 2 and lvl in ("h1", "h2", "body", "note"):
             # 표 바로 위 독립 축소 문단(< 190%)은 페이지 기본 줄간격 집계에서 제외
@@ -2085,9 +2106,11 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
         and len(empty_cell_violations) == 0
         and prvtext_not_template and hpf_title_matches
     )
-    # v6.8: v6.7 규칙 전부 + content.hpf XML 무결성 검증
+    body_ratio_spacing_ok = (len(body_ratio_spacing_violations) == 0)
+    # v6.8: v6.7 규칙 전부 + content.hpf XML 무결성 + 본문 장평 96%·자간 -4% 검증
     all_v67_rules_ok = (
         all_rules_ok
+        and body_ratio_spacing_ok
         and len(page_break_at_body_violations) == 0
         and h1_after_table_spacing_ok
         and h1_gap_range_ok
@@ -2142,6 +2165,8 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
         "mid_page_fills": mid_fills,
         "fill_94_ok": fill_94_ok,
         "hpf_xml_valid": hpf_xml_valid,
+        "body_ratio_spacing_ok": body_ratio_spacing_ok,
+        "body_ratio_spacing_violations": body_ratio_spacing_violations,
         "concise_style_violations": concise_style_violations,
         "all_v67_rules_ok": all_v67_rules_ok,
         "all_v68_rules_ok": all_v68_rules_ok,
@@ -2218,6 +2243,14 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
         b8 = re.sub(r'<hh:spacing [^/]+/>', f'<hh:spacing hangul="{t_spacing}" latin="{t_spacing}" hanja="{t_spacing}" japanese="{t_spacing}" other="{t_spacing}" symbol="{t_spacing}" user="{t_spacing}"/>', b8)
         h_str = h_str.replace(m8.group(1), b8, 1)
 
+    # v6.8: 본문 계층(□=13, ㅇ=14, ※=15, －=16) 장평 96% · 자간 -4% 명시적 강제 적용
+    for cid in ("13", "14", "15", "16"):
+        mc = re.search(rf'(<hh:charPr id="{cid}".*?</hh:charPr>)', h_str, flags=re.DOTALL)
+        if mc:
+            bc = re.sub(r'<hh:ratio [^/]+/>', f'<hh:ratio hangul="{BODY_RATIO}" latin="{BODY_RATIO}" hanja="{BODY_RATIO}" japanese="{BODY_RATIO}" other="{BODY_RATIO}" symbol="{BODY_RATIO}" user="{BODY_RATIO}"/>', mc.group(1))
+            bc = re.sub(r'<hh:spacing [^/]+/>', f'<hh:spacing hangul="{BODY_SPACING}" latin="{BODY_SPACING}" hanja="{BODY_SPACING}" japanese="{BODY_SPACING}" other="{BODY_SPACING}" symbol="{BODY_SPACING}" user="{BODY_SPACING}"/>', bc)
+            h_str = h_str.replace(mc.group(1), bc, 1)
+
     for cid in ("20", "21", "22"):
         mc = re.search(rf'(<hh:charPr id="{cid}".*?</hh:charPr>)', h_str, flags=re.DOTALL)
         if mc:
@@ -2255,9 +2288,9 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
     # 28~33: 구 8.0/8.5/9.0pt 자리 — v6.6에서는 모두 10pt로 상향(하한 10pt 보장)
     # 35/36: 10pt 일반/굵게(-4), 37/38: 10pt 일반/굵게(-10), 39/40: 12pt 일반/굵게(-10)
     cp_add = (
-        make_cp(23, 3, 1400, True, 96, -4)
-        + make_cp(24, 0, 1400, True, 96, -4)
-        + make_cp(25, 0, 1400, False, 96, -4)
+        make_cp(23, 3, 1400, True, BODY_RATIO, BODY_SPACING)
+        + make_cp(24, 0, 1400, True, BODY_RATIO, BODY_SPACING)
+        + make_cp(25, 0, 1400, False, BODY_RATIO, BODY_SPACING)
         + make_cp(26, 0, 1200, False, 85, -4)
         + make_cp(27, 0, 1200, True, 85, -4)
         + make_cp(28, 0, 1000, False, tbl_ratio, -4)
@@ -3108,6 +3141,7 @@ def build_report_hwpx(spec: dict, template_path: str, output_path: str, work_dir
             "h1_gap_range_ok": verification.get("h1_gap_range_ok"),
             "fill_94_ok": verification.get("fill_94_ok"),
             "line_spacing_rule_ok": verification.get("line_spacing_rule_ok"),
+            "body_ratio_spacing_ok": verification.get("body_ratio_spacing_ok"),
             "concise_style_violations": len(verification.get("concise_style_violations", [])),
             "page_start_levels": verification.get("page_start_levels"),
         },
@@ -3318,6 +3352,7 @@ mxoAAENvbnRlbnRzL3NlY3Rpb24wLnhtbFBLBQYAAAAACgAKAHsCAABXJgAAAAA=
 | `h1_gap_range_ok` | 규칙 16 | 모든 `□` 위 간격(첫 `□`·표 뒤 `□` 포함) 5~13pt(표 뒤는 5~15pt) |
 | `mid_page_fills` / `fill_94_ok` | 규칙 5 | 마지막 페이지 제외 중간 페이지 채움률 모두 93.0~94.8% |
 | `line_spacing_rule_ok` | 규칙 5 | 페이지별 줄간격 190~230%, 페이지 간 편차 ≤20%p |
+| `body_ratio_spacing_ok` | 규칙 3 | 본문 계층(`□/ㅇ/－/※`) 장평 96% · 자간 -4% 위반 0건 |
 | `concise_style_violations` | 규칙 18 | 서술형 종결(`～한다/했다/이다/있다/밝혔다` 등) 0건 |
 | `has_orphan_heading` / `line_limit_violations` / `unit_spacing_violations` / `paren_style_12pt_85pct_ok` | v6.5 규칙 3·4·8 | 각각 false/0건/true |
 | `all_v68_rules_ok` (호환 별칭 `all_v67_rules_ok`) | 전체 | 위 모든 항목 충족 시 true (`--verify` 종료코드 0) |
