@@ -136,8 +136,9 @@ open("일반보고서 양식.hwpx", "wb").write(base64.b64decode("".join(tpl_b64
 import hwpx_report_generator as gen
 spec = json.load(open("report_spec.json", encoding="utf-8"))
 res = gen.build_report_hwpx(spec, "일반보고서 양식.hwpx", "결과보고서.hwpx")
-print(json.dumps(res["engine_self_check_v67"], ensure_ascii=False, indent=2))
-print("all_v692_rules_ok =", res["engine_self_check_v67"].get("all_v692_rules_ok"))
+sv = res["self_verification"]
+print("all_v692_rules_ok =", sv["all_v692_rules_ok"], "| all_pages_fill_ok =", sv["all_pages_fill_ok"])
+print("body_fills =", [p["fill_percent"] for p in sv["body_pages"]])
 ```
 
 기존 `.hwpx` 파일 자체검증(CLI):
