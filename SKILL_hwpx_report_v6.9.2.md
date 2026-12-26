@@ -1,18 +1,47 @@
 ---
-name: hwpx-report-generator-v6.8
+name: hwpx-report-generator-v6.9
 description: >
-  공문서 일반보고서 HWPX 자동 생성·자체검증 올인원 스킬 (v6.8).
-  단일 마크다운 파일 내에 작성 규칙, 파이썬 생성 엔진(v6.8), 일반보고서 마스터 템플릿(Base64)을 모두 내장하여
+  공문서 일반보고서 HWPX 자동 생성·자체검증 올인원 스킬 (v6.9).
+  단일 마크다운 파일 내에 작성 규칙, 파이썬 생성 엔진(v6.9), 일반보고서 마스터 템플릿(Base64)을 모두 내장하여
   별도 ZIP 없이 이 파일 1개만으로 즉시 `.hwpx` 보고서를 생성·검증한다.
   (v6.7 = v6.6 규칙 전부 유지 + ① 표 바로 뒤 □ 위 1칸(5~13pt) 간격 보장(표 호스트 문단 next + vertpos에 prev/next 반영, 1쪽 첫 □ 포함) + ② 쪽바뀜 1순위 □·2순위 ○, － 레벨 넘김 금지 + ③ 모든 표현 개조식 간결화 및 □ 기준 페이지 맞춤 + ④ 채움률 94%·줄간격 190~230%(편차 20%p 이내)·표 위 줄 160% 축소·표 아래 0~2pt 유지 + ⑤ page_break_at_body_violations·h1_after_table_spacing_ok·h1_gap_range_ok·fill_94_ok 검증 추가)
-version: 6.8
+version: 6.9
 ---
 
-# HWPX 공문서(일반보고서) 자동 생성·자체검증 올인원 스킬 v6.8
+# HWPX 공문서(일반보고서) 자동 생성·자체검증 올인원 스킬 v6.9.2
 
-이 파일 1개에 **작성 규칙 + 파이썬 생성 엔진(`hwpx_report_generator.py` v6.8) + 일반보고서 마스터 템플릿(`일반보고서 양식.hwpx`)**이 모두 내장되어 있습니다.
+이 파일 1개에 **작성 규칙 + 파이썬 생성 엔진(`hwpx_report_generator.py` v6.9) + 일반보고서 마스터 템플릿(`일반보고서 양식.hwpx`)**이 모두 내장되어 있습니다.
 
-## 0. v6.8 보완 요약 (v6.7 감사 발견 5대 결함 수정)
+## 0-00. v6.9.2 보완 요약 (전 페이지 채움 검증 + 참고자료 내용 채우기 우선 — 2026-12-26)
+
+| 항목 | v6.9.1 | v6.9.2 |
+| --- | --- | --- |
+| **전 페이지 채움 검증** | 본문 중간 쪽(`mid_fills`)만 검사(1쪽·마지막 쪽·참고자료 누락) | **`all_body_fill_ok`·`ref_fill_ok`·`all_pages_fill_ok`·`all_v692_rules_ok` 추가** — 1쪽짜리 본문·마지막 쪽·참고자료 쪽 모두 `90.0~96.0%`(목표 `~94%`) 검증 |
+| **참고자료 채움 우선순위** | 지표(`ref_fill_recommended_ok`, 하한 85%)만 제공 | **① 내용 채우기 우선**(세부 항목·근거·관련 통계·일정 보강) → **② 그래도 부족할 때만 표 상하 간격·행 여백 일부 확장** (10pt 미만 금지·셀 줄수 등 절대 규칙 유지) |
+| **표 vs 도표 원칙** | 유지 | **표(Table) 기존 서식·검증 유지, 도표(차트·그래프)는 별도 요청 시에만 작성(자동 생성 금지)** |
+| **참고자료 배너 ↔ 첫 `□` / 이후 `□` 간격** | `3~5pt` | **배너↔첫 `□` `10pt` (`REF_BANNER_TO_H1_GAP_PT = 10`) · 2번째 이후 `□` 기본 `5pt` (`REF_H1_GAP_DEFAULT_PT = 5`)** |
+| **요약박스 줄바꿈** | 글자 기준 `lineseg` | **`KEEP_WORD` + 어절(단어) 단위 `lineseg` 동기화** (한컴·뷰어 모두 단어 중간 끊김 방지) |
+
+## 0-0. v6.9.1 보완 요약 (일일 10건 검증 1회차 — 2026-12-26)
+
+| 항목 | v6.9 | v6.9.1 |
+| --- | --- | --- |
+| **`ref_h1_gap_ok` 오탐** | 참고자료 표 직후 `pageBreak="1"` 새 쪽 `□` 간격을 `0.0pt`로 오탐 | 본문 `□`와 동일하게 `pageBreak="1"` 제외 → 오탐 해소 |
+| **참고자료 페이지 채움 기준** | 본문 페이지만 채움 목표(~94%) 관리 | **참고자료 페이지도 채움 목표(~94%)·권장 하한(85%) 안내 및 `ref_fill_recommended_ok` 지표 추가** (여백 시 내용 보강 또는 표 상하 간격 일부 확장) |
+| **표 vs 도표(차트) 원칙** | 미명시 | **표(Table)는 기존 서식·검증 규칙 유지, 도표(차트·그래프)는 별도 요청 시에만 작성(자동 생성 금지)** |
+
+## 0. v6.9 보완 요약 (가독성·참고자료·사진 삽입 양식 강화)
+
+| 구분 | v6.8 | v6.9 보완 |
+|---|---|---|
+| **`ㅇ`당 `－` 개수 제한** | 제한 없음 (`－` 나열 시 가독성 저하) | **`ㅇ`(소제목) 1개당 `－`(본문) 최대 3개 이내** 제한 (`MAX_BODY_PER_H2=3`, 4개 이상 시 `ㅇ` 분리·통합 유도, `body_per_h2_ok` 검증) |
+| **참고자료 제목 서식** | HY견고딕 14~18pt 단일 폰트 | **제목 본체 `HY중고딕 19pt`**, 부기 **괄호 `(...)`는 `한컴돋움 15pt`** 분리 적용 + **무조건 1줄 이내** 간결화·자동 맞춤 (`ref_title_style_ok` 검증) |
+| **참고자료 `□` 위 간격** | 본문 `h1_gap_pt`(5~13pt) 혼용·첫 `□` 누락 | **참고자료 첫 `□` 포함 모든 `□` 위 `3~5pt`(기본 4pt)** 전용 간격 적용(참고자료 배너 `next` + `□ prev` 연동, `ref_h1_gap_ok` 검증) |
+| **사진 삽입(2칸/3칸) 양식** | 미지원 | **`"type": "photo_grid"` 블록 신규 지원** — `사진삽입 서식.hwpx` 기반(외곽 0.12mm 실선·내부선 없음, 2칸/3칸, 하단 `<사진설명>` 1줄 `HY중고딕 12pt 굵게`) |
+| **사진 배치·크기 자동화** | 미지원 | **'글자처럼 취급' + 가운데 정렬**, 사진 비율에 따라 **셀 상하 크기 자동 조정**, **박스 내 94~97%(목표 95.5%) 채움**, **같은 그림틀 내 2~3장 동일 크기 고정** (`photo_grid_ok` 검증) |
+| **표·사진틀 뒤 `ㅇ` 위 간격** | 표·사진틀 바로 뒤 `ㅇ`(h2) 위 간격 미보장 | **`ㅇ`(소제목) 바로 위에 표(`table`) 또는 사진틀(`photo_grid`)이 있는 경우 2pt 띄움** (`tbl_host_h2` next=2pt, `h2_after_table_spacing_ok` 검증) |
+
+## 0-1. v6.8 보완 요약 (v6.7 감사 발견 5대 결함 수정)
 
 | 구분 | v6.7 결함 | v6.8 보완 |
 |---|---|---|
@@ -23,7 +52,7 @@ version: 6.8
 | **참고자료 표 쪽나눔 무시** | 규칙 7(10pt 대용량 참고표 `page_break="1"` 분할)과 규칙 17(`body/table` 쪽나눔 금지)이 충돌해 참고표 쪽나눔이 무시됨 | 본문은 `□/○` 쪽나눔 엄수 유지, **참고자료(`reference`) 내 `table`의 `page_break="1"`은 정상 허용** 및 참고자료 표 뒤 `□` 간격(`tbl_host_h1`) 지원 |
 | **본문 장평 96%·자간 -4% 강제·검증** | 템플릿 기본값에만 의존하고 코드 강제 적용 및 자체검증 항목이 누락됨 | 본문 계층(`□/ㅇ/－/※`, `charPr 13~16·23~25`)에 **장평 96% · 자간 -4%**를 엔진에서 명시적 강제 적용하고 **`body_ratio_spacing_ok` 자체검증** 추가 |
 
-## 0-1. v6.7 누적 변경 요약 (v6.6 대비)
+## 0-2. v6.7 누적 변경 요약 (v6.6 대비)
 
 | 구분 | v6.6 | v6.7 |
 |---|---|---|
@@ -35,7 +64,7 @@ version: 6.8
 
 ---
 
-## 1. 핵심 작성·서식 규칙 (v6.8)
+## 1. 핵심 작성·서식 규칙 (v6.9)
 
 1. **무결성 및 보안등급 '높음' 호환 패키징:**
    - 원본 `.hwpx` 아카이브 보존, `mimetype` 1번 엔트리 무압축(`ZIP_STORED`), `PrvImage.png` 제거, `CaretPosition` 초기화.
@@ -123,6 +152,19 @@ version: 6.8
    - `python3 hwpx_report_generator.py --verify 결과.hwpx`는 `all_v67_rules_ok`가 False면 종료코드 3으로 끝난다.
 
 
+20. **[v6.9 신규] `ㅇ`당 `－` 레벨은 3개 이내로 제한한다:**
+   - `－` 항목이 4개 이상 길게 이어지면 가독성이 떨어지므로 **소제목(`ㅇ`) 1개당 `－` 본문은 최대 3개 이내**로 작성한다. 항목이 4개 이상이면 `ㅇ` 소제목을 주제별로 2개로 나누거나 핵심 항목 3개로 통합한다. (`body_per_h2_ok` 검증)
+21. **[v6.9 신규] 참고자료 제목 서식(`HY중고딕 19pt` + 괄호 `한컴돋움 15pt`) 및 `□` 위 `3~5pt` 간격:**
+   - 참고자료 상단 박스의 제목 칸은 **`HY중고딕 19pt`**를 기본으로 하며, 부기 괄호 `(...)`가 들어가면 괄호 구간만 **`한컴돋움 15pt`**로 분리 적용한다. 제목은 반드시 **1줄 이내**로 간결하게 작성한다. (`ref_title_style_ok` 검증)
+   - 참고자료 본문의 `□` 레벨 위에는 **첫 번째 `□`를 포함해 `3~5pt`(기본 4pt)** 간격을 적용한다. (`ref_h1_gap_ok` 검증)
+22. **[v6.9 신규] 사진 삽입(`photo_grid`) 표준 양식 (2칸/3칸 기준):**
+   - 사진을 삽입할 때는 `"type": "photo_grid"` 블록을 사용하며, **2칸 또는 3칸** 기준으로 외곽선(0.12mm 실선)만 있고 내부 구분선이 없는 사진틀 양식을 적용한다.
+   - 각 사진 아래 칸에는 **`<사진설명>`** 형태로 **1줄 이내** 짧은 설명(`HY중고딕 12pt 굵게`, 가운데 정렬)을 표기한다.
+   - 첨부되는 사진은 **'글자처럼 취급'(`treatAsChar="1"`) · 가운데 정렬**로 배치하고, 사진이 셀 박스의 **94~97%(목표 95.5%)**를 채우도록 자동 크기 조정하며, **같은 그림틀 내 2장 또는 3장의 사진은 모두 동일한 크기**로 통일한다.
+   - 사진의 종횡비에 따라 사진이 들어가는 셀의 **상하 크기를 자동 조정**한다. (`photo_grid_ok` 검증)
+23. **[v6.9 신규] `ㅇ`(h2) 레벨 바로 위에 표나 사진틀이 있는 경우 2pt 띄움:**
+   - `ㅇ` 소제목 바로 위에 표(`table`) 또는 사진틀(`photo_grid`)이 배치된 경우, 표·사진틀 호스트 문단의 문단 아래 여백(`tbl_host_h2`, `next=2pt`)으로 **2pt(200 HWPUNIT)** 간격을 확보해 `ㅇ` 소제목이 표·사진틀 바닥에 붙지 않도록 한다. (`h2_after_table_spacing_ok` 검증)
+
 ---
 
 ## 2. AI 실행 방법 (단일 파일 부트스트랩)
@@ -130,7 +172,7 @@ version: 6.8
 ```python
 import re, base64, json
 
-md = open("SKILL_hwpx_report_v6.8.md", encoding="utf-8").read()
+md = open("SKILL_hwpx_report_v6.9.md", encoding="utf-8").read()
 py_code = re.search(r"<!-- EMBED_PY_START -->\n```python\n(.*?)\n```\n<!-- EMBED_PY_END -->", md, re.S).group(1)
 tpl_b64 = re.search(r"<!-- EMBED_TPL_START -->\n```text\n(.*?)\n```\n<!-- EMBED_TPL_END -->", md, re.S).group(1)
 
@@ -144,7 +186,7 @@ print(json.dumps(res, ensure_ascii=False, indent=2))
 
 ---
 
-## 3. 입력 JSON 명세(`spec`) 스키마 (v6.8)
+## 3. 입력 JSON 명세(`spec`) 스키마 (v6.9)
 
 ```json
 {
@@ -168,11 +210,20 @@ print(json.dumps(res, ensure_ascii=False, indent=2))
       "rows": [
         ["계", "0", "34,955", "단위: 백만원"]
       ]
+    },
+    {
+      "type": "photo_grid",
+      "cols": 2,
+      "items": [
+        { "path": "photo1.png", "caption": "현장 점검 모습" },
+        { "path": "photo2.jpg", "caption": "장비 시연 장면" }
+      ]
     }
   ],
   "reference": {
-    "title": "간결한 1줄 참고자료 제목(건수·금액)",
-    "compact_banner": true,
+    "title": "간결한 1줄 참고자료 제목 (부기 괄호는 한컴돋움 15pt)",
+    "h1_gap_pt": 4,
+    "compact_banner": false,
     "blocks": [
       { "type": "h1", "text": "참고 표 제목", "page_break": "1" },
       { "type": "table", "headers": ["구분", "내용"], "widths": [9000, 39800], "compact": true, "font_size_pt": 10.0, "rows": [["…", "…"]] }
@@ -181,7 +232,7 @@ print(json.dumps(res, ensure_ascii=False, indent=2))
 }
 ```
 
-### 3-1. v6.8 스펙 작성 체크리스트 (표·문단·쪽바뀜·개조식)
+### 3-1. v6.9 스펙 작성 체크리스트 (표·문단·쪽바뀜·개조식)
 
 - **표 글자 크기:** 참고자료 `compact: true` 표는 `font_size_pt: 10.0` 고정(8.0·9.0 금지 — 엔진이 10pt로 보정). 본문 표는 기본 `12.0`, 열이 많은 통계표(10열 등)는 `10.0`. 장평은 `table_ratio`/전역 `_TBL_RATIO` 80~90(기본 80) 안에서만 동작.
 - **열 폭 합계 48,800 HWPUNIT** 기준으로 배분한다. 셀 안쪽 폭 ≈ `열 폭 - 320(compact 10pt) or -1,100(본문 12pt)`. 10pt 한글 1자≈816, 12pt≈979, 영숫자≈440~540.
@@ -198,13 +249,13 @@ print(json.dumps(res, ensure_ascii=False, indent=2))
 
 ---
 
-## 4. 내장 파이썬 생성 엔진 (`hwpx_report_generator.py` v6.8)
+## 4. 내장 파이썬 생성 엔진 (`hwpx_report_generator.py` v6.9)
 
 <!-- EMBED_PY_START -->
 ```python
 #!/usr/bin/env python3
 """
-HWPX 통합 문서 생성·자체검증 엔진 v6.8 (일반보고서 REPORT + 참고자료·예답 YEDAP)
+HWPX 통합 문서 생성·자체검증 엔진 v6.9 (일반보고서 REPORT + 참고자료·예답 YEDAP)
 - v6.7 핵심 변경 (v6.6 전부 유지 +):
   A. [표 바로 뒤 □ 위 간격 보장] 표 호스트 문단의 '문단 아래(next)'에 표 아래 0~2pt + □ 위 5~13pt를 실고,
      lineseg vertpos 누적에 paraPr prev/next 간격을 반영해 — 한글·HWPX 뷰어 모두에서 표 바로 뒤 □가
@@ -247,9 +298,10 @@ HWPX 통합 문서 생성·자체검증 엔진 v6.8 (일반보고서 REPORT + �
   4. [단위 붙여쓰기 자동 정규화] '100만 원' -> '100만원', '1.73조 원' -> '1.73조원', '150억 원' -> '150억원' 등
      화폐·수량 단위 띄어쓰기를 자동으로 붙여 표기합니다.
 """
-import os, re, copy, json, zipfile, shutil, argparse
+import os, io, re, copy, json, zipfile, shutil, argparse
 import datetime
 from functools import lru_cache
+import hashlib, base64
 from xml.sax.saxutils import escape as _xml_escape
 import xml.etree.ElementTree as ET
 
@@ -309,6 +361,24 @@ SHORT_LINE_MAX_WIDTH = 14173  # 5cm = 14,173 HWPUNIT
 PAGE_BREAK_LEVELS = ("h1", "h2")          # 쪽바뀜 허용 레벨(1순위 □, 2순위 ○) — － 이하 금지
 H1_AFTER_TABLE_GAP_MIN_PT = 5             # 표 아래 0~2pt를 뺀 □ 자체 간격 하한 5pt
 H1_AFTER_TABLE_GAP_MAX_PT = H1_GAP_MAX_PT + TBL_BOTTOM_GAP_MAX_PT  # 13+2=15pt(표 아래 포함 총 간격)
+
+# v6.9 추가 규칙 상수
+MAX_BODY_PER_H2 = 3                       # ㅇ당 － 레벨 최대 3개 이내
+REF_TITLE_MAIN_PT = 19                    # 참고자료 제목: HY중고딕 19pt
+REF_TITLE_PAREN_PT = 15                   # 참고자료 제목 부기 괄호: 한컴돋움 15pt
+REF_H1_GAP_MIN_PT = 3                     # 참고자료 □ 위 간격 하한 3pt (첫 □ 포함)
+REF_H1_GAP_MAX_PT = 5                     # 참고자료 □ 위 간격 상한 5pt (첫 □ 포함)
+REF_H1_GAP_DEFAULT_PT = 5                 # 참고자료 □ 위 기본 간격 5pt (2번째 이후 □)
+REF_BANNER_TO_H1_GAP_PT = 10              # v6.9.2: 참고자료 배너 ↔ 첫 □ 간격 10pt
+ALL_PAGE_FILL_MIN_PCT = 90.0              # v6.9.2: 전 페이지(1쪽·마지막·참고) 채움 하한 90%
+ALL_PAGE_FILL_MAX_PCT = 96.0              # v6.9.2: 전 페이지 채움 상한 96%
+REF_FILL_TARGET_PCT = 94.0                # v6.9.2: 참고자료 페이지 채움 목표 94% (내용 채우기 우선)
+REF_FILL_MIN_PCT = 90.0                   # v6.9.2: 참고자료 페이지 채움 하한 90%
+PHOTO_FILL_MIN = 0.94                     # 사진 셀 채움률 하한 94%
+PHOTO_FILL_MAX = 0.97                     # 사진 셀 채움률 상한 97%
+PHOTO_FILL_TARGET = 0.955                 # 사진 셀 채움률 목표 95.5%
+PHOTO_CAPTION_H = 2407                    # 사진 캡션 행 높이 (사진삽입 서식.hwpx 기준)
+H2_AFTER_TABLE_GAP_PT = 2                 # 표·사진틀 바로 뒤 ㅇ(h2) 위 간격 2pt
 
 # 표 글자 폭 산정에 쓰는 현재 장평(%). build_report_hwpx에서 설정
 _TBL_RATIO = 80
@@ -946,9 +1016,36 @@ SUMMARY_SAFE_W = 45600
 SUMMARY_MAX_LINES = 2
 
 def _estimate_summary_line_starts(summary_text: str) -> list:
+    """v6.9.2: 요약박스 lineseg도 어절(단어) 단위 줄바꿈(KEEP_WORD)으로 계산."""
     if not summary_text:
         return [0]
-    return _estimate_line_starts(summary_text, SUMMARY_SAFE_W, 1500)
+    starts = [0]
+    cur_w = 0
+    last_sp = -1
+    i = 0
+    n = len(summary_text)
+    while i < n:
+        ch = summary_text[i]
+        cw = 1500 if ord(ch) >= 128 else (480 if ch == ' ' else 820)
+        if ch == ' ':
+            last_sp = i
+        if cur_w + cw > SUMMARY_SAFE_W and i > starts[-1]:
+            if last_sp >= starts[-1]:
+                nxt = last_sp + 1
+                while nxt < n and summary_text[nxt] == ' ':
+                    nxt += 1
+                starts.append(nxt)
+                i = nxt
+                cur_w = 0
+                last_sp = -1
+                continue
+            starts.append(i)
+            cur_w = cw
+            last_sp = -1
+        else:
+            cur_w += cw
+        i += 1
+    return starts
 
 def _enforce_summary_limit(summary_text: str, max_lines: int = SUMMARY_MAX_LINES) -> tuple:
     """제목 바로 아래 하늘색 요약 박스를 최대 2줄 이내로 검증 및 자동 간결화"""
@@ -1012,22 +1109,41 @@ def _fit_title_style(title_text: str, cell_inner_w: int = 47791) -> tuple:
     actual_lines = max(2, len(_estimate_title_line_starts(title_text, 1800, 80, -5, cell_inner_w)))
     return 1800, 80, -5, actual_lines
 
-def _fit_ref_title_style(title_text: str, cell_inner_w: int = 39800, base_h: int = 1600) -> tuple:
-    """참고자료 배너 제목 맞춤 (높이, 장평, 자간 반환) — 가독성 보호를 위해 최소 하한 12pt(1200 HWPUNIT) 유지"""
-    hangul_cnt = sum(1 for c in title_text if ord(c) >= 128)
-    ascii_cnt = len(title_text) - hangul_cnt
-    raw_w = hangul_cnt * (base_h * 1.02) + ascii_cnt * (base_h * 0.54)
-    if raw_w <= cell_inner_w:
-        return base_h, 94, -4
-    needed_ratio = int((cell_inner_w / raw_w) * 100)
-    if needed_ratio >= 80:
-        return base_h, max(80, needed_ratio), -4
-    min_ref_h = 1200  # 11pt 과도 축소 방지
-    for h in range(base_h - 100, min_ref_h - 1, -100):
-        est_w = raw_w * (h / float(base_h)) * 0.80 * 0.96
-        if est_w <= cell_inner_w:
-            return h, 80, -5
-    return min_ref_h, 80, -5
+def _split_ref_title_runs(title_text: str) -> list:
+    """v6.9: 참고자료 제목에서 일반 텍스트(cid=34, HY중고딕 19pt)와 부기 괄호(cid=41, 한컴돋움 15pt) 분리."""
+    t = " " + str(title_text).lstrip()
+    runs = []
+    for is_paren, seg in _split_paren_segments_nested(t):
+        if not seg:
+            continue
+        runs.append(("41" if is_paren else "34", seg))
+    return runs if runs else [("34", " ")]
+
+def _fit_ref_title_style(title_text: str, cell_inner_w: int = 39800, base_h: int = 1900, paren_base_h: int = 1500) -> tuple:
+    """v6.9: 참고자료 배너 제목 맞춤 — 본체 HY중고딕 19pt(1900), 부기 괄호 한컴돋움 15pt(1500) 기준 1줄 고정.
+    반환: (main_h, paren_h, ratio, spacing, est_lines)"""
+    segs = _split_paren_segments_nested(" " + str(title_text).lstrip())
+
+    def _est_w(mh, ph, ratio_pct, sp_pct):
+        r = ratio_pct / 100.0
+        sp_m = max(0.88, 1.0 + sp_pct / 100.0)
+        tot = 0.0
+        for is_p, seg in segs:
+            h = ph if is_p else mh
+            for ch in seg:
+                tot += h * (0.54 if ord(ch) < 128 else 1.02) * r * sp_m
+        return tot
+
+    if _est_w(base_h, paren_base_h, 96, -4) <= cell_inner_w:
+        return base_h, paren_base_h, 96, -4, 1
+    for r in range(95, 79, -1):
+        if _est_w(base_h, paren_base_h, r, -4) <= cell_inner_w:
+            return base_h, paren_base_h, r, -4, 1
+    for mh in range(base_h - 100, 1299, -100):
+        ph = max(1100, int(round(paren_base_h * (mh / float(base_h)) / 50.0) * 50))
+        if _est_w(mh, ph, 80, -5) <= cell_inner_w:
+            return mh, ph, 80, -5, 1
+    return 1300, 1100, 80, -5, 2
 
 def _rebalance_table_widths(headers: list, col_widths: list, tbl_char_w: int) -> list:
     widths = list(col_widths)
@@ -1233,6 +1349,102 @@ def _compute_table_layout(headers: list, rows_data: list, col_widths: list, font
     finally:
         _TBL_RATIO = prev_ratio
 
+
+# ---------------------------------------------------------
+# 4-c. v6.9 사진 삽입(2칸/3칸) 레이아웃 계산기 (사진삽입 서식.hwpx 기반)
+# ---------------------------------------------------------
+def _read_image_info(img_path: str) -> tuple:
+    """이미지 파일에서 (bytes, ext, mime, px_w, px_h) 반환. webp는 PNG로 자동 변환."""
+    ext = os.path.splitext(img_path)[1].lower().lstrip(".")
+    with open(img_path, "rb") as f:
+        raw = f.read()
+    px_w, px_h = 800, 600
+    try:
+        from PIL import Image as _PILImage
+        im = _PILImage.open(io.BytesIO(raw))
+        px_w, px_h = im.size
+        if ext not in ("png", "jpg", "jpeg", "bmp", "gif"):
+            buf = io.BytesIO()
+            im.convert("RGB").save(buf, format="PNG")
+            raw = buf.getvalue()
+            ext = "png"
+    except Exception:
+        pass
+    if ext == "jpeg":
+        ext = "jpg"
+    mime_map = {"png": "image/png", "jpg": "image/jpeg", "bmp": "image/bmp", "gif": "image/gif"}
+    return raw, ext, mime_map.get(ext, "image/png"), max(1, int(px_w)), max(1, int(px_h))
+
+def _compute_photo_grid_layout(block: dict) -> dict:
+    """2칸 또는 3칸 사진틀 레이아웃 계산:
+    - 같은 그림틀 내 모든 사진 크기 동일 (pic_w, pic_h)
+    - 박스(셀) 대비 94~97%(목표 95.5%) 채움
+    - 사진 비율에 따라 사진 셀 상하 크기(photo_row_h) 자동 조정
+    """
+    items = block.get("items") or block.get("photos") or []
+    cols = int(block.get("cols", 3 if len(items) >= 3 else 2))
+    if cols not in (2, 3):
+        cols = 3 if cols >= 3 else 2
+    total_w = int(block.get("width", 48800))
+    if cols == 2:
+        col_widths = [total_w // 2, total_w - (total_w // 2)]
+    else:
+        w3 = total_w // 3
+        col_widths = [w3, w3, total_w - 2 * w3]
+
+    min_cw = min(col_widths)
+    fill_ratio = float(block.get("fill_ratio", PHOTO_FILL_TARGET))
+    fill_ratio = max(PHOTO_FILL_MIN, min(PHOTO_FILL_MAX, fill_ratio))
+    pic_w = int(round(min_cw * fill_ratio))
+
+    # 첨부 사진들의 원본 종횡비 확인 (같은 틀 내 동일 크기)
+    aspects = []
+    loaded = []
+    for idx in range(cols):
+        it = items[idx] if idx < len(items) else {}
+        if isinstance(it, str):
+            it = {"path": it, "caption": ""}
+        p_path = it.get("path") or it.get("file") or ""
+        cap = str(it.get("caption", "")).strip()
+        if cap and not (cap.startswith("<") and cap.endswith(">")):
+            cap = f"<{cap}>"
+        elif not cap:
+            cap = "<사진 설명>"
+        info = None
+        if p_path and os.path.exists(p_path):
+            raw, ext, mime, pw, ph = _read_image_info(p_path)
+            info = {"raw": raw, "ext": ext, "mime": mime, "px_w": pw, "px_h": ph, "orig_name": os.path.basename(p_path)}
+            aspects.append(ph / float(pw))
+        loaded.append({"path": p_path, "caption": cap, "img": info})
+
+    if block.get("height_hu"):
+        pic_h = int(block["height_hu"])
+    else:
+        if block.get("aspect"):
+            asp = float(block["aspect"])
+        elif aspects:
+            asp = sum(aspects) / len(aspects)
+        else:
+            asp = 0.62
+        asp = max(0.45, min(1.35, asp))
+        pic_h = int(round(pic_w * asp))
+
+    photo_row_h = int(round(pic_h / fill_ratio))
+    cap_row_h = int(block.get("caption_height_hu", PHOTO_CAPTION_H))
+    total_h = photo_row_h + cap_row_h + 600
+    return {
+        "cols": cols,
+        "col_widths": col_widths,
+        "total_w": sum(col_widths),
+        "pic_w": pic_w,
+        "pic_h": pic_h,
+        "photo_row_h": photo_row_h,
+        "cap_row_h": cap_row_h,
+        "total_h": total_h,
+        "fill_ratio": fill_ratio,
+        "items": loaded,
+    }
+
 def _block_key(b: dict) -> str:
     return json.dumps({k: v for k, v in b.items() if not k.startswith("_")}, sort_keys=True,
                       ensure_ascii=False, default=str)
@@ -1279,6 +1491,8 @@ def _estimate_block_height_cached(bkey: str, line_sp: int, tbl_ratio: int, h1_ga
         return lines * (1300 + int(1300 * sp_factor))
     elif bt == "table":
         return _table_height_cached(bkey, int(tbl_ratio))
+    elif bt == "photo_grid":
+        return _compute_photo_grid_layout(block)["total_h"]
     return 2400
 
 def _estimate_block_height(block: dict, line_sp: int, tbl_ratio: int, h1_gap_pt: int = 0) -> int:
@@ -1342,8 +1556,13 @@ def _calc_blocks_height_on_page(blocks: list, line_sp: int, tbl_ratio: int, h1_g
             min_allowed = PRE_TBL_SP_MIN_1L if b_lines <= 1 else PRE_TBL_SP_MIN_2L
             eff_sp = min(line_sp, max(min_allowed, pre_tbl_sp))
         total += _estimate_block_height(b, eff_sp, tbl_ratio, h1_gap_pt=gap)
-        if bt == "table" and tbl_bottom_pt > 0:
-            total += tbl_bottom_pt * 100
+        if bt in ("table", "photo_grid"):
+            next_is_h2 = (bi + 1 < len(blocks) and blocks[bi + 1]["type"] == "h2"
+                          and str(blocks[bi + 1].get("page_break", "0")) != "1")
+            if next_is_h2:
+                total += max(tbl_bottom_pt, H2_AFTER_TABLE_GAP_PT) * 100
+            elif bt == "table" and tbl_bottom_pt > 0:
+                total += tbl_bottom_pt * 100
     return total
 
 def _tune_page_params_to_target(blocks: list, base_header_h: int, tbl_ratio: int,
@@ -1752,7 +1971,14 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
     h1_gaps = []
     concise_style_violations = []
     body_ratio_spacing_violations = []
-    prev_top_level = {"level": None, "next_hu": 0}
+    body_per_h2_violations = []
+    cur_h2_info = None
+    cur_h2_body_cnt = 0
+    ref_h1_gaps = []
+    ref_title_style_ok = True
+    ref_title_issues = []
+    h2_after_table_gaps = []
+    prev_top_level = {"level": None, "next_hu": 0, "is_content_table": False}
 
     def _classify_level(p_el, full_txt):
         tbl = p_el.find(f".//{HP}tbl")
@@ -1842,6 +2068,35 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
                 "prev_hu": meta["prev_hu"], "prev_next_hu": _prev_next,
                 "gap_pt": round(_gap_hu / 100.0, 1), "text": full_txt[:50]
             })
+        # v6.9: 참고자료 □ 위 간격(3~5pt, 첫 □ 포함) 기록
+        if in_ref and lvl == "h1" and p.attrib.get("pageBreak") != "1":
+            _r_prev_next = prev_top_level["next_hu"] if prev_top_level["level"] == "table" else 0
+            _r_gap_hu = meta["prev_hu"] + _r_prev_next
+            ref_h1_gaps.append({
+                "after": prev_top_level["level"],
+                "after_ref_banner": bool(prev_top_level.get("is_ref_banner")),
+                "gap_pt": round(_r_gap_hu / 100.0, 1),
+                "text": full_txt[:50]
+            })
+        # v6.9: 표·사진틀 바로 뒤 ㅇ(h2) 위 2pt 간격 기록
+        if pi >= 2 and lvl == "h2" and p.attrib.get("pageBreak") != "1" and prev_top_level.get("is_content_table"):
+            _h2_gap_hu = meta["prev_hu"] + prev_top_level["next_hu"]
+            h2_after_table_gaps.append({
+                "page": cur_p_idx, "in_ref": in_ref,
+                "gap_pt": round(_h2_gap_hu / 100.0, 1),
+                "text": full_txt[:50]
+            })
+        # v6.9: ㅇ당 － 개수 추적 (3개 이내)
+        if pi >= 2:
+            if lvl in ("h1", "h2"):
+                if cur_h2_info is not None and cur_h2_body_cnt > MAX_BODY_PER_H2:
+                    body_per_h2_violations.append({
+                        "h2": cur_h2_info, "body_count": cur_h2_body_cnt, "limit": MAX_BODY_PER_H2
+                    })
+                cur_h2_info = full_txt.strip()[:50] if lvl == "h2" else None
+                cur_h2_body_cnt = 0
+            elif lvl == "body" and cur_h2_info is not None:
+                cur_h2_body_cnt += 1
 
         # v6.7: 개조식 간결화 — 서술형 종결 검사(ㅇ/－/※)
         if lvl in ("h2", "body", "note") and pi >= 2:
@@ -1925,7 +2180,13 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
                         "tail_chars": e - s, "tail_width_hu": w, "text": full_txt[:60]
                     })
 
-        prev_top_level = {"level": lvl, "next_hu": meta["next_hu"]}
+        _is_ctbl = False
+        if tbl is not None:
+            try:
+                _is_ctbl = int(tbl.attrib.get("id", "0")) >= 1262696000
+            except ValueError:
+                _is_ctbl = False
+        prev_top_level = {"level": lvl, "next_hu": meta["next_hu"], "is_content_table": _is_ctbl, "is_ref_banner": bool(tbl is not None and "".join((t.text or "") for t in tbl.findall(f".//{HP}t")).strip().startswith("참고자료"))}
 
     if cur_h > 0:
         pg_sp = max(cur_page_body_sps) if cur_page_body_sps else actual_line_sp
@@ -1961,6 +2222,12 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
     # v6.7: 중간 페이지 94% 채움(93.0~94.8%) 검증
     mid_fills = [pm["fill_percent"] for idx, pm in enumerate(pages_metrics) if idx < len(pages_metrics) - 1]
     fill_94_ok = all(93.0 <= f <= 94.8 for f in mid_fills) if mid_fills else True
+    # v6.9.2: 전 페이지(1쪽짜리 본문·마지막 본문·참고자료 포함) 채움 검증
+    _all_body_fills = [pm["fill_percent"] for pm in pages_metrics]
+    _ref_fill_val = round((ref_h / PAGE_USABLE_H) * 100, 1) if ref_h > 0 else None
+    all_body_fill_ok = all(ALL_PAGE_FILL_MIN_PCT <= f <= ALL_PAGE_FILL_MAX_PCT for f in _all_body_fills) if _all_body_fills else True
+    ref_fill_ok = (REF_FILL_MIN_PCT <= _ref_fill_val <= ALL_PAGE_FILL_MAX_PCT) if _ref_fill_val is not None else True
+    all_pages_fill_ok = all_body_fill_ok and ref_fill_ok
 
     # v6.7: □ 위 간격(표 바로 뒤 포함) 검증
     h1_after_table_gaps = [g for g in h1_gaps if g["after_table"]]
@@ -2004,6 +2271,8 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
                 tid = 0
             if tid < 1262696000:
                 continue  # 템플릿 고정 표(제목·요약 박스·참고자료 배너)는 제외
+            if tbl.attrib.get("borderFillIDRef") == "23":
+                continue  # v6.9 사진틀(photo_grid)은 전용 photo_grid_ok 검증으로 처리
             for ri, tr in enumerate(tbl.findall(f"{HP}tr")):
                 for ci, tc in enumerate(tr.findall(f"{HP}tc")):
                     sub = tc.find(f"{HP}subList")
@@ -2095,6 +2364,120 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
     prvtext_not_template = ("HY헤드라인M" not in prv_txt and (not title_txt or title_txt[:8] in prv_txt))
     hpf_title_matches = hpf_xml_valid and ((not title_txt) or (title_txt[:12] in hpf_title_val))
 
+    # v6.9: 마지막 ㅇ 그룹의 － 개수 마감 검사
+    if cur_h2_info is not None and cur_h2_body_cnt > MAX_BODY_PER_H2:
+        body_per_h2_violations.append({
+            "h2": cur_h2_info, "body_count": cur_h2_body_cnt, "limit": MAX_BODY_PER_H2
+        })
+    body_per_h2_ok = (len(body_per_h2_violations) == 0)
+
+    # v6.9: 참고자료 □ 위 간격(3~5pt, 첫 □ 포함) 검증
+    ref_h1_gap_ok = all(
+        ((REF_BANNER_TO_H1_GAP_PT - 1.0) <= g["gap_pt"] <= (REF_BANNER_TO_H1_GAP_PT + 1.0)) if g.get("after_ref_banner")
+        else (REF_H1_GAP_MIN_PT <= g["gap_pt"] <= REF_H1_GAP_MAX_PT)
+        for g in ref_h1_gaps
+    ) if ref_h1_gaps else True
+
+    # v6.9: 참고자료 배너 제목 1줄 + HY중고딕/괄호 한컴돋움 검증
+    font_map_hangul = {}
+    for ff in h_root.findall(f".//{HH}fontface"):
+        if ff.attrib.get("lang") == "HANGUL":
+            for f_el in ff.findall(f"{HH}font"):
+                font_map_hangul[f_el.attrib.get("id")] = f_el.attrib.get("face", "")
+    char_font_map = {}
+    for cp in h_root.findall(f".//{HH}charPr"):
+        fr = cp.find(f"{HH}fontRef")
+        if fr is not None:
+            char_font_map[cp.attrib.get("id")] = font_map_hangul.get(fr.attrib.get("hangul"), "")
+
+    for p in ps:
+        tbl = p.find(f".//{HP}tbl")
+        if tbl is None:
+            continue
+        tcs = tbl.findall(f".//{HP}tc")
+        if len(tcs) >= 2:
+            b_txt = "".join((t.text or "") for t in tcs[0].iter(f"{HP}t")).strip()
+            if b_txt == "참고자료":
+                rp = tcs[1].find(f".//{HP}p")
+                if rp is not None:
+                    r_lsa = rp.find(f"{HP}linesegarray")
+                    r_segs = r_lsa.findall(f"{HP}lineseg") if r_lsa is not None else []
+                    if len(r_segs) > 1:
+                        ref_title_style_ok = False
+                        ref_title_issues.append(f"ref_title_wrapped({len(r_segs)} lines)")
+                    for rr in rp.findall(f"{HP}run"):
+                        cid_rr = str(rr.attrib.get("charPrIDRef", ""))
+                        rt_el = rr.find(f"{HP}t")
+                        rt_s = (rt_el.text or "").strip() if rt_el is not None else ""
+                        if not rt_s:
+                            continue
+                        fname = char_font_map.get(cid_rr, "")
+                        if rt_s.startswith("(") and rt_s.endswith(")"):
+                            if fname != "한컴돋움":
+                                ref_title_style_ok = False
+                                ref_title_issues.append(f"ref_paren_font={fname}")
+                        else:
+                            if fname != "HY중고딕":
+                                ref_title_style_ok = False
+                                ref_title_issues.append(f"ref_main_font={fname}")
+
+    # v6.9: 사진틀(photo_grid) 검증 — 2/3칸, 글자처럼 취급, 가운데정렬, 94~97% 채움, 동일 크기, <캡션> 1줄
+    photo_grid_violations = []
+    with zipfile.ZipFile(hwpx_path, "r") as zf_img:
+        zip_entries_set = set(zf_img.namelist())
+    for p in ps:
+        for tbl in p.iter(f"{HP}tbl"):
+            pics = list(tbl.iter(f"{HP}pic"))
+            if not pics:
+                continue
+            rc_t = int(tbl.attrib.get("rowCnt", "0"))
+            cc_t = int(tbl.attrib.get("colCnt", "0"))
+            if cc_t not in (2, 3):
+                photo_grid_violations.append({"issue": "invalid_cols", "cols": cc_t})
+            pic_sizes = []
+            trs_t = tbl.findall(f"{HP}tr")
+            if trs_t:
+                for ci, tc in enumerate(trs_t[0].findall(f"{HP}tc")):
+                    csz = tc.find(f"{HP}cellSz")
+                    cw = int(csz.attrib.get("width", "1")) if csz is not None else 1
+                    ch = int(csz.attrib.get("height", "1")) if csz is not None else 1
+                    cp = tc.find(f".//{HP}p")
+                    if cp is not None:
+                        pm = pp_meta.get(cp.attrib.get("paraPrIDRef", ""), {})
+                        if pm.get("align") != "CENTER":
+                            photo_grid_violations.append({"issue": "not_centered", "col": ci})
+                    for pic in tc.iter(f"{HP}pic"):
+                        pos_el = pic.find(f"{HP}pos")
+                        if pos_el is None or pos_el.attrib.get("treatAsChar") != "1":
+                            photo_grid_violations.append({"issue": "not_treatAsChar", "col": ci})
+                        sz_p = pic.find(f"{HP}sz")
+                        pw = int(sz_p.attrib.get("width", "0")) if sz_p is not None else 0
+                        ph = int(sz_p.attrib.get("height", "0")) if sz_p is not None else 0
+                        pic_sizes.append((pw, ph))
+                        w_ratio = pw / float(cw)
+                        h_ratio = ph / float(ch)
+                        if not (PHOTO_FILL_MIN - 0.005 <= w_ratio <= PHOTO_FILL_MAX + 0.005):
+                            photo_grid_violations.append({"issue": "width_fill_out_of_range", "col": ci, "ratio": round(w_ratio * 100, 1)})
+                        if not (PHOTO_FILL_MIN - 0.005 <= h_ratio <= PHOTO_FILL_MAX + 0.005):
+                            photo_grid_violations.append({"issue": "height_fill_out_of_range", "col": ci, "ratio": round(h_ratio * 100, 1)})
+                        img_el = pic.find(f".//{{{NAMESPACES['hc']}}}img")
+                        if img_el is not None:
+                            bid = img_el.attrib.get("binaryItemIDRef", "")
+                            if not any(e.startswith(f"BinData/{bid}.") for e in zip_entries_set):
+                                photo_grid_violations.append({"issue": "missing_bindata", "id": bid})
+                if len(set(pic_sizes)) > 1:
+                    photo_grid_violations.append({"issue": "unequal_photo_sizes", "sizes": pic_sizes})
+            if len(trs_t) >= 2:
+                for ci, tc in enumerate(trs_t[1].findall(f"{HP}tc")):
+                    cap_txt = "".join((t.text or "") for t in tc.iter(f"{HP}t")).strip()
+                    if not (cap_txt.startswith("<") and cap_txt.endswith(">")):
+                        photo_grid_violations.append({"issue": "caption_missing_angle_brackets", "col": ci, "text": cap_txt[:30]})
+                    c_lsa = tc.find(f".//{HP}linesegarray")
+                    c_segs = c_lsa.findall(f"{HP}lineseg") if c_lsa is not None else []
+                    if len(c_segs) > 1:
+                        photo_grid_violations.append({"issue": "caption_over_1_line", "col": ci, "lines": len(c_segs)})
+    photo_grid_ok = (len(photo_grid_violations) == 0)
+
     all_rules_ok = (
         hpf_xml_valid
         and len(level_numeral_violations) == 0
@@ -2119,6 +2502,18 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
         and len(concise_style_violations) == 0
     )
     all_v68_rules_ok = all_v67_rules_ok
+    h2_after_table_spacing_ok = all(
+        H2_AFTER_TABLE_GAP_PT <= g["gap_pt"] <= (H2_AFTER_TABLE_GAP_PT + TBL_BOTTOM_GAP_MAX_PT)
+        for g in h2_after_table_gaps
+    )
+    all_v69_rules_ok = (
+        all_v68_rules_ok
+        and body_per_h2_ok
+        and ref_title_style_ok
+        and ref_h1_gap_ok
+        and photo_grid_ok
+        and h2_after_table_spacing_ok
+    )
 
     return {
         "zip_integrity_ok": first_is_stored_mime and (not has_prv_img) and hpf_xml_valid,
@@ -2132,7 +2527,9 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
             "used_hwpunit": ref_h,
             "cap_hwpunit": PAGE_USABLE_H,
             "fill_percent": round((ref_h / PAGE_USABLE_H) * 100, 1),
-            "fits_in_1_page": ref_h <= int(PAGE_USABLE_H * MAX_SAFE_FILL)
+            "fits_in_1_page": ref_h <= int(PAGE_USABLE_H * MAX_SAFE_FILL),
+            "fill_target_pct": REF_FILL_TARGET_PCT,
+            "fill_recommended_ok": (round((ref_h / PAGE_USABLE_H) * 100, 1) >= REF_FILL_MIN_PCT)
         } if ref_h > 0 else None,
         "summary_lines": summary_lines,
         "summary_within_2_lines": summary_lines <= SUMMARY_MAX_LINES,
@@ -2170,6 +2567,23 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
         "concise_style_violations": concise_style_violations,
         "all_v67_rules_ok": all_v67_rules_ok,
         "all_v68_rules_ok": all_v68_rules_ok,
+        # v6.9 신규 검증
+        "body_per_h2_ok": body_per_h2_ok,
+        "body_per_h2_violations": body_per_h2_violations,
+        "ref_title_style_ok": ref_title_style_ok,
+        "ref_title_issues": ref_title_issues,
+        "ref_h1_gaps": ref_h1_gaps,
+        "ref_h1_gap_ok": ref_h1_gap_ok,
+        "photo_grid_ok": photo_grid_ok,
+        "photo_grid_violations": photo_grid_violations,
+        "h2_after_table_gaps": h2_after_table_gaps,
+        "h2_after_table_spacing_ok": h2_after_table_spacing_ok,
+        "all_body_fill_ok": all_body_fill_ok,
+        "ref_fill_ok": ref_fill_ok,
+        "all_pages_fill_ok": all_pages_fill_ok,
+        "ref_fill_recommended_ok": ref_fill_ok,
+        "all_v69_rules_ok": all_v69_rules_ok,
+        "all_v692_rules_ok": (all_v69_rules_ok and all_pages_fill_ok),
     }
 
 # ---------------------------------------------------------
@@ -2235,6 +2649,9 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
         h_str = f.read()
 
     h_str = h_str.replace('pageInherit="1"', 'pageInherit="0"').replace('flags="56"', 'flags="0"')
+    # v6.9: 모든 fontface(7개 언어군)에 HY중고딕(id="6") 추가 — 참고자료 제목(19pt) 및 사진 캡션(12pt 굵게)용
+    _hy_mid_font = '<hh:font id="6" face="HY중고딕" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="0" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font>'
+    h_str = h_str.replace('fontCnt="6">', 'fontCnt="7">').replace('</hh:fontface>', _hy_mid_font + '</hh:fontface>')
 
     m8 = re.search(r'(<hh:charPr id="8".*?</hh:charPr>)', h_str, flags=re.DOTALL)
     if m8:
@@ -2282,11 +2699,12 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
     # 26: 괄호 전용 한컴돋움 12pt 장평 85% 일반, 27: 괄호 전용 한컴돋움 12pt 장평 85% 굵게
     ref_title_txt = (spec.get("reference") or {}).get("title", "")
     ref_compact_b = bool((spec.get("reference") or {}).get("compact_banner", False))
-    rt_h, rt_ratio, rt_sp = _fit_ref_title_style(ref_title_txt, base_h=(1400 if ref_compact_b else 1800))
+    # v6.9: 참고자료 제목 HY중고딕 19pt(fid=6) + 부기 괄호 한컴돋움 15pt(fid=0), 1줄 자동맞춤
+    rt_h, rt_paren_h, rt_ratio, rt_sp, rt_lines = _fit_ref_title_style(
+        ref_title_txt, base_h=REF_TITLE_MAIN_PT * 100, paren_base_h=REF_TITLE_PAREN_PT * 100
+    )
 
-    # v6.6 표 charPr: 10pt/12pt × 일반/굵게 × 자간 -4/-10 (표 글자 10~12pt·자간 -10 하한)
-    # 28~33: 구 8.0/8.5/9.0pt 자리 — v6.6에서는 모두 10pt로 상향(하한 10pt 보장)
-    # 35/36: 10pt 일반/굵게(-4), 37/38: 10pt 일반/굵게(-10), 39/40: 12pt 일반/굵게(-10)
+    # v6.9 charPr: 34=참고자료 제목(HY중고딕 19pt), 41=참고자료 부기 괄호(한컴돋움 15pt), 42=사진 캡션(HY중고딕 12pt 굵게)
     cp_add = (
         make_cp(23, 3, 1400, True, BODY_RATIO, BODY_SPACING)
         + make_cp(24, 0, 1400, True, BODY_RATIO, BODY_SPACING)
@@ -2299,15 +2717,17 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
         + make_cp(31, 0, 1000, True, tbl_ratio, -4)
         + make_cp(32, 0, 1000, False, tbl_ratio, -4)
         + make_cp(33, 0, 1000, True, tbl_ratio, -4)
-        + make_cp(34, 4, rt_h, True, rt_ratio, rt_sp)
+        + make_cp(34, 6, rt_h, True, rt_ratio, rt_sp)
         + make_cp(35, 0, 1000, False, tbl_ratio, -4)
         + make_cp(36, 0, 1000, True, tbl_ratio, -4)
         + make_cp(37, 0, 1000, False, tbl_ratio, -10)
         + make_cp(38, 0, 1000, True, tbl_ratio, -10)
         + make_cp(39, 0, 1200, False, tbl_ratio, -10)
         + make_cp(40, 0, 1200, True, tbl_ratio, -10)
+        + make_cp(41, 0, rt_paren_h, False, min(96, rt_ratio), rt_sp)
+        + make_cp(42, 6, 1200, True, 100, 0)
     )
-    h_str = h_str.replace('<hh:charProperties itemCnt="23">', '<hh:charProperties itemCnt="41">').replace('</hh:charProperties>', cp_add + '</hh:charProperties>')
+    h_str = h_str.replace('<hh:charProperties itemCnt="23">', '<hh:charProperties itemCnt="43">').replace('</hh:charProperties>', cp_add + '</hh:charProperties>')
     bf_add = (
         '<hh:borderFill id="19" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0">'
         '<hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/>'
@@ -2325,7 +2745,19 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
         '<hh:topBorder type="SOLID" width="0.12 mm" color="#000000"/><hh:bottomBorder type="SOLID" width="0.12 mm" color="#000000"/>'
         '<hh:diagonal type="SOLID" width="0.1 mm" color="#000000"/></hh:borderFill>'
     )
-    h_str = h_str.replace('<hh:borderFills itemCnt="18">', '<hh:borderFills itemCnt="21">').replace('</hh:borderFills>', bf_add + '</hh:borderFills>')
+    bf_add += (
+        '<hh:borderFill id="22" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0">'
+        '<hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/>'
+        '<hh:leftBorder type="NONE" width="0.12 mm" color="#000000"/><hh:rightBorder type="NONE" width="0.12 mm" color="#000000"/>'
+        '<hh:topBorder type="NONE" width="0.12 mm" color="#000000"/><hh:bottomBorder type="NONE" width="0.12 mm" color="#000000"/>'
+        '<hh:diagonal type="SOLID" width="0.1 mm" color="#000000"/></hh:borderFill>'
+        '<hh:borderFill id="23" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0">'
+        '<hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/>'
+        '<hh:leftBorder type="SOLID" width="0.12 mm" color="#000000"/><hh:rightBorder type="SOLID" width="0.12 mm" color="#000000"/>'
+        '<hh:topBorder type="SOLID" width="0.12 mm" color="#000000"/><hh:bottomBorder type="SOLID" width="0.12 mm" color="#000000"/>'
+        '<hh:diagonal type="SOLID" width="0.1 mm" color="#000000"/></hh:borderFill>'
+    )
+    h_str = h_str.replace('<hh:borderFills itemCnt="18">', '<hh:borderFills itemCnt="23">').replace('</hh:borderFills>', bf_add + '</hh:borderFills>')
 
 
     pp_add = (
@@ -2472,6 +2904,8 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
             "tbl_host": _get_dyn_pp("29", 160, prev_pt=0, next_pt=p_tbl_bot, keep_next=False) if p_tbl_bot > 0 else "29",
             # v6.7: 표 바로 뒤 □ 위 간격 — 표 호스트 문단의 '문단 아래(next)'에 표 아래 0~2pt + □ 위 5~13pt
             "tbl_host_h1": _get_dyn_pp("29", 160, prev_pt=0, next_pt=p_tbl_bot + p_h1_gap, keep_next=False),
+            # v6.9: 표·사진틀 바로 뒤 ㅇ(h2) 위 2pt 간격 — 표/사진틀 호스트 문단의 next로 보장
+            "tbl_host_h2": _get_dyn_pp("29", 160, prev_pt=0, next_pt=max(p_tbl_bot, H2_AFTER_TABLE_GAP_PT), keep_next=False),
             # v6.7: 1쪽 요약 박스 바로 뒤 첫 □ 위 간격도 요약 문단의 next로 보장
             "summary_host": _get_dyn_pp("20", 220, prev_pt=0, next_pt=p_h1_gap, keep_next=False),
             "pre_tbl": {}
@@ -2680,7 +3114,185 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
         return p_tbl
 
     tid_seq = 1262696000
+    pic_id_seq = 1281454340
+    img_idx_seq = 0
+    embedded_images = []  # [{"id": "image1", "href": "BinData/image1.png", "mime": "image/png", "hashkey": "..."}]
     sp_factor = (line_sp - 100) / 100.0
+    HC_TAG = f"{{{NAMESPACES['hc']}}}"
+
+    def make_photo_grid(tid: int, block: dict, page_break: str = "0") -> ET.Element:
+        """v6.9: 사진삽입 서식.hwpx 기반 2칸/3칸 사진틀 생성.
+        - 외곽선 0.12mm 실선(bf 23), 내부 칸 구분선 없음(bf 22)
+        - 사진: 글자처럼 취급(treatAsChar=1) + 가운데정렬(paraPr 21), 셀 내 94~97% 채움, 틀 내 동일 크기
+        - 하단 캡션: <설명> 1줄, HY중고딕 12pt 굵게(cid 42), 가운데정렬
+        """
+        nonlocal pic_id_seq, img_idx_seq
+        lay = _compute_photo_grid_layout(block)
+        cols = lay["cols"]
+        col_widths = lay["col_widths"]
+        pic_w, pic_h = lay["pic_w"], lay["pic_h"]
+        photo_row_h, cap_row_h = lay["photo_row_h"], lay["cap_row_h"]
+
+        p_tbl = copy.deepcopy(tpl_tbl)
+        p_tbl.attrib["pageBreak"] = page_break
+        tbl = p_tbl.find(f".//{HP}tbl")
+        tbl.attrib["id"] = str(tid)
+        tbl.attrib["rowCnt"] = "2"
+        tbl.attrib["colCnt"] = str(cols)
+        tbl.attrib["borderFillIDRef"] = "23"
+        tbl.find(f"{HP}sz").attrib["width"] = str(lay["total_w"])
+        tbl.find(f"{HP}sz").attrib["height"] = str(photo_row_h + cap_row_h)
+        in_m = tbl.find(f"{HP}inMargin")
+        if in_m is not None:
+            in_m.attrib["left"] = "0"
+            in_m.attrib["right"] = "0"
+            in_m.attrib["top"] = "0"
+            in_m.attrib["bottom"] = "0"
+
+        orig_trs = tbl.findall(f"{HP}tr")
+        tpl_tc = copy.deepcopy(orig_trs[1].findall(f"{HP}tc")[0])
+        for old_tr in orig_trs:
+            tbl.remove(old_tr)
+
+        tr_pic = ET.Element(f"{HP}tr")
+        tr_cap = ET.Element(f"{HP}tr")
+        bindata_dir = os.path.join(work_dir, "BinData")
+
+        for ci in range(cols):
+            it = lay["items"][ci]
+            cw = col_widths[ci]
+
+            # Row 0: 사진 셀
+            tc0 = copy.deepcopy(tpl_tc)
+            tc0.attrib["borderFillIDRef"] = "22"
+            tc0.find(f"{HP}cellAddr").attrib["colAddr"] = str(ci)
+            tc0.find(f"{HP}cellAddr").attrib["rowAddr"] = "0"
+            tc0.find(f"{HP}cellSz").attrib["width"] = str(cw)
+            tc0.find(f"{HP}cellSz").attrib["height"] = str(photo_row_h)
+            cm0 = tc0.find(f"{HP}cellMargin")
+            if cm0 is not None:
+                cm0.attrib["left"] = "240"
+                cm0.attrib["right"] = "240"
+                cm0.attrib["top"] = "141"
+                cm0.attrib["bottom"] = "141"
+            sub0 = tc0.find(f"{HP}subList")
+            for old_p in list(sub0):
+                sub0.remove(old_p)
+
+            p_pic = ET.Element(f"{HP}p", {
+                "id": "0", "paraPrIDRef": "21", "styleIDRef": "0",
+                "pageBreak": "0", "columnBreak": "0", "merged": "0"
+            })
+            if it["img"] is not None:
+                os.makedirs(bindata_dir, exist_ok=True)
+                img_idx_seq += 1
+                img_id = f"image{img_idx_seq}"
+                img_ext = it["img"]["ext"]
+                img_href = f"BinData/{img_id}.{img_ext}"
+                with open(os.path.join(work_dir, img_href), "wb") as bf:
+                    bf.write(it["img"]["raw"])
+                hkey = base64.b64encode(hashlib.md5(it["img"]["raw"]).digest()).decode("ascii")
+                embedded_images.append({
+                    "id": img_id, "href": img_href, "mime": it["img"]["mime"], "hashkey": hkey
+                })
+                pic_id_seq += 1
+                org_w = it["img"]["px_w"] * 75
+                org_h = it["img"]["px_h"] * 75
+                sx = f"{pic_w / float(org_w):.6f}"
+                sy = f"{pic_h / float(org_h):.6f}"
+
+                r_pic = ET.SubElement(p_pic, f"{HP}run", {"charPrIDRef": "42"})
+                pic_el = ET.SubElement(r_pic, f"{HP}pic", {
+                    "id": str(pic_id_seq), "zOrder": str(img_idx_seq + 1),
+                    "numberingType": "PICTURE", "textWrap": "TOP_AND_BOTTOM",
+                    "textFlow": "BOTH_SIDES", "lock": "0", "dropcapstyle": "None",
+                    "href": "", "groupLevel": "0", "instid": str(207712500 + img_idx_seq),
+                    "reverse": "0"
+                })
+                ET.SubElement(pic_el, f"{HP}offset", {"x": "0", "y": "0"})
+                ET.SubElement(pic_el, f"{HP}orgSz", {"width": str(org_w), "height": str(org_h)})
+                ET.SubElement(pic_el, f"{HP}curSz", {"width": str(pic_w), "height": str(pic_h)})
+                ET.SubElement(pic_el, f"{HP}flip", {"horizontal": "0", "vertical": "0"})
+                ET.SubElement(pic_el, f"{HP}rotationInfo", {
+                    "angle": "0", "centerX": str(pic_w // 2), "centerY": str(pic_h // 2), "rotateimage": "1"
+                })
+                ri_el = ET.SubElement(pic_el, f"{HP}renderingInfo")
+                ET.SubElement(ri_el, f"{HC_TAG}transMatrix", {"e1": "1", "e2": "0", "e3": "0", "e4": "0", "e5": "1", "e6": "0"})
+                ET.SubElement(ri_el, f"{HC_TAG}scaMatrix", {"e1": sx, "e2": "0", "e3": "0", "e4": "0", "e5": sy, "e6": "0"})
+                ET.SubElement(ri_el, f"{HC_TAG}rotMatrix", {"e1": "1", "e2": "0", "e3": "0", "e4": "0", "e5": "1", "e6": "0"})
+                ET.SubElement(pic_el, f"{HC_TAG}img", {
+                    "binaryItemIDRef": img_id, "bright": "0", "contrast": "0", "effect": "REAL_PIC", "alpha": "0"
+                })
+                ir_el = ET.SubElement(pic_el, f"{HP}imgRect")
+                ET.SubElement(ir_el, f"{HC_TAG}pt0", {"x": "0", "y": "0"})
+                ET.SubElement(ir_el, f"{HC_TAG}pt1", {"x": str(org_w), "y": "0"})
+                ET.SubElement(ir_el, f"{HC_TAG}pt2", {"x": str(org_w), "y": str(org_h)})
+                ET.SubElement(ir_el, f"{HC_TAG}pt3", {"x": "0", "y": str(org_h)})
+                ET.SubElement(pic_el, f"{HP}imgClip", {"left": "0", "right": str(org_w), "top": "0", "bottom": str(org_h)})
+                ET.SubElement(pic_el, f"{HP}inMargin", {"left": "0", "right": "0", "top": "0", "bottom": "0"})
+                ET.SubElement(pic_el, f"{HP}imgDim", {"dimwidth": str(org_w), "dimheight": str(org_h)})
+                ET.SubElement(pic_el, f"{HP}effects")
+                ET.SubElement(pic_el, f"{HP}sz", {
+                    "width": str(pic_w), "widthRelTo": "ABSOLUTE",
+                    "height": str(pic_h), "heightRelTo": "ABSOLUTE", "protect": "0"
+                })
+                ET.SubElement(pic_el, f"{HP}pos", {
+                    "treatAsChar": "1", "affectLSpacing": "0", "flowWithText": "1",
+                    "allowOverlap": "0", "holdAnchorAndSO": "0", "vertRelTo": "PARA",
+                    "horzRelTo": "PARA", "vertAlign": "TOP", "horzAlign": "LEFT",
+                    "vertOffset": "0", "horzOffset": "0"
+                })
+                ET.SubElement(pic_el, f"{HP}outMargin", {"left": "0", "right": "0", "top": "0", "bottom": "0"})
+                ET.SubElement(r_pic, f"{HP}t")
+                lsa0 = ET.SubElement(p_pic, f"{HP}linesegarray")
+                ET.SubElement(lsa0, f"{HP}lineseg", {
+                    "textpos": "0", "vertpos": "0", "vertsize": str(pic_h),
+                    "textheight": str(pic_h), "baseline": str(int(pic_h * 0.85)),
+                    "spacing": "300", "horzpos": "0", "horzsize": str(cw - 480), "flags": "393216"
+                })
+            else:
+                r_ph = ET.SubElement(p_pic, f"{HP}run", {"charPrIDRef": "42"})
+                t_ph = ET.SubElement(r_ph, f"{HP}t")
+                t_ph.text = "(사진 삽입 영역)"
+                lsa0 = ET.SubElement(p_pic, f"{HP}linesegarray")
+                ET.SubElement(lsa0, f"{HP}lineseg", {
+                    "textpos": "0", "vertpos": "0", "vertsize": "1200",
+                    "textheight": "1200", "baseline": "1020",
+                    "spacing": "720", "horzpos": "0", "horzsize": str(cw - 480), "flags": "393216"
+                })
+            sub0.append(p_pic)
+            tr_pic.append(tc0)
+
+            # Row 1: 캡션 셀 (<OOO>, HY중고딕 12pt 굵게, 가운데정렬, 1줄)
+            tc1 = copy.deepcopy(tpl_tc)
+            tc1.attrib["borderFillIDRef"] = "22"
+            tc1.find(f"{HP}cellAddr").attrib["colAddr"] = str(ci)
+            tc1.find(f"{HP}cellAddr").attrib["rowAddr"] = "1"
+            tc1.find(f"{HP}cellSz").attrib["width"] = str(cw)
+            tc1.find(f"{HP}cellSz").attrib["height"] = str(cap_row_h)
+            cm1 = tc1.find(f"{HP}cellMargin")
+            if cm1 is not None:
+                cm1.attrib["left"] = "240"
+                cm1.attrib["right"] = "240"
+                cm1.attrib["top"] = "100"
+                cm1.attrib["bottom"] = "100"
+            sub1 = tc1.find(f"{HP}subList")
+            for old_p in list(sub1):
+                sub1.remove(old_p)
+            p_cap, _ = _make_para_from_runs("21", [("42", it["caption"])], 1200, 720, cw - 480, start_vertpos=0)
+            sub1.append(p_cap)
+            tr_cap.append(tc1)
+
+        tbl.append(tr_pic)
+        tbl.append(tr_cap)
+        th = photo_row_h + cap_row_h
+        ls_o = p_tbl.find(f"{HP}linesegarray/{HP}lineseg")
+        if ls_o is not None:
+            ls_o.attrib["vertpos"] = "0"
+            ls_o.attrib["vertsize"] = str(th + 280)
+            ls_o.attrib["textheight"] = str(th + 280)
+            ls_o.attrib["baseline"] = str(int((th + 280) * 0.85))
+        return p_tbl
 
     def render_blocks(blocks, force_first_pb=False, is_first_page=False, p_cfg=None, p_map=None, allow_table_pb=False):
         nonlocal tid_seq
@@ -2697,7 +3309,7 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
 
             if bt == "h1":
                 # v6.7: 앞이 표(요약 박스 포함)면 간격은 앞 표 호스트 문단의 next가 담당 → □ prev=0
-                prev_is_table = (bi == 0) or (blocks[bi - 1]["type"] == "table")
+                prev_is_table = (bi == 0) or (blocks[bi - 1]["type"] in ("table", "photo_grid"))
                 use_gap = (not prev_is_table) and (bi > 0) and (pb != "1") and ((p_cfg["h1_gap_pt"] if p_cfg else h1_gap_pt) > 0)
                 lvl_k = "h1_gap" if use_gap else "h1_0"
                 if p_map:
@@ -2752,12 +3364,31 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
                 )
                 next_is_h1 = (bi + 1 < len(blocks) and blocks[bi + 1]["type"] == "h1"
                               and str(blocks[bi + 1].get("page_break", "0")) != "1")
+                next_is_h2 = (bi + 1 < len(blocks) and blocks[bi + 1]["type"] == "h2"
+                              and str(blocks[bi + 1].get("page_break", "0")) != "1")
                 if p_map:
                     if next_is_h1 and p_map.get("tbl_host_h1"):
                         p_tbl.attrib["paraPrIDRef"] = p_map["tbl_host_h1"]
+                    elif next_is_h2 and p_map.get("tbl_host_h2"):
+                        p_tbl.attrib["paraPrIDRef"] = p_map["tbl_host_h2"]
                     elif p_map.get("tbl_host"):
                         p_tbl.attrib["paraPrIDRef"] = p_map["tbl_host"]
                 s_root.append(p_tbl)
+            elif bt == "photo_grid":
+                tid_seq += 1
+                p_pg = make_photo_grid(tid_seq, b, page_break=pb)
+                next_is_h1 = (bi + 1 < len(blocks) and blocks[bi + 1]["type"] == "h1"
+                              and str(blocks[bi + 1].get("page_break", "0")) != "1")
+                next_is_h2 = (bi + 1 < len(blocks) and blocks[bi + 1]["type"] == "h2"
+                              and str(blocks[bi + 1].get("page_break", "0")) != "1")
+                if p_map:
+                    if next_is_h1 and p_map.get("tbl_host_h1"):
+                        p_pg.attrib["paraPrIDRef"] = p_map["tbl_host_h1"]
+                    elif next_is_h2 and p_map.get("tbl_host_h2"):
+                        p_pg.attrib["paraPrIDRef"] = p_map["tbl_host_h2"]
+                    elif p_map.get("tbl_host"):
+                        p_pg.attrib["paraPrIDRef"] = p_map["tbl_host"]
+                s_root.append(p_pg)
 
     for pi, page_blocks in enumerate(optimized_pages):
         p_cfg, p_map = page_pp_maps[pi]
@@ -2765,59 +3396,68 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
 
     if "reference" in spec and spec["reference"]:
         ref_cfg = spec["reference"]
+        ref_h1_gap = max(REF_H1_GAP_MIN_PT, min(REF_H1_GAP_MAX_PT, int(ref_cfg.get("h1_gap_pt", REF_H1_GAP_DEFAULT_PT))))
+        ref_blocks = ref_cfg.get("blocks", [])
+        ref_p_map = {
+            "h1_0": _get_dyn_pp("25", line_sp, prev_pt=0, keep_next=True),
+            "h1_gap": _get_dyn_pp("25", line_sp, prev_pt=ref_h1_gap, keep_next=True),
+            "h2": _get_dyn_pp("26", line_sp, prev_pt=0, keep_next=True),
+            "body": _get_dyn_pp("27", line_sp, prev_pt=0, keep_next=False),
+            "note": _get_dyn_pp("28", line_sp, prev_pt=0, keep_next=False),
+            "tbl_host": "29",
+            "tbl_host_h1": _get_dyn_pp("29", 160, prev_pt=0, next_pt=ref_h1_gap, keep_next=False),
+            "tbl_host_h2": _get_dyn_pp("29", 160, prev_pt=0, next_pt=H2_AFTER_TABLE_GAP_PT, keep_next=False),
+            "pre_tbl": {}
+        }
         if ref_cfg.get("hide_banner", False):
-            ref_p_map = {
-                "h1_0": _get_dyn_pp("25", line_sp, prev_pt=0, keep_next=True),
-                "h1_gap": _get_dyn_pp("25", line_sp, prev_pt=h1_gap_pt, keep_next=True),
-                "h2": _get_dyn_pp("26", line_sp, prev_pt=0, keep_next=True),
-                "body": _get_dyn_pp("27", line_sp, prev_pt=0, keep_next=False),
-                "note": _get_dyn_pp("28", line_sp, prev_pt=0, keep_next=False),
-                "tbl_host": "29",
-                "tbl_host_h1": _get_dyn_pp("29", 160, prev_pt=0, next_pt=h1_gap_pt, keep_next=False),
-                "pre_tbl": {}
-            }
-            render_blocks(ref_cfg.get("blocks", []), force_first_pb=True, p_map=ref_p_map, allow_table_pb=True)
+            # 배너 생략 시에도 첫 □ 위 3~5pt 적용
+            if ref_blocks and ref_blocks[0].get("type") == "h1":
+                ref_p_map["h1_0"] = ref_p_map["h1_gap"]
+            render_blocks(ref_blocks, force_first_pb=True, p_map=ref_p_map, allow_table_pb=True)
         else:
             tpl_ref.attrib["pageBreak"] = "1"
             rtcs = tpl_ref.findall(f".//{HP}tc")
             rtcs[0].find(f".//{HP}t").text = ref_cfg.get("badge", "참고자료")
-            rtcs[1].find(f".//{HP}t").text = f" {ref_cfg.get('title', '')}"
-            # 참고자료 제목은 항상 1줄 자동 맞춤 스타일(cid=34) 적용
-            r_title_run = rtcs[1].find(f".//{HP}run")
-            if r_title_run is not None:
-                r_title_run.attrib["charPrIDRef"] = "34"
-            r_title_ls = rtcs[1].find(f".//{HP}lineseg")
-            if r_title_ls is not None:
-                r_title_ls.attrib["vertsize"] = str(rt_h)
-                r_title_ls.attrib["textheight"] = str(rt_h)
-                r_title_ls.attrib["baseline"] = str(int(rt_h * 0.85))
-                r_title_ls.attrib["spacing"] = str(int(rt_h * 0.5))
+            # v6.9: 참고자료 제목 HY중고딕 19pt(cid=34) + 부기 괄호 한컴돋움 15pt(cid=41) 분리 렌더링
+            r_title_p = rtcs[1].find(f".//{HP}p")
+            if r_title_p is not None:
+                for old_r in list(r_title_p.findall(f"{HP}run")):
+                    r_title_p.remove(old_r)
+                r_lsa = r_title_p.find(f"{HP}linesegarray")
+                if r_lsa is not None:
+                    r_title_p.remove(r_lsa)
+                for r_cid, r_seg in _split_ref_title_runs(ref_cfg.get("title", "")):
+                    rr = ET.SubElement(r_title_p, f"{HP}run", {"charPrIDRef": r_cid})
+                    tt = ET.SubElement(rr, f"{HP}t")
+                    tt.text = r_seg
+                r_lsa_new = ET.SubElement(r_title_p, f"{HP}linesegarray")
+                ET.SubElement(r_lsa_new, f"{HP}lineseg", {
+                    "textpos": "0", "vertpos": "0",
+                    "vertsize": str(rt_h), "textheight": str(rt_h),
+                    "baseline": str(int(rt_h * 0.85)), "spacing": str(int(rt_h * 0.5)),
+                    "horzpos": "0", "horzsize": "39800", "flags": "393216"
+                })
             if ref_cfg.get("compact_banner", False):
                 sz_el = tpl_ref.find(f".//{HP}tbl/{HP}sz")
                 if sz_el is not None:
-                    sz_el.attrib["height"] = "2300"
+                    sz_el.attrib["height"] = "2500"
                 for rtc in rtcs:
                     csz = rtc.find(f"{HP}cellSz")
                     if csz is not None:
-                        csz.attrib["height"] = "2300"
+                        csz.attrib["height"] = "2500"
                 ls_ref = tpl_ref.find(f"{HP}linesegarray/{HP}lineseg")
                 if ls_ref is not None:
-                    ls_ref.attrib["vertsize"] = "2500"
-                    ls_ref.attrib["textheight"] = "2500"
-                    ls_ref.attrib["baseline"] = "2125"
+                    ls_ref.attrib["vertsize"] = "2700"
+                    ls_ref.attrib["textheight"] = "2700"
+                    ls_ref.attrib["baseline"] = "2295"
                     ls_ref.attrib["spacing"] = "250"
+            # v6.9.2: 참고자료 배너 ↔ 첫 □ 간격 10pt 보장 (2번째 이후 □는 ref_h1_gap 3~5pt 유지)
+            if ref_blocks and ref_blocks[0].get("type") == "h1":
+                _rb_gap = int(ref_cfg.get("banner_h1_gap_pt", REF_BANNER_TO_H1_GAP_PT))
+                ref_banner_host_pp = _get_dyn_pp("20", 200, prev_pt=0, next_pt=_rb_gap, keep_next=False)
+                tpl_ref.attrib["paraPrIDRef"] = ref_banner_host_pp
             s_root.append(tpl_ref)
-            ref_p_map = {
-                "h1_0": _get_dyn_pp("25", line_sp, prev_pt=0, keep_next=True),
-                "h1_gap": _get_dyn_pp("25", line_sp, prev_pt=h1_gap_pt, keep_next=True),
-                "h2": _get_dyn_pp("26", line_sp, prev_pt=0, keep_next=True),
-                "body": _get_dyn_pp("27", line_sp, prev_pt=0, keep_next=False),
-                "note": _get_dyn_pp("28", line_sp, prev_pt=0, keep_next=False),
-                "tbl_host": "29",
-                "tbl_host_h1": _get_dyn_pp("29", 160, prev_pt=0, next_pt=h1_gap_pt, keep_next=False),
-                "pre_tbl": {}
-            }
-            render_blocks(ref_cfg.get("blocks", []), force_first_pb=False, p_map=ref_p_map, allow_table_pb=True)
+            render_blocks(ref_blocks, force_first_pb=False, p_map=ref_p_map, allow_table_pb=True)
 
     # v6.6: 보류한 header.xml 기록 (셀 2줄 paraPr까지 포함)
     pp_all = pp_add + "".join(dyn_pp_xml)
@@ -2909,8 +3549,14 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
         )
         hpf_str = hpf_str.replace(
             '<opf:meta name="lastsaveby" content="text"></opf:meta>',
-            '<opf:meta name="lastsaveby" content="text">HWPX Report Engine v6.8</opf:meta>'
+            '<opf:meta name="lastsaveby" content="text">HWPX Report Engine v6.9</opf:meta>'
         )
+        if embedded_images:
+            img_items = "".join(
+                f'<opf:item id="{im["id"]}" href="{im["href"]}" media-type="{im["mime"]}" isEmbeded="1" hashkey="{im["hashkey"]}"/>'
+                for im in embedded_images
+            )
+            hpf_str = hpf_str.replace('</opf:manifest>', img_items + '</opf:manifest>', 1)
         hpf_str = re.sub(r'(<opf:meta name="ModifiedDate" content="text">)[^<]*(</opf:meta>)', rf'\g<1>{now_iso}\g<2>', hpf_str)
         hpf_str = re.sub(r'(<opf:meta name="date" content="text">)[^<]*(</opf:meta>)', rf'\g<1>{now_iso}\g<2>', hpf_str)
         with open(hpf_path, "w", encoding="utf-8") as f:
@@ -3142,6 +3788,12 @@ def build_report_hwpx(spec: dict, template_path: str, output_path: str, work_dir
             "fill_94_ok": verification.get("fill_94_ok"),
             "line_spacing_rule_ok": verification.get("line_spacing_rule_ok"),
             "body_ratio_spacing_ok": verification.get("body_ratio_spacing_ok"),
+            "body_per_h2_ok": verification.get("body_per_h2_ok"),
+            "ref_title_style_ok": verification.get("ref_title_style_ok"),
+            "ref_h1_gap_ok": verification.get("ref_h1_gap_ok"),
+            "photo_grid_ok": verification.get("photo_grid_ok"),
+            "h2_after_table_spacing_ok": verification.get("h2_after_table_spacing_ok"),
+            "all_v69_rules_ok": verification.get("all_v69_rules_ok"),
             "concise_style_violations": len(verification.get("concise_style_violations", [])),
             "page_start_levels": verification.get("page_start_levels"),
         },
@@ -3161,7 +3813,7 @@ def build_report_hwpx(spec: dict, template_path: str, output_path: str, work_dir
     }
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="HWPX 일반보고서 생성·자체검증 엔진 v6.8")
+    parser = argparse.ArgumentParser(description="HWPX 일반보고서 생성·자체검증 엔진 v6.9")
     parser.add_argument("--spec", help="JSON 명세 파일 경로")
     parser.add_argument("--template", default="templates/일반보고서 양식.hwpx", help="원본 HWPX 템플릿")
     parser.add_argument("--out", help="출력 HWPX 파일 경로")
@@ -3170,7 +3822,7 @@ if __name__ == "__main__":
     if args.verify:
         res_v = verify_hwpx_file(args.verify)
         print(json.dumps(res_v, ensure_ascii=False, indent=2))
-        if not res_v.get("all_v67_rules_ok"):
+        if not res_v.get("all_v69_rules_ok"):
             raise SystemExit(3)
     else:
         with open(args.spec, "r", encoding="utf-8") as f:
@@ -3333,7 +3985,7 @@ mxoAAENvbnRlbnRzL3NlY3Rpb24wLnhtbFBLBQYAAAAACgAKAHsCAABXJgAAAAA=
 
 ---
 
-## 6. v6.8 자체검증 체크리스트 (`verify_hwpx_file` 반환값, `all_v68_rules_ok` (호환 별칭 `all_v67_rules_ok`))
+## 6. v6.9 자체검증 체크리스트 (`verify_hwpx_file` 반환값, `all_v69_rules_ok` (호환 별칭 `all_v68_rules_ok`·`all_v67_rules_ok`))
 
 | 검증 키 | 규칙 | 0건/true 기준 |
 |---|---|---|
@@ -3355,4 +4007,9 @@ mxoAAENvbnRlbnRzL3NlY3Rpb24wLnhtbFBLBQYAAAAACgAKAHsCAABXJgAAAAA=
 | `body_ratio_spacing_ok` | 규칙 3 | 본문 계층(`□/ㅇ/－/※`) 장평 96% · 자간 -4% 위반 0건 |
 | `concise_style_violations` | 규칙 18 | 서술형 종결(`～한다/했다/이다/있다/밝혔다` 등) 0건 |
 | `has_orphan_heading` / `line_limit_violations` / `unit_spacing_violations` / `paren_style_12pt_85pct_ok` | v6.5 규칙 3·4·8 | 각각 false/0건/true |
-| `all_v68_rules_ok` (호환 별칭 `all_v67_rules_ok`) | 전체 | 위 모든 항목 충족 시 true (`--verify` 종료코드 0) |
+| `body_per_h2_ok` | 규칙 20 | `ㅇ` 소제목 1개당 `－` 본문 3개 이내 위반 0건 |
+| `ref_title_style_ok` | 규칙 21 | 참고자료 제목 1줄 이내, 본체 `HY중고딕 19pt`·괄호 `한컴돋움 15pt` |
+| `ref_h1_gap_ok` | 규칙 21 | 참고자료 `□` 위 간격(첫 `□` 포함) `3~5pt` 충족 |
+| `photo_grid_ok` | 규칙 22 | 사진틀 2/3칸, 글자처럼 취급·가운데정렬, 94~97% 채움, 동일 크기, `<캡션>` 1줄 |
+| `h2_after_table_spacing_ok` | 규칙 23 | 표·사진틀 바로 뒤 `ㅇ`(h2) 위 간격 `2pt` 확보 |
+| `all_v69_rules_ok` (호환 별칭 `all_v68_rules_ok`·`all_v67_rules_ok`) | 전체 | 위 모든 항목 충족 시 true (`--verify` 종료코드 0) |
