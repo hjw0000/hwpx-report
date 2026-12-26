@@ -282,12 +282,6 @@ json.dumps({
     if (notes.length) {
       showStatus($("statusBox").textContent + "\n" + notes.join("\n"), pass ? "ok" : "warn");
     }
-    const notes = [];
-    (info.bullet_v_list || []).forEach((x) => notes.push(`• ${x.level === "h2" ? "ㅇ" : "－"} 1줄 ${x.fill_pct}% — ${x.text}`));
-    (info.h2q_v_list || []).forEach((x) => notes.push(`• ㅇ 계량 수치 없음 — ${x.text}`));
-    if (notes.length) {
-      showStatus($("statusBox").textContent + "\n" + notes.join("\n"), pass ? "ok" : "warn");
-    }
   } catch (e) {
     showStatus("변환 실패: " + (e.message || e), "err");
   } finally {
