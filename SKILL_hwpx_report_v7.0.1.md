@@ -1,16 +1,74 @@
 ---
-name: hwpx-report-generator-v6.9
+name: hwpx-report-generator-v7.0.1
 description: >
-  서울시 보고서 만들기 — 서울시 표준 일반보고서 스타일 HWPX 자동 생성·자체검증 올인원 스킬 (v6.9.2).
-  단일 마크다운 파일 내에 작성 규칙, 파이썬 생성 엔진(v6.9), 일반보고서 마스터 템플릿(Base64)을 모두 내장하여
+  서울시 보고서 만들기 — 서울시 표준 일반보고서 스타일 HWPX 자동 생성·자체검증 올인원 스킬 (v7.0).
+  단일 마크다운 파일 내에 작성 규칙, 파이썬 생성 엔진(v7.0), 일반보고서 마스터 템플릿(Base64)을 모두 내장하여
   별도 ZIP 없이 이 파일 1개만으로 즉시 `.hwpx` 보고서를 생성·검증한다.
   (v6.7 = v6.6 규칙 전부 유지 + ① 표 바로 뒤 □ 위 1칸(5~13pt) 간격 보장(표 호스트 문단 next + vertpos에 prev/next 반영, 1쪽 첫 □ 포함) + ② 쪽바뀜 1순위 □·2순위 ○, － 레벨 넘김 금지 + ③ 모든 표현 개조식 간결화 및 □ 기준 페이지 맞춤 + ④ 채움률 94%·줄간격 190~230%(편차 20%p 이내)·표 위 줄 160% 축소·표 아래 0~2pt 유지 + ⑤ page_break_at_body_violations·h1_after_table_spacing_ok·h1_gap_range_ok·fill_94_ok 검증 추가)
-version: 6.9
+  (v7.0 = v6.9.2 규칙 전부 유지 + ① ㅇ·－ 레벨 1줄 문단 가로 채움률 85% 이상 검증 — 채우는 방법은 '글을 더 써서(내용 보강)', 장평·자간·글자 크기 조정·공백 채우기 금지 + ② ㅇ(h2) 레벨 계량화·구체화(숫자·비율·기간·금액·목표·건수 등 수치 토큰 포함) 검증 + ③ all_v70_rules_ok 통합 검증)
+version: 7.0.1
 ---
 
-# HWPX 서울시 보고서 만들기 — 서울시 표준 일반보고서 스타일 자동 생성·자체검증 올인원 스킬 v6.9.2
+# HWPX 서울시 보고서 만들기 — 서울시 표준 일반보고서 스타일 자동 생성·자체검증 올인원 스킬 v7.0.1
 
-이 파일 1개에 **작성 규칙 + 파이썬 생성 엔진(`hwpx_report_generator.py` v6.9) + 일반보고서 마스터 템플릿(`일반보고서 양식.hwpx`)**이 모두 내장되어 있습니다. 서울시 표준 일반보고서 스타일의 `.hwpx` 보고서를 만들고 스스로 검증합니다.
+이 파일 1개에 **작성 규칙 + 파이썬 생성 엔진(`hwpx_report_generator.py` v7.0) + 일반보고서 마스터 템플릿(`일반보고서 양식.hwpx`)**이 모두 내장되어 있습니다. 서울시 표준 일반보고서 스타일의 `.hwpx` 보고서를 만들고 스스로 검증합니다.
+
+## 0-0000. v7.0.1 보완 요약 (한글 3줄 밀림 원천 차단 + 중복 쉼표 수정 + 메타 정비 — 2026-12-26)
+
+| 항목 | v7.0 | v7.0.1 |
+| --- | --- | --- |
+| **실제 한글 3줄 밀림 방지** | 2째 줄이 95~99% 차도 2줄 통과 판정 → 한글(`KEEP_WORD`)에서 3줄 밀림 발생 | **본문 굵게(`cid=23`) 폭 현실화(`1350`) + `ㅇ/－` 2째 줄 가로 채움률 `90.0%` 상한(`BULLET_LINE2_MAX_FILL_PCT`) 적용** → 초과 시 자동 간결화 및 `hangul_3line_risk_violations`·`line_limit_ok`로 `all_v70_rules_ok` 차단 |
+| **자동 간결화 중복 쉼표 버그** | `본격화, 반면` → `본격화,,` 발생 | `(r',?\s*반면\s*', ', ')` 및 `(r',\s*,+', ',')` 적용으로 연속 쉼표 원천 제거 |
+| **메타·문서 정합성** | `content.hpf` `lastsaveby`가 `v6.9`, 미포함 `check_spec_rules.py` 안내 잔존 | `lastsaveby` `v7.0.1` 갱신, 단일 파일 기준 `--verify` 안내로 통일 |
+
+## 0-000. v7.0 보완 요약 (ㅇ·－ 1줄 가로 채움률 85% 이상 + ㅇ 계량화·구체화 — 2026-12-26)
+
+| 항목 | v6.9.2 | v7.0 |
+| --- | --- | --- |
+| **ㅇ·－ 1줄 가로 채움률** | 미검증(짧은 1줄 항목 허용) | **1줄로 렌더되는 `ㅇ`(h2)·`－`(body) 문단은 가로 채움률 `85.0%` 이상** — 엔진 글자 폭 산정(글꼴·크기·장평·자간·내어쓰기 반영) ÷ 문단 첫 줄 가용 폭 `48,800 HWPUNIT` × 100 기준 (`BULLET_SINGLE_LINE_MIN_FILL_PCT = 85.0`) → `single_line_bullet_fill_ok`·`single_line_bullet_fill_pct`·`single_line_bullet_fill_violations` |
+| **채우는 방법** | — | **글을 더 써서(내용 보강) 채운다** — 구체적 사실·수치·기간·대상·근거·기대효과를 보강해 1줄 85% 이상으로 작성. **장평(`ratio`)·자간(`spacing`)·글자 크기(폰트 크기) 조정과 공백(빈칸·무의미 문자) 채우기는 금지** |
+| **ㅇ(h2) 계량화·구체화** | 미검증 | **모든 `ㅇ` 문단에 숫자·비율(`%`)·기간(`YYYY`/`MM.DD`/분기·월·일·주)·금액·건수·범위(`~`)·증감(`▲▼`) 등 구체적 수치 토큰 포함** → `h2_quantified_ok`·`h2_quantified_ratio`·`h2_quantified_violations` |
+| **통합 검증** | `all_v69_rules_ok`·`all_v692_rules_ok` | **`all_v70_rules_ok` = `all_v692_rules_ok` + `single_line_bullet_fill_ok` + `h2_quantified_ok`** (`--verify` 종료코드 기준, 기존 키 전부 유지·하위 호환) |
+
+### ✍️ ㅇ·－ 1줄 채움률 85% 이상 — "채우는 방법은 글을 더 써야지"
+
+- **원칙: 글을 더 써서(내용 보강) 채운다.** 1줄짜리 `ㅇ`·`－` 항목이 짧으면 **내용을 더 구체적으로 보강**한다.
+  - 수치·기간·대상·근거·기대효과·세부 내역을 덧붙여 1줄 가로 폭의 **85% 이상**(가용 폭 48,800 HWPUNIT 중 41,480 HWPUNIT 이상)을 채운다.
+  - 1줄로 85%를 채울 내용이 없다면 **2줄 문단**으로 작성해도 된다(2줄 이상 문단은 이 규칙 대상에서 제외. 단, 규칙 10의 자투리 줄 금지 적용 — 2째 줄이 7자·5cm 초과).
+  - 대상은 **최상위 문단 중 `ㅇ`(h2)·`－`(body)이면서 실제 렌더 줄 수가 1줄인 문단**(본문·참고자료 모두 포함)뿐이다. 표 셀·제목·요약 박스·`※`(note)·`□`(h1)는 대상이 아니다.
+- **금지(우회 수단) — 절대 하지 말 것:**
+  - 통과를 위해 **장평(`BODY_RATIO`·`table_ratio`)·자간(`BODY_SPACING`)·글자 크기(폰트 크기)를 늘리거나 줄이는 행위**
+  - **공백·특수문자·무의미한 말을 덧붙여 칸을 채우는 행위**
+  - 엔진은 본문 계층(`□/ㅇ/－/※`) 장평 96%·자간 -4%를 고정 검증(`body_ratio_spacing_ok`)하므로, 우회 수단을 써도 통과하지 않는다.
+- 위반 시 안내 문구: **`내용을 보강해(장평·자간·글자 크기 조정 금지) 1줄 85% 이상으로 작성`**
+
+**나쁜 예 → 좋은 예 (ㅇ 소제목)**
+
+| 구분 | 문장 | 1줄 가로 채움률(엔진 산정) |
+| --- | --- | --- |
+| ❌ 나쁜 예 | `ㅇ 상반기 추진 현황 긍정적` | 39.3% — 수치·근거 없음 |
+| ✅ 좋은 예 | `ㅇ 상반기 100건 목표 대비 96건 달성, 달성률 96.0%로 순항 중` | 88.6% — 구체 수치로 내용 보강 |
+
+**나쁜 예 → 좋은 예 (－ 본문)**
+
+| 구분 | 문장 | 1줄 가로 채움률(엔진 산정) |
+| --- | --- | --- |
+| ❌ 나쁜 예 | `－ 사업비 집행률 높음` | 32.9% — 모호한 표현 |
+| ✅ 좋은 예 | `－ 상반기 사업비 120억원 중 113억원을 집행, 집행률 94.2% 달성` | 88.5% — 금액·비율·기간 보강 |
+| 🚫 금지 우회 | `－ 사업비 집행률 높음` + 글자 크기·장평·자간 확대 / 공백 추가 | 85% 문턱을 넘겨도 `body_ratio_spacing_ok` 위반 + 내용 없음 → 금지 |
+
+### 📊 ㅇ(h2) 레벨 계량화·구체화 — 나쁜 예 → 좋은 예
+
+- **원칙:** `ㅇ` 소제목에는 추상어(`다각적 검토`, `지속 추진`, `적극 대응`, `안정적 운영`)만 쓰지 말고 **숫자·비율·기간·금액·목표·건수** 등 계량 수치를 넣는다.
+- 자동검사(`h2_quantified_violations`)는 **수치 토큰 누락**을 잡아낸다. 수치가 의미 있는 대상·기간을 가리키는지(표현의 구체성 품질)는 **AI·작성자가 최종 확인**한다.
+
+| ❌ 나쁜 예(계량 없음) | ✅ 좋은 예(계량·구체화) |
+| --- | --- |
+| `ㅇ 사업 추진 상황 다각적 검토` | `ㅇ ’26년 4분기 목표 100건 중 96건 달성, 전분기 대비 +12건` |
+| `ㅇ 지속 추진으로 성과 제고` | `ㅇ 상반기 100건 목표 대비 96건 달성, 달성률 96.0%로 순항 중` |
+| `ㅇ 안정적 운영 기반 마련` | `ㅇ 12개소 운영 개시 후 이용객 15만명, 전년 대비 18.5% 증가` |
+
+- 위반 시 안내 문구: `ㅇ 레벨은 숫자·비율(%)·기간·금액·목표·건수 등 계량 수치를 넣어 구체적으로 작성`
 
 ## 0-00. v6.9.2 보완 요약 (전 페이지 채움 검증 + 참고자료 내용 채우기 우선 — 2026-12-26)
 
@@ -64,7 +122,7 @@ version: 6.9
 
 ---
 
-## 1. 핵심 작성·서식 규칙 (v6.9)
+## 1. 핵심 작성·서식 규칙 (v7.0)
 
 1. **무결성 및 보안등급 '높음' 호환 패키징:**
    - 원본 `.hwpx` 아카이브 보존, `mimetype` 1번 엔트리 무압축(`ZIP_STORED`), `PrvImage.png` 제거, `CaretPosition` 초기화.
@@ -164,6 +222,18 @@ version: 6.9
    - 사진의 종횡비에 따라 사진이 들어가는 셀의 **상하 크기를 자동 조정**한다. (`photo_grid_ok` 검증)
 23. **[v6.9 신규] `ㅇ`(h2) 레벨 바로 위에 표나 사진틀이 있는 경우 2pt 띄움:**
    - `ㅇ` 소제목 바로 위에 표(`table`) 또는 사진틀(`photo_grid`)이 배치된 경우, 표·사진틀 호스트 문단의 문단 아래 여백(`tbl_host_h2`, `next=2pt`)으로 **2pt(200 HWPUNIT)** 간격을 확보해 `ㅇ` 소제목이 표·사진틀 바닥에 붙지 않도록 한다. (`h2_after_table_spacing_ok` 검증)
+24. **[v7.0 신규] `ㅇ`(h2)·`－`(body) 레벨이 1줄로 렌더될 경우 가로 채움률 85% 이상 — 채우는 방법은 '글을 더 써서(내용 보강)':**
+   - 최상위 문단 중 `ㅇ`(h2)·`－`(body)이면서 실제 렌더 줄 수가 **1줄인 문단**(본문·참고자료 포함)의 가로 채움률(엔진 글자 폭 산정 ÷ 문단 첫 줄 가용 폭 `48,800 HWPUNIT` × 100)이 **`85.0%` 이상**이어야 한다(`BULLET_SINGLE_LINE_MIN_FILL_PCT = 85.0`). 2줄 이상 문단·표 셀·제목/요약 박스·`※`(note)·`□`(h1)는 대상에서 제외한다. (`single_line_bullet_fill_ok`, `single_line_bullet_fill_pct`, `single_line_bullet_fill_violations`)
+   - **채우는 방법은 오직 '글을 더 써서(내용 보강)'** — 구체적 사실·수치·기간·대상·근거·기대효과를 덧붙여 1줄 85% 이상으로 작성한다. 1줄로 85%를 채울 내용이 없으면 2줄 문단으로 작성한다(2째 줄 자투리 금지 규칙 10 적용).
+   - **금지(우회 수단):** 통과를 위해 **장평(`BODY_RATIO`·`table_ratio`)·자간(`BODY_SPACING`)·글자 크기(폰트 크기)를 조정**하거나 **공백·특수문자·무의미한 말을 덧붙여 칸을 채우는 행위**는 절대 금지한다. (본문 계층 장평 96%·자간 -4%는 고정이며 `body_ratio_spacing_ok`로 검증한다.)
+   - 위반 시 안내 문구: **`내용을 보강해(장평·자간·글자 크기 조정 금지) 1줄 85% 이상으로 작성`**
+25. **[v7.0 신규] `ㅇ`(h2) 레벨은 계량화·구체화된 표현 사용:**
+   - 모든 `ㅇ`(h2) 문단에는 **숫자(연도 `YYYY`, 날짜 `MM.DD`, 기간 `N분기`·`N월`·`N일`·`N주`, 금액·건수)**, **비율(`%`)**, **범위(`~`)**, **증감·비교 기호(`▲`·`▼`·`△`·`±`)** 등 구체적 수치 토큰이 최소 1개 이상 있어야 한다. `다각적 검토`, `지속 추진`, `적극 대응`처럼 추상적·모호한 표현만으로 쓰지 않는다. (`h2_quantified_ok`, `h2_quantified_ratio`, `h2_quantified_violations`)
+   - 자동검사(정규식 `H2_QUANT_TOKEN_RE`)는 **수치 토큰 누락**을 잡아낸다. 수치가 실제로 의미 있는 대상·기간을 가리키는지, 표현이 충분히 구체적인지의 **품질**은 AI·작성자가 최종 확인한다.
+   - 위반 시 안내 문구: `ㅇ 레벨은 숫자·비율(%)·기간·금액·목표·건수 등 계량 수치를 넣어 구체적으로 작성`
+26. **[v7.0 신규] 자체검증 확장(`all_v70_rules_ok`):**
+   - `all_v70_rules_ok = all_v692_rules_ok and single_line_bullet_fill_ok and h2_quantified_ok`. 기존 `all_v692_rules_ok` 이하의 모든 키는 그대로 유지한다(하위 호환).
+   - `python3 hwpx_report_generator.py --verify 결과.hwpx`는 `all_v70_rules_ok`가 False면 종료코드 3으로 끝난다.
 
 ---
 
@@ -172,7 +242,7 @@ version: 6.9
 ```python
 import re, base64, json
 
-md = open("SKILL_hwpx_report_v6.9.md", encoding="utf-8").read()
+md = open("SKILL_hwpx_report_v7.0.1.md", encoding="utf-8").read()
 py_code = re.search(r"<!-- EMBED_PY_START -->\n```python\n(.*?)\n```\n<!-- EMBED_PY_END -->", md, re.S).group(1)
 tpl_b64 = re.search(r"<!-- EMBED_TPL_START -->\n```text\n(.*?)\n```\n<!-- EMBED_TPL_END -->", md, re.S).group(1)
 
@@ -186,7 +256,7 @@ print(json.dumps(res, ensure_ascii=False, indent=2))
 
 ---
 
-## 3. 입력 JSON 명세(`spec`) 스키마 (v6.9)
+## 3. 입력 JSON 명세(`spec`) 스키마 (v7.0)
 
 ```json
 {
@@ -199,8 +269,8 @@ print(json.dumps(res, ensure_ascii=False, indent=2))
   "max_pages": 3,
   "blocks": [
     { "type": "h1", "text": "대제목 (□ 자동 부여, 1줄 이내 · 첫 토큰 숫자/로마자 금지)" },
-    { "type": "h2", "text": "소제목 (ㅇ 자동 부여, 2줄 이내 · 마지막 줄 7자/5cm 초과 또는 1줄)" },
-    { "type": "body", "text": "본문 내용 (**중요어** 굵게 강조, 2줄 이내)" },
+    { "type": "h2", "text": "소제목 (ㅇ 자동 부여, 2줄 이내 · 1줄이면 가로 채움률 85% 이상 + 숫자·비율 등 계량 수치 포함)" },
+    { "type": "body", "text": "본문 내용 (**중요어** 굵게 강조, 2줄 이내 · 1줄이면 가로 채움률 85% 이상 — 글을 더 써서 채움, 장평·자간·크기 조정 금지)" },
     { "type": "note", "text": "주석 내용 (※ 자동 부여, 2줄 이내)" },
     {
       "type": "table",
@@ -232,7 +302,7 @@ print(json.dumps(res, ensure_ascii=False, indent=2))
 }
 ```
 
-### 3-1. v6.9 스펙 작성 체크리스트 (표·문단·쪽바뀜·개조식)
+### 3-1. v7.0 스펙 작성 체크리스트 (표·문단·쪽바뀜·개조식·ㅇ·－ 채움률·계량화)
 
 - **표 글자 크기:** 참고자료 `compact: true` 표는 `font_size_pt: 10.0` 고정(8.0·9.0 금지 — 엔진이 10pt로 보정). 본문 표는 기본 `12.0`, 열이 많은 통계표(10열 등)는 `10.0`. 장평은 `table_ratio`/전역 `_TBL_RATIO` 80~90(기본 80) 안에서만 동작.
 - **열 폭 합계 48,800 HWPUNIT** 기준으로 배분한다. 셀 안쪽 폭 ≈ `열 폭 - 320(compact 10pt) or -1,100(본문 12pt)`. 10pt 한글 1자≈816, 12pt≈979, 영숫자≈440~540.
@@ -240,22 +310,34 @@ print(json.dumps(res, ensure_ascii=False, indent=2))
 - **숫자 셀:** 금액·증감률·연도·건수·비율 셀이 2줄로 꺾이면 안 된다. 열 폭을 늘리거나 문구를 줄이고, 엔진이 그 셀만 자간을 -4→-10까지 자동 축소한다.
 - **제목·문단 첫 토큰:** `h1/h2/body` 텍스트를 `Ⅰ.`·`1.`·`①` 등으로 시작하지 않는다(엔진이 자동 제거하지만 스펙은 처음부터 번호 없이). 날짜(`25일`, `11.25.(수)`), 연도(`2026년`, `’26년`)는 그대로 허용.
 - **참고자료 쪽 나눔:** 10pt 표가 커져 한 쪽에 안 들어가면 참고자료 블록을 나눠 `"page_break": "1"`을 넣는다(쪽 경계에서 표가 잘리지 않게). 본문도 마찬가지로 `page_break`로 쪽을 배분하며, 중간 페이지 채움 93~94.8%·페이지 간 줄간격 편차 ≤20%p를 지킨다.
-- **사전점검:** 빌드 전 `python3 check_spec_rules.py specs/<set>_spec.json`으로 `level_numeral / short_tail / table_font / over2 / numeric_wrap / two_line_style / empty_cell / table_layout` 위반 0을 확인한다.
 - **쪽바뀜(필수):** `page_break: "1"`은 **`h1`(□)에만 우선 기재**하고, 한 `□` 단위가 한 쪽을 넘을 때만 `h2`(○)에 기재한다. `body`(－)·`note`·`table`에 기재해도 엔진이 직전 `□`(없으면 `○`)로 자동 이동하지만, 스펙 단계에서 `□` 시작 페이지로 분량을 맞춘다. 중간 페이지 채움 94%(93.0~94.8%)·줄간격 190~230%(페이지 간 편차 ≤20%p)를 지킨다.
 - **개조식 간결화:** 모든 `h1/h2/body/note`는 명사형 종결의 개조식으로 쓴다(`～한다`/`～했다`/`～이다`/`～밝혔다` 등 서술형 금지). 엔진이 자동 변환하지만 스펙은 처음부터 개조식으로 작성해 `concise_style_violations` 0건을 만든다.
 - **표 바로 뒤 `□` 간격:** 표 바로 뒤 `□` 위 5~13pt(+표 아래 0~2pt)는 엔진이 표 호스트 문단 `next`로 자동 적용하므로 스펙에서 별도 빈 줄을 넣지 않는다. 1쪽 첫 `□` 위 5~13pt도 엔진이 요약 문단 `next`로 자동 적용한다.
-- **사전점검:** 빌드 후 `python3 hwpx_report_generator.py --verify 결과.hwpx`로 `page_break_at_body_violations=0`, `h1_after_table_spacing_ok=true`, `h1_gap_range_ok=true`, `fill_94_ok=true`, `line_spacing_rule_ok=true`, `concise_style_violations=0`, `all_v67_rules_ok=true`를 확인한다.
+- **ㅇ·－ 1줄 가로 채움률 85% 이상 (v7.0):** `ㅇ`(h2)·`－`(body)이 1줄로 렌더되면 가로 채움률이 `85.0%` 이상(가용 폭 48,800 HWPUNIT 중 41,480 이상)이어야 한다. **채우는 방법은 '글을 더 써서(내용 보강)'뿐** — 구체적 수치·기간·대상·근거·기대효과를 덧붙인다. **장평·자간·글자 크기 조정, 공백 채우기는 금지**(`body_ratio_spacing_ok` 위반). 1줄로 85%를 못 채우면 2줄 문단으로 쓴다(2째 줄 자투리 금지).
+- **ㅇ 계량화·구체화 (v7.0):** 모든 `ㅇ`(h2) 문단에 숫자·비율(`%`)·기간(`’26년`·`4분기`·`12월`·`25일`·`2주`)·금액(`120억원`)·건수(`96건`)·범위(`4.00~4.25%`)·증감(`▲`·`+12건`) 중 1개 이상 포함. 추상어만 있는 `ㅇ` 금지.
+- **사전점검:** 빌드 후 `python3 hwpx_report_generator.py --verify 결과.hwpx`로 `page_break_at_body_violations=0`, `h1_after_table_spacing_ok=true`, `h1_gap_range_ok=true`, `fill_94_ok=true`, `all_pages_fill_ok=true`, `line_spacing_rule_ok=true`, `concise_style_violations=0`, `single_line_bullet_fill_ok=true`, `h2_quantified_ok=true`, `all_v70_rules_ok=true`를 확인한다.
 - 스키마 필드는 v6.5와 100% 호환되며(추가 필드 없음), `compact` 표에 `font_size_pt < 10`을 써도 엔진이 10pt로 올려 규칙을 지킨다.
 
 ---
 
-## 4. 내장 파이썬 생성 엔진 (`hwpx_report_generator.py` v6.9)
+## 4. 내장 파이썬 생성 엔진 (`hwpx_report_generator.py` v7.0)
 
 <!-- EMBED_PY_START -->
 ```python
 #!/usr/bin/env python3
 """
-HWPX 통합 문서 생성·자체검증 엔진 v6.9 (일반보고서 REPORT + 참고자료·예답 YEDAP)
+HWPX 통합 문서 생성·자체검증 엔진 v7.0 (일반보고서 REPORT + 참고자료·예답 YEDAP)
+- v7.0 핵심 변경 (v6.9.2 전부 유지 +):
+  E. [ㅇ·－ 1줄 가로 채움률 85% 이상] ㅇ(h2)·－(body) 문단이 1줄로 렌더되는 경우 가로 채움률을
+     엔진의 글자 폭 산정(_char_width_for_run: 글꼴·크기·장평·자간·내어쓰기 반영)과
+     문단 가용 폭(48,800 HWPUNIT)으로 측정해 85% 미만이면 single_line_bullet_fill_violations로 검증
+     (single_line_bullet_fill_ok, single_line_bullet_fill_pct).
+     ※ 채우는 방법은 '글을 더 써서(내용 보강)'뿐 — 장평(ratio)·자간(spacing)·글자 크기 조정과 공백 채우기는 금지.
+  F. [ㅇ(h2) 계량화·구체화] 모든 ㅇ 문단에 숫자·비율(%)·기간(연도/월/일/분기/주)·금액·건수·범위·증감 등
+     구체적 수치 토큰이 있는지 검사(h2_quantified_violations, h2_quantified_ratio, h2_quantified_ok).
+     자동 검사는 '수치 누락'을 잡아내며, 표현의 구체성 품질은 AI·작성자가 최종 확인.
+  G. [통합 검증] all_v70_rules_ok = all_v692_rules_ok + single_line_bullet_fill_ok + h2_quantified_ok
+     (--verify 종료코드 기준). all_v692_rules_ok 이하 기존 키는 그대로 유지(하위 호환).
 - v6.7 핵심 변경 (v6.6 전부 유지 +):
   A. [표 바로 뒤 □ 위 간격 보장] 표 호스트 문단의 '문단 아래(next)'에 표 아래 0~2pt + □ 위 5~13pt를 실고,
      lineseg vertpos 누적에 paraPr prev/next 간격을 반영해 — 한글·HWPX 뷰어 모두에서 표 바로 뒤 □가
@@ -380,6 +462,22 @@ PHOTO_FILL_TARGET = 0.955                 # 사진 셀 채움률 목표 95.5%
 PHOTO_CAPTION_H = 2407                    # 사진 캡션 행 높이 (사진삽입 서식.hwpx 기준)
 H2_AFTER_TABLE_GAP_PT = 2                 # 표·사진틀 바로 뒤 ㅇ(h2) 위 간격 2pt
 
+# v7.0 추가 규칙 상수
+BULLET_SINGLE_LINE_MIN_FILL_PCT = 85.0    # ㅇ·－ 레벨 1줄 문단 가로 채움률 하한 85%
+BULLET_LINE2_MAX_FILL_PCT = 90.0          # v7.0.1: ㅇ·－ 2줄 문단 2째 줄 안전 상한 90% (한글 3줄 밀림 원천 차단)
+BULLET_LINE_USABLE_W = 48800              # ㅇ·－ 문단 첫 줄 가용 폭(HWPUNIT) — 렌더 가용 폭과 동일
+# 85% 미만 안내 문구(고정): 반드시 '글을 더 써서(내용 보강)' — 장평·자간·글자 크기 조정 금지
+BULLET_FILL_ADVICE = "내용을 보강해(장평·자간·글자 크기 조정 금지) 1줄 85% 이상으로 작성"
+H2_QUANT_ADVICE = "ㅇ 레벨은 숫자·비율(%)·기간·금액·목표·건수 등 계량 수치를 넣어 구체적으로 작성"
+# ㅇ(h2) 계량화·구체화 판별 토큰: 숫자(YYYY·MM.DD·분기/월/일/주·금액·건수·비율·범위 포함),
+# 비율·증감·비교 기호(%, ▲▼△±). 기간 단위(N분기·N월·N일·N주)와 단위(원/억/조/만원/명/건/개/쪽/배/회/pt/mm/m/km)는
+# 모두 숫자와 함께 쓰이므로 \d 로 함께 검출된다.
+H2_QUANT_TOKEN_RE = re.compile(
+    r'\d'                              # 숫자(연도·날짜·금액·건수·비율·기간)
+    r'|[%％▲▼△±]'                      # 비율·증감·비교 기호
+    r'|[~\u223c]\s*\d|\d\s*[~\u223c]'     # 범위(~)
+)
+
 # 표 글자 폭 산정에 쓰는 현재 장평(%). build_report_hwpx에서 설정
 _TBL_RATIO = 80
 
@@ -419,7 +517,9 @@ def _char_width_for_run(ch: str, cid: str, ratio: int = None) -> int:
         base = 1580
     elif cid == "14":   # h2: 한컴돋움 15pt 96%
         base = 1400
-    elif cid in ("16", "23", "24", "25"):  # body: 휴먼명조/돋움 14pt 96%
+    elif cid == "23":  # v7.0.1: body 볼드(휴먼명조 14pt 굵게 96%) 실폭 보정
+        base = 1350
+    elif cid in ("16", "24", "25"):  # body: 휴먼명조/돋움 14pt 96%
         base = 1310
     elif cid == "15":   # note: 한컴돋움 13pt 96%
         base = 1220
@@ -709,15 +809,33 @@ CONCISE_REPLACEMENTS = [
     (r'건전한\s*', ''),
     (r'자연스러운\s*수순이며,\s*', '자연스러운 수순, '),
     (r'\)(?:은|는)\s+', ') '),
+    (r',\s*,+', ','),
     (r'\s{2,}', ' '),
 ]
 
 def _get_block_lines_count(block: dict) -> int:
     return _block_lines_cached(block["type"], block["text"])
 
+def _block_line2_fill_pct(block: dict) -> float:
+    """v7.0.1: ㅇ(h2)·－(body) 2줄 문단의 2째 줄 가로 채움률(%) 반환 (1줄 이하면 0.0)."""
+    bt = block.get("type")
+    if bt not in ("h2", "body"):
+        return 0.0
+    info = _block_wrap_info(block)
+    if not info:
+        return 0.0
+    runs, aw, hi = info
+    lines = _estimate_runs_lines(runs, aw, hi)
+    if len(lines) < 2:
+        return 0.0
+    if len(lines) > 2:
+        return 100.0
+    l2_avail = max(10000, aw - hi)
+    return round(lines[1][2] * 100.0 / l2_avail, 1)
+
 def _enforce_line_limits(blocks: list) -> tuple:
     """
-    □(h1): 1줄 이내, ㅇ(h2) 및 －(body): 2줄 이내 검증 및 자동 간결화.
+    □(h1): 1줄 이내, ㅇ(h2) 및 －(body): 2줄 이내(및 2째 줄 채움률 ≤ 90%) 검증 및 자동 간결화.
     반환: (조정된 blocks, 조정 내역 리스트)
     """
     limits = {"h1": 1, "h2": 2, "body": 2}
@@ -730,23 +848,27 @@ def _enforce_line_limits(blocks: list) -> tuple:
         max_l = limits[bt]
         orig_text = b["text"]
         cur_l = _get_block_lines_count(b)
-        if cur_l <= max_l:
+        cur_l2_pct = _block_line2_fill_pct(b) if bt in ("h2", "body") else 0.0
+        if cur_l <= max_l and cur_l2_pct <= BULLET_LINE2_MAX_FILL_PCT:
             continue
         # 1단계: 불필요한 어구 자동 간결화
         t = orig_text
-        for pat, repl in CONCISE_REPLACEMENTS:
+        for pat, repl in CONCISE_REPLACEMENTS + SMART_TRIM_RULES:
             t = re.sub(pat, repl, t).strip()
             b["text"] = t
-            if _get_block_lines_count(b) <= max_l:
+            if _get_block_lines_count(b) <= max_l and _block_line2_fill_pct(b) <= BULLET_LINE2_MAX_FILL_PCT:
                 break
         # 2단계(v6.5 비파괴): 18자 이상 괄호 부연을 무단 삭제하지 않고 원문을 보존하며 경고 반환
         final_l = _get_block_lines_count(b)
+        final_l2_pct = _block_line2_fill_pct(b) if bt in ("h2", "body") else 0.0
+        ok = (final_l <= max_l) and (final_l2_pct <= BULLET_LINE2_MAX_FILL_PCT)
         adjustments.append({
             "type": bt,
             "limit": max_l,
             "before_lines": cur_l,
             "after_lines": final_l,
-            "status": "OK" if final_l <= max_l else "WARN_STILL_LONG",
+            "after_line2_fill_pct": final_l2_pct,
+            "status": "OK" if ok else "WARN_STILL_LONG",
             "preserved_parens": True,
             "text": b["text"]
         })
@@ -904,10 +1026,11 @@ SMART_TRIM_RULES = [
     (r'언급\s*여파로\s*', ' 여파로 '),
     (r'자연스러운\s*수순,?\s*', '자연 수순, '),
     (r'확인\s*관건', '확인'),
-    (r'\s*반면\s*', ', '),
+    (r',?\s*반면\s*', ', '),
     (r'관련\s*신규\s*', ''),
     (r'([가-힣]+)(?:을|를)\s*유지', r'\1 유지'),
     (r'\)(?:은|는)\s+', ') '),
+    (r',\s*,+', ','),
     (r'\s{2,}', ' '),
 ]
 
@@ -1979,6 +2102,13 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
     ref_title_issues = []
     h2_after_table_gaps = []
     prev_top_level = {"level": None, "next_hu": 0, "is_content_table": False}
+    # v7.0 / v7.0.1 검증 상태
+    hangul_3line_risk_violations = []
+    single_line_bullet_fill_details = []
+    single_line_bullet_fill_violations = []
+    h2_quantified_violations = []
+    h2_total_cnt = 0
+    h2_quantified_cnt = 0
 
     def _classify_level(p_el, full_txt):
         tbl = p_el.find(f".//{HP}tbl")
@@ -2179,6 +2309,57 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
                         "where": "paragraph", "level": lvl, "line_no": len(lines_x),
                         "tail_chars": e - s, "tail_width_hu": w, "text": full_txt[:60]
                     })
+                # v7.0.1: ㅇ·－ 2줄 문단의 2째 줄이 90% 초과 시 실제 한글 3줄 밀림 위험 탐지
+                if lvl in ("h2", "body") and len(lines_x) == 2:
+                    _l2_avail = max(10000, 48800 - hang)
+                    _l2_pct = round(lines_x[1][2] * 100.0 / _l2_avail, 1)
+                    if _l2_pct > BULLET_LINE2_MAX_FILL_PCT:
+                        hangul_3line_risk_violations.append({
+                            "level": lvl, "page": cur_p_idx, "in_reference": in_ref,
+                            "line2_fill_pct": _l2_pct, "max_allowed_pct": BULLET_LINE2_MAX_FILL_PCT,
+                            "text": full_txt.strip()[:60],
+                            "advice": "실제 한글에서 3줄 밀림 방지를 위해 2째 줄 채움률을 90% 이하로 간결화"
+                        })
+
+        # v7.0 규칙 1: ㅇ(h2)·－(body) 1줄 문단 가로 채움률 ≥ 85%
+        #   - 대상: 최상위 문단 중 ㅇ(h2)·－(body)이면서 실제 렌더 줄 수(seg_cnt)==1인 문단만
+        #     (2줄 이상 문단·표 셀·제목/요약 박스 제외)
+        #   - 가로 채움률 = 엔진 글자 폭 산정(_char_width_for_run: 글꼴·크기·장평·자간 반영) 합 /
+        #     문단 첫 줄 가용 폭 48,800 HWPUNIT × 100
+        #   - 채우는 방법은 '글을 더 써서(내용 보강)'뿐 — 장평·자간·글자 크기 조정 금지
+        if pi >= 2 and lvl in ("h2", "body") and seg_cnt == 1:
+            _v70_runs = []
+            for _r in runs:
+                _t_el = _r.find(f"{HP}t")
+                if _t_el is not None:
+                    _v70_runs.append((str(_r.attrib.get("charPrIDRef", "")), _t_el.text or ""))
+            _v70_hang = 2770 if lvl == "h2" else 3870
+            _v70_lines = _estimate_runs_lines(_v70_runs, BULLET_LINE_USABLE_W, _v70_hang)
+            if len(_v70_lines) == 1:
+                _v70_w = _v70_lines[0][2]
+                _v70_fill = round(_v70_w * 100.0 / BULLET_LINE_USABLE_W, 1)
+                single_line_bullet_fill_details.append({
+                    "level": lvl, "fill_pct": _v70_fill, "width_hu": _v70_w,
+                    "page": cur_p_idx, "in_reference": in_ref, "text": full_txt.strip()[:60]
+                })
+                if _v70_fill < BULLET_SINGLE_LINE_MIN_FILL_PCT:
+                    single_line_bullet_fill_violations.append({
+                        "level": lvl, "fill_pct": _v70_fill, "width_hu": _v70_w,
+                        "page": cur_p_idx, "in_reference": in_ref,
+                        "text": full_txt.strip()[:60],
+                        "min_required_pct": BULLET_SINGLE_LINE_MIN_FILL_PCT,
+                        "advice": BULLET_FILL_ADVICE
+                    })
+        # v7.0 규칙 2: ㅇ(h2) 계량화·구체화 — 숫자·비율·기간·금액·건수 등 구체적 수치 토큰 포함 여부
+        if pi >= 2 and lvl == "h2":
+            h2_total_cnt += 1
+            if H2_QUANT_TOKEN_RE.search(full_txt):
+                h2_quantified_cnt += 1
+            else:
+                h2_quantified_violations.append({
+                    "page": cur_p_idx, "in_reference": in_ref,
+                    "text": full_txt.strip()[:60], "advice": H2_QUANT_ADVICE
+                })
 
         _is_ctbl = False
         if tbl is not None:
@@ -2514,6 +2695,23 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
         and photo_grid_ok
         and h2_after_table_spacing_ok
     )
+    all_v692_rules_ok = (all_v69_rules_ok and all_pages_fill_ok)
+
+    # v7.0: ㅇ·－ 1줄 가로 채움률 85% 이상 + ㅇ(h2) 계량화·구체화 검증
+    single_line_bullet_fill_pct = [d["fill_pct"] for d in single_line_bullet_fill_details]
+    single_line_bullet_fill_min_pct = min(single_line_bullet_fill_pct) if single_line_bullet_fill_pct else None
+    single_line_bullet_fill_ok = (len(single_line_bullet_fill_violations) == 0)
+    h2_quantified_ratio = (
+        round(h2_quantified_cnt * 100.0 / h2_total_cnt, 1) if h2_total_cnt > 0 else 100.0
+    )
+    h2_quantified_ok = (len(h2_quantified_violations) == 0)
+    line_limit_ok = (len(line_violations) == 0 and len(hangul_3line_risk_violations) == 0)
+    all_v70_rules_ok = (
+        all_v692_rules_ok
+        and single_line_bullet_fill_ok
+        and h2_quantified_ok
+        and line_limit_ok
+    )
 
     return {
         "zip_integrity_ok": first_is_stored_mime and (not has_prv_img) and hpf_xml_valid,
@@ -2584,6 +2782,26 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
         "ref_fill_recommended_ok": ref_fill_ok,
         "all_v69_rules_ok": all_v69_rules_ok,
         "all_v692_rules_ok": (all_v69_rules_ok and all_pages_fill_ok),
+        # v7.0 신규 검증 — ㅇ·－ 1줄 가로 채움률 85% 이상 / ㅇ(h2) 계량화·구체화
+        "single_line_bullet_fill_ok": single_line_bullet_fill_ok,
+        "single_line_bullet_fill_min_pct": single_line_bullet_fill_min_pct,
+        "single_line_bullet_fill_pct": single_line_bullet_fill_pct,
+        "single_line_bullet_fill_details": single_line_bullet_fill_details,
+        "single_line_bullet_fill_violations": single_line_bullet_fill_violations,
+        "single_line_bullet_fill_violations_count": len(single_line_bullet_fill_violations),
+        "single_line_bullet_fill_min_required_pct": BULLET_SINGLE_LINE_MIN_FILL_PCT,
+        "bullet_fill_advice": BULLET_FILL_ADVICE,
+        "h2_quantified_ok": h2_quantified_ok,
+        "h2_quantified_ratio": h2_quantified_ratio,
+        "h2_quantified_total": h2_total_cnt,
+        "h2_quantified_count": h2_quantified_cnt,
+        "h2_quantified_violations": h2_quantified_violations,
+        "h2_quantified_violations_count": len(h2_quantified_violations),
+        "h2_quantified_advice": H2_QUANT_ADVICE,
+        "line_limit_ok": line_limit_ok,
+        "hangul_3line_risk_violations": hangul_3line_risk_violations,
+        "hangul_3line_risk_violations_count": len(hangul_3line_risk_violations),
+        "all_v70_rules_ok": all_v70_rules_ok,
     }
 
 # ---------------------------------------------------------
@@ -3549,7 +3767,7 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
         )
         hpf_str = hpf_str.replace(
             '<opf:meta name="lastsaveby" content="text"></opf:meta>',
-            '<opf:meta name="lastsaveby" content="text">HWPX Report Engine v6.9</opf:meta>'
+            '<opf:meta name="lastsaveby" content="text">HWPX Report Engine v7.0.1</opf:meta>'
         )
         if embedded_images:
             img_items = "".join(
@@ -3794,8 +4012,19 @@ def build_report_hwpx(spec: dict, template_path: str, output_path: str, work_dir
             "photo_grid_ok": verification.get("photo_grid_ok"),
             "h2_after_table_spacing_ok": verification.get("h2_after_table_spacing_ok"),
             "all_v69_rules_ok": verification.get("all_v69_rules_ok"),
+            "all_v692_rules_ok": verification.get("all_v692_rules_ok"),
             "concise_style_violations": len(verification.get("concise_style_violations", [])),
             "page_start_levels": verification.get("page_start_levels"),
+        },
+        "engine_self_check_v70": {
+            "all_v70_rules_ok": verification.get("all_v70_rules_ok"),
+            "single_line_bullet_fill_ok": verification.get("single_line_bullet_fill_ok"),
+            "single_line_bullet_fill_min_pct": verification.get("single_line_bullet_fill_min_pct"),
+            "single_line_bullet_fill_violations_count": verification.get("single_line_bullet_fill_violations_count"),
+            "h2_quantified_ok": verification.get("h2_quantified_ok"),
+            "h2_quantified_ratio": verification.get("h2_quantified_ratio"),
+            "h2_quantified_violations_count": verification.get("h2_quantified_violations_count"),
+            "bullet_fill_advice": verification.get("bullet_fill_advice"),
         },
         "engine_self_check_v66": {
             "all_v66_rules_ok": verification.get("all_v66_rules_ok"),
@@ -3813,7 +4042,7 @@ def build_report_hwpx(spec: dict, template_path: str, output_path: str, work_dir
     }
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="HWPX 일반보고서 생성·자체검증 엔진 v6.9")
+    parser = argparse.ArgumentParser(description="HWPX 일반보고서 생성·자체검증 엔진 v7.0")
     parser.add_argument("--spec", help="JSON 명세 파일 경로")
     parser.add_argument("--template", default="templates/일반보고서 양식.hwpx", help="원본 HWPX 템플릿")
     parser.add_argument("--out", help="출력 HWPX 파일 경로")
@@ -3822,7 +4051,7 @@ if __name__ == "__main__":
     if args.verify:
         res_v = verify_hwpx_file(args.verify)
         print(json.dumps(res_v, ensure_ascii=False, indent=2))
-        if not res_v.get("all_v69_rules_ok"):
+        if not res_v.get("all_v70_rules_ok"):
             raise SystemExit(3)
     else:
         with open(args.spec, "r", encoding="utf-8") as f:
@@ -3985,7 +4214,7 @@ mxoAAENvbnRlbnRzL3NlY3Rpb24wLnhtbFBLBQYAAAAACgAKAHsCAABXJgAAAAA=
 
 ---
 
-## 6. v6.9 자체검증 체크리스트 (`verify_hwpx_file` 반환값, `all_v69_rules_ok` (호환 별칭 `all_v68_rules_ok`·`all_v67_rules_ok`))
+## 6. v7.0 자체검증 체크리스트 (`verify_hwpx_file` 반환값, `all_v70_rules_ok` (호환 별칭 `all_v692_rules_ok`·`all_v69_rules_ok` 등))
 
 | 검증 키 | 규칙 | 0건/true 기준 |
 |---|---|---|
@@ -4012,4 +4241,7 @@ mxoAAENvbnRlbnRzL3NlY3Rpb24wLnhtbFBLBQYAAAAACgAKAHsCAABXJgAAAAA=
 | `ref_h1_gap_ok` | 규칙 21 | 참고자료 `□` 위 간격(첫 `□` 포함) `3~5pt` 충족 |
 | `photo_grid_ok` | 규칙 22 | 사진틀 2/3칸, 글자처럼 취급·가운데정렬, 94~97% 채움, 동일 크기, `<캡션>` 1줄 |
 | `h2_after_table_spacing_ok` | 규칙 23 | 표·사진틀 바로 뒤 `ㅇ`(h2) 위 간격 `2pt` 확보 |
-| `all_v69_rules_ok` (호환 별칭 `all_v68_rules_ok`·`all_v67_rules_ok`) | 전체 | 위 모든 항목 충족 시 true (`--verify` 종료코드 0) |
+| `all_body_fill_ok` / `ref_fill_ok` / `all_pages_fill_ok` | v6.9.2 규칙 5 | 1쪽·마지막 쪽·참고자료 쪽까지 모두 90.0~96.0% 채움 (목표 ~94%) |
+| `single_line_bullet_fill_ok` / `single_line_bullet_fill_min_pct` / `single_line_bullet_fill_pct` / `single_line_bullet_fill_violations` | **규칙 24 (v7.0)** | `ㅇ`(h2)·`－`(body) 1줄 문단 가로 채움률 모두 ≥ 85.0% (위반 0건). 위반 항목에는 `advice`("내용을 보강해(장평·자간·글자 크기 조정 금지) 1줄 85% 이상으로 작성")가 붙는다 |
+| `h2_quantified_ok` / `h2_quantified_ratio` / `h2_quantified_violations` | **규칙 25 (v7.0)** | 모든 `ㅇ`(h2) 문단에 숫자·비율·기간·금액·건수 등 계량 토큰 포함 (위반 0건, ratio 100.0%) |
+| `all_v70_rules_ok` (호환 별칭 `all_v692_rules_ok`·`all_v69_rules_ok`·`all_v68_rules_ok`·`all_v67_rules_ok`) | **전체 (v7.0)** | `all_v692_rules_ok` + `single_line_bullet_fill_ok` + `h2_quantified_ok` 모두 충족 시 true (`--verify` 종료코드 0) |
