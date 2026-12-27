@@ -5,10 +5,10 @@ description: >
   단일 마크다운 파일 내에 작성 규칙, 파이썬 생성 엔진, 일반보고서 마스터 템플릿(Base64)을 모두 내장하여
   별도 ZIP 없이 이 파일 1개만으로 즉시 `.hwpx` 보고서를 생성·검증한다.
   자료에 없는 수치·사실은 만들지 않으며, 정확성이 서식·채움률보다 우선한다.
-version: 7.0.2
+version: 7.0.3
 ---
 
-# HWPX 서울시 보고서 만들기 — 서울시 표준 일반보고서 스타일 자동 생성·자체검증 올인원 스킬 v7.0.2
+# HWPX 서울시 보고서 만들기 — 서울시 표준 일반보고서 스타일 자동 생성·자체검증 올인원 스킬 v7.0.3
 
 이 파일 1개에 **작성 규칙 + 파이썬 생성 엔진 + 일반보고서 마스터 템플릿**이 모두 내장되어 있습니다. 서울시 표준 일반보고서 스타일의 `.hwpx` 보고서를 만들고 스스로 검증합니다.
 
@@ -35,7 +35,7 @@ version: 7.0.2
 
 ---
 
-## 1. 핵심 작성·서식 규칙 (v7.0.2)
+## 1. 핵심 작성·서식 규칙 (v7.0.3)
 
 1. **무결성 및 보안등급 '높음' 호환 패키징:**
    - 원본 `.hwpx` 아카이브 보존, `mimetype` 1번 엔트리 무압축(`ZIP_STORED`), `PrvImage.png` 제거, `CaretPosition` 초기화.
@@ -128,11 +128,13 @@ version: 7.0.2
 21. **[v6.9 신규·v7.0.2 갱신] 참고자료 제목 서식(`HY중고딕 19pt` + 괄호 `한컴돋움 15pt`) 및 `□` 위 간격(배너↔첫 `□` 10pt, 이후 `□` 위 5pt):**
    - 참고자료 상단 박스의 제목 칸은 **`HY중고딕 19pt`**를 기본으로 하며, 부기 괄호 `(...)`가 들어가면 괄호 구간만 **`한컴돋움 15pt`**로 분리 적용한다. 제목은 반드시 **1줄 이내**로 간결하게 작성한다. (`ref_title_style_ok` 검증)
    - 참고자료 본문의 `□` 레벨 위 간격은 **배너↔첫 `□` `10pt`(`REF_BANNER_TO_H1_GAP_PT = 10`, 9~11pt 허용), 두 번째 이후 `□` 위 `5pt`(기본, `REF_H1_GAP_DEFAULT_PT = 5`, 3~5pt 허용)**를 적용한다. (`ref_h1_gap_ok` 검증)
-22. **[v6.9 신규] 사진 삽입(`photo_grid`) 표준 양식 (2칸/3칸 기준):**
-   - 사진을 삽입할 때는 `"type": "photo_grid"` 블록을 사용하며, **2칸 또는 3칸** 기준으로 외곽선(0.12mm 실선)만 있고 내부 구분선이 없는 사진틀 양식을 적용한다.
+22. **[v6.9 신규·v7.0.3 갱신] 사진 삽입(`photo_grid`) 표준 양식 (1칸 단독 / 2칸 / 3칸):**
+   - 사진을 삽입할 때는 `"type": "photo_grid"` 블록을 사용하며, **1칸(사진 1장 단독) 또는 2칸·3칸** 기준으로 외곽선(0.12mm 실선, `bf 23`)만 있고 내부 구분선이 없는 사진틀 양식을 적용한다. `cols`는 **1·2·3만 허용**하며, 생략하면 `items` 수로 자동 결정한다(1장→1칸, 2장→2칸, 3장 이상→3칸).
    - 각 사진 아래 칸에는 **`<사진설명>`** 형태로 **1줄 이내** 짧은 설명(`HY중고딕 12pt 굵게`, 가운데 정렬)을 표기한다.
-   - 첨부되는 사진은 **'글자처럼 취급'(`treatAsChar="1"`) · 가운데 정렬**로 배치하고, 사진이 셀 박스의 **94~97%(목표 95.5%)**를 채우도록 자동 크기 조정하며, **같은 그림틀 내 2장 또는 3장의 사진은 모두 동일한 크기**로 통일한다.
-   - 사진의 종횡비에 따라 사진이 들어가는 셀의 **상하 크기를 자동 조정**한다. (`photo_grid_ok` 검증)
+   - 첨부되는 사진은 **'글자처럼 취급'(`treatAsChar="1"`) · 가운데 정렬**로 배치하고, 2·3칸은 사진이 셀 박스의 **94~97%(목표 95.5%)**를 채우도록 자동 크기 조정하며, **같은 그림틀 내 2장 또는 3장의 사진은 모두 동일한 크기**로 통일한다.
+   - **[v7.0.3] 1칸 단독 틀(`cols: 1`, 사진 1장):** **폭은 페이지 본문 폭(48,800 HWPUNIT)을 꽉 채우고**(틀 폭·`cellSz width = 48,800` 유지), **세로 높이는 원본 사진 종횡비(`ph / pw`)에 비례해 결정**한다(`pic_w = 48,800 × fill_ratio(기본 0.955)`, `pic_h = pic_w × 원본 종횡비`, 1칸은 종횡비 제한 없음·찌그러짐 없음). 명시적 `height_hu`가 있으면 그 높이를 존중한다. XML은 사진 행 1칸(`rowAddr=0`) + `<사진설명>` 행 1칸(`rowAddr=1`), `colAddr=0`, `colCnt=1`·`rowCnt=2`로 생성한다.
+   - **[v7.0.3] 페이지 넘김 방지(핵심):** 엔진은 배치 전 **현재 페이지의 남은 가용 높이**를 계산해 `_compute_photo_grid_layout(block, max_total_h=...)`로 전달한다. `photo_row_h + cap_row_h`가 남은 높이를 넘으면 **원본 종횡비를 유지한 채 `pic_w`·`pic_h`를 함께 축소**해(틀 폭 48,800은 그대로 두고 사진만 가운데 정렬로 축소) **현재 페이지 안에 맞춘다 — 사진이 페이지를 넘기지 않는다.** 남은 높이가 너무 작아 사진 높이가 최소 임계치 **`PHOTO_SINGLE_MIN_PIC_H = 7,000 HWPUNIT`(약 24.7mm)** 미만이 되는 경우에는 직전 `□`(없으면 `ㅇ`) 제목에 `page_break="1"`을 넘겨(쪽바뀜 1순위 `□`·2순위 `ㅇ` 규칙 유지) **다음 페이지에서 그 페이지의 가용 높이를 기준으로 다시 계산**한다. 페이지 높이 모델(`_calc_blocks_height_on_page`)도 1칸 틀을 남은 높이에 맞춰 유연하게 계산하며(뒤따르는 블록 높이는 예약), 본문·참고자료 두 배치 루프(`render_blocks`)에 모두 적용된다.
+   - 사진의 종횡비에 따라 사진이 들어가는 셀의 **상하 크기를 자동 조정**한다. (`photo_grid_ok` 검증 — **1칸은** `max(w_ratio, h_ratio)` 94~97% + `min(w_ratio, h_ratio)` ≤ 97% + 셀 폭 48,800 유지 + 원본 종횡비 보존(orgSz 대비 ±1%) + 행 수 2를 검증하고, **2·3칸은** 가로·세로 모두 94~97% + 동일 크기를 검증한다.)
 23. **[v6.9 신규] `ㅇ`(h2) 레벨 바로 위에 표나 사진틀이 있는 경우 2pt 띄움:**
    - `ㅇ` 소제목 바로 위에 표(`table`) 또는 사진틀(`photo_grid`)이 배치된 경우, 표·사진틀 호스트 문단의 문단 아래 여백(`tbl_host_h2`, `next=2pt`)으로 **2pt(200 HWPUNIT)** 간격을 확보해 `ㅇ` 소제목이 표·사진틀 바닥에 붙지 않도록 한다. (`h2_after_table_spacing_ok` 검증)
 24. **[v7.0.2 신규] `ㅇ`(h2)·`－`(body) 레벨이 1줄로 렌더될 경우 가로 채움률 85% 이상 — 채우는 방법은 '글을 더 써서(내용 보강)':**
@@ -155,7 +157,7 @@ version: 7.0.2
 ```python
 import re, base64, json
 
-md = open("SKILL_hwpx_report_v7.0.2.md", encoding="utf-8").read()
+md = open("SKILL_hwpx_report_v7.0.3.md", encoding="utf-8").read()
 py_code = re.search(r"<!-- EMBED_PY_START -->\n```python\n(.*?)\n```\n<!-- EMBED_PY_END -->", md, re.S).group(1)
 tpl_b64 = re.search(r"<!-- EMBED_TPL_START -->\n```text\n(.*?)\n```\n<!-- EMBED_TPL_END -->", md, re.S).group(1)
 
@@ -169,7 +171,7 @@ print(json.dumps(res, ensure_ascii=False, indent=2))
 
 ---
 
-## 3. 입력 JSON 명세(`spec`) 스키마 (v7.0.2)
+## 3. 입력 JSON 명세(`spec`) 스키마 (v7.0.3)
 
 ```json
 {
@@ -196,6 +198,13 @@ print(json.dumps(res, ensure_ascii=False, indent=2))
     },
     {
       "type": "photo_grid",
+      "cols": 1,
+      "items": [
+        { "path": "photo_single.png", "caption": "현장 전경(1칸 단독 틀)" }
+      ]
+    },
+    {
+      "type": "photo_grid",
       "cols": 2,
       "items": [
         { "path": "photo1.png", "caption": "현장 점검 모습" },
@@ -215,13 +224,14 @@ print(json.dumps(res, ensure_ascii=False, indent=2))
 }
 ```
 
-### 3-1. v7.0.2 스펙 작성 체크리스트 (표·문단·쪽바뀜·개조식·ㅇ·－ 채움률·계량화)
+### 3-1. v7.0.3 스펙 작성 체크리스트 (표·문단·쪽바뀜·개조식·ㅇ·－ 채움률·계량화)
 
 - **표 글자 크기:** 참고자료 `compact: true` 표는 `font_size_pt: 10.0` 고정(8.0·9.0 금지 — 엔진이 10pt로 보정). 본문 표는 기본 `12.0`, 열이 많은 통계표(10열 등)는 `10.0`. 장평은 `table_ratio`/전역 `_TBL_RATIO` 80~90(기본 80) 안에서만 동작.
 - **열 폭 합계 48,800 HWPUNIT** 기준으로 배분한다. 셀 안쪽 폭 ≈ `열 폭 - 320(compact 10pt) or -1,100(본문 12pt)`. 10pt 한글 1자≈816, 12pt≈979, 영숫자≈440~540.
 - **셀 1줄/2줄 판정:** 한 줄에 들어가면 그대로. 2줄이면 엔진이 자동으로 **왼쪽 정렬 + 불릿(`· ` 또는 기존 기호) + 내어쓰기**를 적용하므로 스펙에서는 문구만 맞춘다. **2째 줄이 7자 이하·5cm 이하가 되지 않도록** 문구를 줄여 1줄로 만들거나, 2줄이면 2째 줄이 충분히 길게(10pt 18자+, 12pt 12자+) 만든다. 3줄 이상은 금지 — 행 분할(항목별 1행)·문구 축약·열 폭 재배분으로 해결.
 - **숫자 셀:** 금액·증감률·연도·건수·비율 셀이 2줄로 꺾이면 안 된다. 열 폭을 늘리거나 문구를 줄이고, 엔진이 그 셀만 자간을 -4→-10까지 자동 축소한다.
 - **제목·문단 첫 토큰:** `h1/h2/body` 텍스트를 `Ⅰ.`·`1.`·`①` 등으로 시작하지 않는다(엔진이 자동 제거하지만 스펙은 처음부터 번호 없이). 날짜(`25일`, `11.25.(수)`), 연도(`2026년`, `’26년`)는 그대로 허용.
+- **사진 1장 단독 틀 `photo_grid cols=1` (v7.0.3):** 사진 1장은 `{"type": "photo_grid", "cols": 1, "items": [{"path": "...", "caption": "..."}]}`(1장이면 `cols` 생략 가능)로 넣는다. 본문 폭 48,800을 꽉 채우고 세로는 **원본 사진 비율**로 정해지며, 페이지에 남은 높이가 부족하면 **비율을 유지한 채 자동 축소**되고, 최소 높이(7,000 HWPUNIT≈24.7mm) 미만이면 **다음 쪽으로 넘겨** 그 쪽 가용 높이로 다시 계산한다. 2·3칸은 종전과 동일(셀 94~97% 채움·동일 크기).
 - **참고자료 다쪽(page_break 2쪽 이상) 채움 (v7.0.2):** 참고자료를 `page_break`로 2쪽 이상으로 나눌 때는 **쪽별로 90~96%**를 채운다. 엔진이 참고자료 페이지별 높이를 기록해 `ref_pages`·`ref_page_fills`·`ref_page_count`로 검증한다(`ref_fill_ok`).
 - **참고자료 쪽 나눔:** 10pt 표가 커져 한 쪽에 안 들어가면 참고자료 블록을 나눠 `"page_break": "1"`을 넣는다(쪽 경계에서 표가 잘리지 않게). 본문도 마찬가지로 `page_break`로 쪽을 배분하며, 중간 페이지 채움 93~94.8%·페이지 간 줄간격 편차 ≤20%p를 지킨다.
 - **쪽바뀜(필수):** `page_break: "1"`은 **`h1`(□)에만 우선 기재**하고, 한 `□` 단위가 한 쪽을 넘을 때만 `h2`(○)에 기재한다. `body`(－)·`note`·`table`에 기재해도 엔진이 직전 `□`(없으면 `○`)로 자동 이동하지만, 스펙 단계에서 `□` 시작 페이지로 분량을 맞춘다. 중간 페이지 채움 94%(93.0~94.8%)·줄간격 190~230%(페이지 간 편차 ≤20%p)를 지킨다.
@@ -234,13 +244,27 @@ print(json.dumps(res, ensure_ascii=False, indent=2))
 
 ---
 
-## 4. 내장 파이썬 생성 엔진 (`hwpx_report_generator.py` v7.0.2)
+## 4. 내장 파이썬 생성 엔진 (`hwpx_report_generator.py` v7.0.3)
 
 <!-- EMBED_PY_START -->
 ```python
 #!/usr/bin/env python3
 """
-HWPX 통합 문서 생성·자체검증 엔진 v7.0.2 (일반보고서 REPORT + 참고자료·예답 YEDAP)
+HWPX 통합 문서 생성·자체검증 엔진 v7.0.3 (일반보고서 REPORT + 참고자료·예답 YEDAP)
+- v7.0.3 핵심 변경 (v7.0.2 전부 유지 +):
+  J. [사진 1장 단독 틀(photo_grid cols=1)] 사진 1장을 페이지 본문 폭(48,800 HWPUNIT) 꽉 채우는 1칸 단독 틀로 배치.
+     폭은 채우고(pic_w = width*fill_ratio) 세로 높이는 원본 이미지 종횡비(ph/pw)에 비례해 결정(pic_h = pic_w*aspect).
+     외곽 0.12mm 실선(bf 23)·내부선 없음, 사진 행 1칸 + <사진설명> 행 1칸(HY중고딕 12pt 굵게, 가운데 정렬).
+     cols 생략 시 items 수로 자동 결정(1장→1칸, 3장 이상→3칸, 2장→2칸). cols는 1·2·3만 허용.
+  K. [페이지 넘김 방지] 배치 시 현재 페이지의 남은 가용 높이를 계산해 _compute_photo_grid_layout(..., max_total_h=...)로 전달.
+     photo_row_h+cap_row_h가 남은 높이를 넘으면 원본 종횡비를 유지한 채 pic_w·pic_h를 함께 축소(틀 폭 cellSz width=48,800 유지,
+     사진만 가운데 정렬로 축소). 남은 높이가 너무 작아 사진 높이가 최소 임계치(PHOTO_SINGLE_MIN_PIC_H=7000 HWPUNIT≈24.7mm)
+     미만이 되면 직전 □(없으면 ㅇ) 제목에 page_break="1"을 넘겨 다음 페이지에서 그 페이지 가용 높이 기준으로 다시 계산.
+     페이지 높이 모델(_calc_blocks_height_on_page)도 1칸 단독 틀을 남은 높이에 맞춰 유연하게 계산해 쪽 넘침을 원천 차단.
+  L. [검증 photo_grid_ok 확장] colCnt 1·2·3 허용. cols==1은 max(w_ratio,h_ratio) 94~97% + min(w_ratio,h_ratio) ≤ 97%
+     (세로 맞춤 축소로 폭이 좁아져도 가운데 정렬 허용) + 셀 폭 48,800 유지 + 원본 종횡비 보존(orgSz 대비 ±1%) +
+     treatAsChar=1·가운데 정렬·<캡션> 1줄·BinData 존재 + h2_after_table_spacing_ok(사진틀 뒤 ㅇ 2pt). cols 2·3은 기존대로 w·h 94~97%.
+  M. [문서·메타 정합성] 엔진 docstring·argparse 버전 표기 v7.0.3, content.hpf lastsaveby v7.0.3.
 - v7.0.2 핵심 변경 (v7.0.1 전부 유지 +):
   H. [참고자료 다쪽(2쪽 이상) 페이지별 채움 검증] 참고자료가 page_break로 2쪽 이상으로 나뉜 경우
      기존에는 모든 참고자료 페이지 높이를 합산해 1쪽 상한(96%)과 비교해 2쪽 참고자료는 무조건
@@ -382,6 +406,12 @@ PHOTO_FILL_MIN = 0.94                     # 사진 셀 채움률 하한 94%
 PHOTO_FILL_MAX = 0.97                     # 사진 셀 채움률 상한 97%
 PHOTO_FILL_TARGET = 0.955                 # 사진 셀 채움률 목표 95.5%
 PHOTO_CAPTION_H = 2407                    # 사진 캡션 행 높이 (사진삽입 서식.hwpx 기준)
+# v7.0.3: 사진 1장 단독 틀(1칸) — 페이지 넘김 방지
+PHOTO_SINGLE_MIN_PIC_H = 7000             # 1칸 단독 틀 페이지-맞춤 최소 사진 높이(HWPUNIT, 약 24.7mm) — 미만이면 다음 쪽으로 넘김
+PHOTO_HOST_OVERHEAD_H = 280               # photo_grid 호스트 문단 lineseg vertsize 가산분(th+280) — 검증 점유 높이 보정
+PHOTO_SINGLE_FIT_MARGIN = 200             # 페이지 맞춤 안전 여유(HWPUNIT)
+PHOTO_SINGLE_PAGE_MAX_TOTAL_H = int(PAGE_USABLE_H * MAX_SAFE_FILL) - PHOTO_HOST_OVERHEAD_H - PHOTO_SINGLE_FIT_MARGIN  # 한 쪽에 들어가는 1칸 단독 틀 최대 total_h
+PHOTO_SINGLE_MIN_TOTAL_H = int(PHOTO_SINGLE_MIN_PIC_H / PHOTO_FILL_TARGET) + PHOTO_CAPTION_H + 600  # 이 높이보다 남은 공간이 작으면 다음 쪽으로 넘김
 H2_AFTER_TABLE_GAP_PT = 2                 # 표·사진틀 바로 뒤 ㅇ(h2) 위 간격 2pt
 
 # v7.0 추가 규칙 상수
@@ -1396,7 +1426,7 @@ def _compute_table_layout(headers: list, rows_data: list, col_widths: list, font
 
 
 # ---------------------------------------------------------
-# 4-c. v6.9 사진 삽입(2칸/3칸) 레이아웃 계산기 (사진삽입 서식.hwpx 기반)
+# 4-c. v6.9 사진 삽입(2/3칸) · v7.0.3 1칸 단독 틀(사진 1장) 레이아웃 계산기 (사진삽입 서식.hwpx 기반)
 # ---------------------------------------------------------
 def _read_image_info(img_path: str) -> tuple:
     """이미지 파일에서 (bytes, ext, mime, px_w, px_h) 반환. webp는 PNG로 자동 변환."""
@@ -1420,18 +1450,36 @@ def _read_image_info(img_path: str) -> tuple:
     mime_map = {"png": "image/png", "jpg": "image/jpeg", "bmp": "image/bmp", "gif": "image/gif"}
     return raw, ext, mime_map.get(ext, "image/png"), max(1, int(px_w)), max(1, int(px_h))
 
-def _compute_photo_grid_layout(block: dict) -> dict:
-    """2칸 또는 3칸 사진틀 레이아웃 계산:
-    - 같은 그림틀 내 모든 사진 크기 동일 (pic_w, pic_h)
-    - 박스(셀) 대비 94~97%(목표 95.5%) 채움
-    - 사진 비율에 따라 사진 셀 상하 크기(photo_row_h) 자동 조정
+def _photo_grid_cols(block: dict) -> int:
+    """v7.0.3: photo_grid 칸 수 — 1칸(사진 1장 단독 틀) / 2칸 / 3칸.
+    cols가 없으면 items 수로 자동 결정(1장→1, 2장→2, 3장 이상→3), 그 밖의 값은 가까운 1·2·3으로 보정."""
+    items = block.get("items") or block.get("photos") or []
+    default_cols = 1 if len(items) == 1 else (3 if len(items) >= 3 else 2)
+    try:
+        cols = int(block.get("cols", default_cols))
+    except (TypeError, ValueError):
+        cols = default_cols
+    if cols <= 1:
+        return 1
+    if cols >= 3:
+        return 3
+    return 2
+
+def _compute_photo_grid_layout(block: dict, max_total_h: int = None) -> dict:
+    """사진틀(photo_grid) 레이아웃 계산 — v7.0.3: 1칸(사진 1장 단독) 지원 + 페이지 높이 맞춤 축소:
+    - 2·3칸: 같은 그림틀 내 모든 사진 크기 동일 (pic_w, pic_h), 박스(셀) 대비 94~97%(목표 95.5%) 채움,
+      사진 비율에 따라 사진 셀 상하 크기(photo_row_h) 자동 조정
+    - 1칸(cols==1): 셀 폭 = 페이지 본문 폭(48,800) 꽉 채움(틀 폭·cellSz width 유지),
+      pic_w = width*fill_ratio, pic_h = pic_w*원본 종횡비(ph/pw, 비율 보존·제한 없음).
+      max_total_h(현재 페이지 남은 가용 높이)가 주어지고 photo_row_h+cap_row_h가 이를 넘으면
+      원본 종횡비를 유지한 채 pic_h·pic_w를 함께 축소한다(사진만 가운데 정렬로 축소, 틀 폭은 유지).
     """
     items = block.get("items") or block.get("photos") or []
-    cols = int(block.get("cols", 3 if len(items) >= 3 else 2))
-    if cols not in (2, 3):
-        cols = 3 if cols >= 3 else 2
+    cols = _photo_grid_cols(block)
     total_w = int(block.get("width", 48800))
-    if cols == 2:
+    if cols == 1:
+        col_widths = [total_w]
+    elif cols == 2:
         col_widths = [total_w // 2, total_w - (total_w // 2)]
     else:
         w3 = total_w // 3
@@ -1462,6 +1510,7 @@ def _compute_photo_grid_layout(block: dict) -> dict:
             aspects.append(ph / float(pw))
         loaded.append({"path": p_path, "caption": cap, "img": info})
 
+    asp = None
     if block.get("height_hu"):
         pic_h = int(block["height_hu"])
     else:
@@ -1470,13 +1519,33 @@ def _compute_photo_grid_layout(block: dict) -> dict:
         elif aspects:
             asp = sum(aspects) / len(aspects)
         else:
-            asp = 0.62
-        asp = max(0.45, min(1.35, asp))
+            asp = 0.75 if cols == 1 else 0.62
+        if cols == 1:
+            asp = max(0.2, min(4.0, asp))      # v7.0.3: 1칸 단독 틀은 원본 종횡비 그대로(찌그러짐 방지)
+        else:
+            asp = max(0.45, min(1.35, asp))
         pic_h = int(round(pic_w * asp))
 
     photo_row_h = int(round(pic_h / fill_ratio))
     cap_row_h = int(block.get("caption_height_hu", PHOTO_CAPTION_H))
     total_h = photo_row_h + cap_row_h + 600
+    fit_shrunk = False
+    if cols == 1 and max_total_h is not None and total_h > int(max_total_h):
+        # v7.0.3: 페이지 넘김 방지 — 남은 가용 높이 안으로 셀 높이를 줄이고, 원본 종횡비 유지 위해 pic_w·pic_h를 함께 축소
+        if asp is None:
+            asp = (sum(aspects) / len(aspects)) if aspects else (pic_h / float(pic_w) if pic_w > 0 else 0.75)
+        avail_row_h = int(max_total_h) - cap_row_h - 600
+        if avail_row_h > 0 and asp > 0:
+            photo_row_h = avail_row_h
+            pic_h = int(round(photo_row_h * fill_ratio))
+            pic_w = max(1, int(round(pic_h / asp)))
+            total_h = photo_row_h + cap_row_h + 600
+        else:
+            # 남은 공간이 없을 정도로 작음 → 축소 불가(pic_h=0) 표시 → 배치 루프가 다음 쪽으로 넘김
+            photo_row_h = 0
+            pic_h = 0
+            total_h = cap_row_h + 600
+        fit_shrunk = True
     return {
         "cols": cols,
         "col_widths": col_widths,
@@ -1487,6 +1556,9 @@ def _compute_photo_grid_layout(block: dict) -> dict:
         "cap_row_h": cap_row_h,
         "total_h": total_h,
         "fill_ratio": fill_ratio,
+        "aspect": asp,
+        "fit_shrunk": fit_shrunk,
+        "max_total_h": max_total_h,
         "items": loaded,
     }
 
@@ -1537,6 +1609,9 @@ def _estimate_block_height_cached(bkey: str, line_sp: int, tbl_ratio: int, h1_ga
     elif bt == "table":
         return _table_height_cached(bkey, int(tbl_ratio))
     elif bt == "photo_grid":
+        if _photo_grid_cols(block) == 1:
+            # v7.0.3: 1칸 단독 틀(사진 1장)은 한 쪽에 들어가는 최대 높이로 제한 (페이지 넘침 방지)
+            return min(_compute_photo_grid_layout(block)["total_h"], PHOTO_SINGLE_PAGE_MAX_TOTAL_H)
         return _compute_photo_grid_layout(block)["total_h"]
     return 2400
 
@@ -1586,10 +1661,20 @@ def _is_pre_table_idx(blocks: list, bi: int) -> bool:
         and blocks[bi]["type"] in ("h1", "h2", "body", "note")
     )
 
+def _photo_single_max_for(running_h: int, next_is_h2: bool = False, tbl_bottom_pt: int = 0) -> int:
+    """v7.0.3: 1칸 단독 틀(photo_grid cols=1)이 현재 페이지 남은 높이 안에서 차지할 수 있는 최대 total_h."""
+    cap = int(PAGE_USABLE_H * MAX_SAFE_FILL)
+    post_gap = max(tbl_bottom_pt, H2_AFTER_TABLE_GAP_PT) * 100 if next_is_h2 else 0
+    return cap - int(running_h) - PHOTO_HOST_OVERHEAD_H - PHOTO_SINGLE_FIT_MARGIN - post_gap
+
 def _calc_blocks_height_on_page(blocks: list, line_sp: int, tbl_ratio: int, h1_gap_pt: int,
                                 is_first_page: bool = False, pre_tbl_sp: int = None,
-                                tbl_bottom_pt: int = 0) -> int:
-    total = 0
+                                tbl_bottom_pt: int = 0, base_header_h: int = 0) -> int:
+    """페이지 블록 총 높이(HWPUNIT) 추정 (base_header_h = 제목·요약 박스 등 페이지 머리 높이 포함).
+    v7.0.3: 1칸 단독 사진틀(photo_grid cols=1)은 페이지 남은 높이 안에서 축소되므로
+    min(원본 비례 높이, 남은 가용 높이)로 계산 — 남은 높이가 최소 임계치(PHOTO_SINGLE_MIN_TOTAL_H) 미만이면
+    다음 쪽으로 넘어가도록 쪽 상한을 넘는 값(cap+1)을 돌려준다."""
+    total = int(base_header_h)
     for bi, b in enumerate(blocks):
         bt = b["type"]
         # 1쪽 첫 □ 및 같은 페이지 내 2번째 이후 □에 h1_gap_pt(5~13pt) 적용 (2쪽 이상 첫 줄 □는 0pt)
@@ -1600,6 +1685,34 @@ def _calc_blocks_height_on_page(blocks: list, line_sp: int, tbl_ratio: int, h1_g
             b_lines = _get_block_lines_count(b)
             min_allowed = PRE_TBL_SP_MIN_1L if b_lines <= 1 else PRE_TBL_SP_MIN_2L
             eff_sp = min(line_sp, max(min_allowed, pre_tbl_sp))
+        if bt == "photo_grid" and _photo_grid_cols(b) == 1:
+            # v7.0.3: 1칸 단독 틀 — 남은 페이지 높이에 맞춰 유연하게(원본보다 커지지 않음)
+            next_is_h2 = (bi + 1 < len(blocks) and blocks[bi + 1]["type"] == "h2"
+                          and str(blocks[bi + 1].get("page_break", "0")) != "1")
+            # 뒤따르는 블록(같은 쪽에 이어질 내용)이 차지할 높이는 남겨 두고 사진 높이를 정한다
+            tail_h = 0
+            if bi + 1 < len(blocks):
+                tail_h = _calc_blocks_height_on_page(
+                    blocks[bi + 1:], line_sp, tbl_ratio, h1_gap_pt,
+                    is_first_page=True, pre_tbl_sp=pre_tbl_sp,
+                    tbl_bottom_pt=tbl_bottom_pt, base_header_h=0
+                )
+            desired = _compute_photo_grid_layout(b)["total_h"]
+            allowed = _photo_single_max_for(total, next_is_h2=next_is_h2, tbl_bottom_pt=tbl_bottom_pt) - tail_h
+            if allowed >= desired:
+                total += desired + tail_h
+                if next_is_h2:
+                    total += max(tbl_bottom_pt, H2_AFTER_TABLE_GAP_PT) * 100
+                return total
+            elif allowed >= PHOTO_SINGLE_MIN_TOTAL_H:
+                total += allowed + tail_h
+                if next_is_h2:
+                    total += max(tbl_bottom_pt, H2_AFTER_TABLE_GAP_PT) * 100
+                return total
+            else:
+                # 남은 공간이 너무 작아 다음 쪽으로 넘겨야 함 → 쪽 상한 초과로 표시
+                return int(PAGE_USABLE_H * MAX_SAFE_FILL) + 1
+            continue
         total += _estimate_block_height(b, eff_sp, tbl_ratio, h1_gap_pt=gap)
         if bt in ("table", "photo_grid"):
             next_is_h2 = (bi + 1 < len(blocks) and blocks[bi + 1]["type"] == "h2"
@@ -1642,11 +1755,12 @@ def _tune_page_params_to_target(blocks: list, base_header_h: int, tbl_ratio: int
                 continue
             for h1_gap in h1_cands:
                 for tb_pt in tbl_bot_cands:
-                    used = base_header_h + _calc_blocks_height_on_page(
+                    used = _calc_blocks_height_on_page(
                         blocks, sp, tbl_ratio, h1_gap,
                         is_first_page=is_first_page,
                         pre_tbl_sp=pre_sp,
-                        tbl_bottom_pt=tb_pt
+                        tbl_bottom_pt=tb_pt,
+                        base_header_h=base_header_h
                     )
                     if used > max_h:
                         continue
@@ -1677,9 +1791,10 @@ def _tune_page_params_to_target(blocks: list, base_header_h: int, tbl_ratio: int
     if best is None:
         # 상한 초과 시 최소 높이 조합 반환
         min_pre = PRE_TBL_SP_MIN_1L if has_pre_tbl else None
-        used = base_header_h + _calc_blocks_height_on_page(
+        used = _calc_blocks_height_on_page(
             blocks, sp_lo, tbl_ratio, H1_GAP_MIN_PT,
-            is_first_page=is_first_page, pre_tbl_sp=min_pre, tbl_bottom_pt=0
+            is_first_page=is_first_page, pre_tbl_sp=min_pre, tbl_bottom_pt=0,
+            base_header_h=base_header_h
         )
         best = {
             "line_sp": sp_lo,
@@ -1704,7 +1819,7 @@ def _optimize_all_page_configs(pages: list, summary_text: str, tbl_ratio: int,
     page1_header_h = 9415 + (summary_h + 1480)
 
     if n_pages == 1:
-        used = page1_header_h + _calc_blocks_height_on_page(pages[0], 200, tbl_ratio, base_h1_gap_pt, is_first_page=True)
+        used = _calc_blocks_height_on_page(pages[0], 200, tbl_ratio, base_h1_gap_pt, is_first_page=True, base_header_h=page1_header_h)
         if used > int(PAGE_USABLE_H * MAX_SAFE_FILL):
             cfg = _tune_page_params_to_target(pages[0], page1_header_h, tbl_ratio, True, LINE_SP_MIN, LINE_SP_MAX)
         else:
@@ -1859,13 +1974,21 @@ def _optimize_pagination_and_spacing(blocks: list, summary_text: str, tbl_ratio:
             cur_h = page1_header_h if (sec_idx == 0 and len(pages) == 0) else 0
             for u in units:
                 is_first_p = (len(pages) == 0)
-                uh_if_append = sum(
-                    _estimate_block_height(
-                        b, line_sp, tbl_ratio,
-                        h1_gap_pt=(gap_pt if (b["type"] == "h1" and ((is_first_p and len(cur_page) == 0 and bi == 0) or (len(cur_page) + bi > 0))) else 0)
+                if any(bb["type"] == "photo_grid" and _photo_grid_cols(bb) == 1 for bb in u["blocks"]):
+                    # v7.0.3: 1칸 단독 사진틀이 있는 유닛 — 페이지 남은 높이에 맞춰 유연하게 계산(쪽 넘침 방지)
+                    uh_if_append = _calc_blocks_height_on_page(
+                        u["blocks"], line_sp, tbl_ratio, gap_pt,
+                        is_first_page=(bool(cur_page) or is_first_p),
+                        base_header_h=cur_h
+                    ) - cur_h
+                else:
+                    uh_if_append = sum(
+                        _estimate_block_height(
+                            b, line_sp, tbl_ratio,
+                            h1_gap_pt=(gap_pt if (b["type"] == "h1" and ((is_first_p and len(cur_page) == 0 and bi == 0) or (len(cur_page) + bi > 0))) else 0)
+                        )
+                        for bi, b in enumerate(u["blocks"])
                     )
-                    for bi, b in enumerate(u["blocks"])
-                )
                 if cur_page and (cur_h + uh_if_append > int(cap_h * MAX_SAFE_FILL)):
                     pages.append(cur_page)
                     cur_page = []
@@ -2548,8 +2671,12 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
                                 ref_title_style_ok = False
                                 ref_title_issues.append(f"ref_main_font={fname}")
 
-    # v6.9: 사진틀(photo_grid) 검증 — 2/3칸, 글자처럼 취급, 가운데정렬, 94~97% 채움, 동일 크기, <캡션> 1줄
+    # v6.9: 사진틀(photo_grid) 검증 — v7.0.3: 1/2/3칸, 글자처럼 취급, 가운데정렬, 채움률, 동일 크기, <캡션> 1줄
+    #   - 2·3칸: 셀 대비 가로·세로 모두 94~97%
+    #   - 1칸(사진 1장 단독): max(w_ratio,h_ratio) 94~97% + min(w_ratio,h_ratio) ≤ 97%(세로 맞춤 축소로 폭이 좁아져도 가운데 정렬 허용),
+    #     틀 폭(cellSz width) 48,800 유지, 원본 종횡비 보존(orgSz 대비 ±1%), 사진 행 1칸 + <캡션> 행 1칸
     photo_grid_violations = []
+    photo_grid_single_count = 0
     with zipfile.ZipFile(hwpx_path, "r") as zf_img:
         zip_entries_set = set(zf_img.namelist())
     for p in ps:
@@ -2559,8 +2686,12 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
                 continue
             rc_t = int(tbl.attrib.get("rowCnt", "0"))
             cc_t = int(tbl.attrib.get("colCnt", "0"))
-            if cc_t not in (2, 3):
+            if cc_t not in (1, 2, 3):
                 photo_grid_violations.append({"issue": "invalid_cols", "cols": cc_t})
+            if cc_t == 1:
+                photo_grid_single_count += 1
+                if rc_t != 2:
+                    photo_grid_violations.append({"issue": "single_row_count", "rows": rc_t})
             pic_sizes = []
             trs_t = tbl.findall(f"{HP}tr")
             if trs_t:
@@ -2568,6 +2699,8 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
                     csz = tc.find(f"{HP}cellSz")
                     cw = int(csz.attrib.get("width", "1")) if csz is not None else 1
                     ch = int(csz.attrib.get("height", "1")) if csz is not None else 1
+                    if cc_t == 1 and cw != 48800:
+                        photo_grid_violations.append({"issue": "single_cell_width_not_full", "col": ci, "width": cw})
                     cp = tc.find(f".//{HP}p")
                     if cp is not None:
                         pm = pp_meta.get(cp.attrib.get("paraPrIDRef", ""), {})
@@ -2583,10 +2716,32 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
                         pic_sizes.append((pw, ph))
                         w_ratio = pw / float(cw)
                         h_ratio = ph / float(ch)
-                        if not (PHOTO_FILL_MIN - 0.005 <= w_ratio <= PHOTO_FILL_MAX + 0.005):
-                            photo_grid_violations.append({"issue": "width_fill_out_of_range", "col": ci, "ratio": round(w_ratio * 100, 1)})
-                        if not (PHOTO_FILL_MIN - 0.005 <= h_ratio <= PHOTO_FILL_MAX + 0.005):
-                            photo_grid_violations.append({"issue": "height_fill_out_of_range", "col": ci, "ratio": round(h_ratio * 100, 1)})
+                        if cc_t == 1:
+                            # v7.0.3: 1칸 단독 틀 — 세로 맞춤 축소 시 가로는 좁아져도 됨(가운데 정렬), 큰 쪽이 94~97%
+                            if not (PHOTO_FILL_MIN - 0.005 <= max(w_ratio, h_ratio) <= PHOTO_FILL_MAX + 0.005):
+                                photo_grid_violations.append({"issue": "fill_out_of_range_single", "col": ci,
+                                                              "w_ratio": round(w_ratio * 100, 1),
+                                                              "h_ratio": round(h_ratio * 100, 1)})
+                            if min(w_ratio, h_ratio) > PHOTO_FILL_MAX + 0.005:
+                                photo_grid_violations.append({"issue": "fill_over_max_single", "col": ci,
+                                                              "w_ratio": round(w_ratio * 100, 1),
+                                                              "h_ratio": round(h_ratio * 100, 1)})
+                            org_el = pic.find(f"{HP}orgSz")
+                            if org_el is not None and pw > 0 and ph > 0:
+                                ow = int(org_el.attrib.get("width", "0"))
+                                oh = int(org_el.attrib.get("height", "0"))
+                                if ow > 0 and oh > 0:
+                                    img_asp = oh / float(ow)
+                                    pic_asp = ph / float(pw)
+                                    if abs(pic_asp - img_asp) / img_asp > 0.01:
+                                        photo_grid_violations.append({"issue": "aspect_distorted", "col": ci,
+                                                                      "image_aspect": round(img_asp, 4),
+                                                                      "pic_aspect": round(pic_asp, 4)})
+                        else:
+                            if not (PHOTO_FILL_MIN - 0.005 <= w_ratio <= PHOTO_FILL_MAX + 0.005):
+                                photo_grid_violations.append({"issue": "width_fill_out_of_range", "col": ci, "ratio": round(w_ratio * 100, 1)})
+                            if not (PHOTO_FILL_MIN - 0.005 <= h_ratio <= PHOTO_FILL_MAX + 0.005):
+                                photo_grid_violations.append({"issue": "height_fill_out_of_range", "col": ci, "ratio": round(h_ratio * 100, 1)})
                         img_el = pic.find(f".//{{{NAMESPACES['hc']}}}img")
                         if img_el is not None:
                             bid = img_el.attrib.get("binaryItemIDRef", "")
@@ -2725,6 +2880,7 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
         "ref_h1_gap_ok": ref_h1_gap_ok,
         "photo_grid_ok": photo_grid_ok,
         "photo_grid_violations": photo_grid_violations,
+        "photo_grid_single_count": photo_grid_single_count,
         "h2_after_table_gaps": h2_after_table_gaps,
         "h2_after_table_spacing_ok": h2_after_table_spacing_ok,
         "all_body_fill_ok": all_body_fill_ok,
@@ -3289,14 +3445,15 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
     sp_factor = (line_sp - 100) / 100.0
     HC_TAG = f"{{{NAMESPACES['hc']}}}"
 
-    def make_photo_grid(tid: int, block: dict, page_break: str = "0") -> ET.Element:
-        """v6.9: 사진삽입 서식.hwpx 기반 2칸/3칸 사진틀 생성.
+    def make_photo_grid(tid: int, block: dict, page_break: str = "0", max_total_h: int = None) -> ET.Element:
+        """v6.9: 사진삽입 서식.hwpx 기반 사진틀 생성 — v7.0.3: 1칸(사진 1장 단독)/2칸/3칸.
         - 외곽선 0.12mm 실선(bf 23), 내부 칸 구분선 없음(bf 22)
         - 사진: 글자처럼 취급(treatAsChar=1) + 가운데정렬(paraPr 21), 셀 내 94~97% 채움, 틀 내 동일 크기
+        - 1칸(cols==1): 셀 폭 48,800 유지, 세로는 원본 종횡비, max_total_h(페이지 남은 높이) 안으로 비율 유지 축소
         - 하단 캡션: <설명> 1줄, HY중고딕 12pt 굵게(cid 42), 가운데정렬
         """
         nonlocal pic_id_seq, img_idx_seq
-        lay = _compute_photo_grid_layout(block)
+        lay = _compute_photo_grid_layout(block, max_total_h=max_total_h)
         cols = lay["cols"]
         col_widths = lay["col_widths"]
         pic_w, pic_h = lay["pic_w"], lay["pic_h"]
@@ -3463,15 +3620,27 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
             ls_o.attrib["baseline"] = str(int((th + 280) * 0.85))
         return p_tbl
 
-    def render_blocks(blocks, force_first_pb=False, is_first_page=False, p_cfg=None, p_map=None, allow_table_pb=False):
+    def render_blocks(blocks, force_first_pb=False, is_first_page=False, p_cfg=None, p_map=None, allow_table_pb=False,
+                      base_header_h=0):
         nonlocal tid_seq
         cur_sp = p_cfg["line_sp"] if p_cfg else line_sp
+        cur_gap_pt = p_cfg["h1_gap_pt"] if p_cfg else h1_gap_pt
+        cur_pre_tbl = p_cfg.get("pre_tbl_sp") if p_cfg else None
+        cur_tbl_bot = (p_cfg.get("tbl_bottom_pt", 0) if p_cfg else 0) or 0
+        # v7.0.3: 현재 페이지에 이미 놓인 블록·요소 추적 (1칸 단독 사진틀 페이지 남은 높이 계산·다음 쪽 넘김용)
+        page_items = []
+        page_base_h = int(base_header_h)
+        page_is_doc_first = bool(is_first_page)
         for bi, b in enumerate(blocks):
             bt = b["type"]
             raw_pb = "1" if (bi == 0 and force_first_pb) else str(b.get("page_break", "0"))
             # v6.8: 본문 쪽바뀜은 □(h1)·○(h2)에서만 허용, 참고자료(allow_table_pb=True)에서는 대용량 표 분할(규칙 7)용 table page_break도 허용
             allowed_pb = (bi == 0) or (bt in PAGE_BREAK_LEVELS) or (allow_table_pb and bt == "table")
             pb = "1" if (raw_pb == "1" and allowed_pb) else "0"
+            if pb == "1":
+                page_items = []
+                page_base_h = 0
+                page_is_doc_first = False
             is_pre_tbl = _is_pre_table_idx(blocks, bi)
             b_lines = _get_block_lines_count(b) if bt in ("h1", "h2", "body", "note") else 1
             eff_sp = cur_sp
@@ -3545,11 +3714,61 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
                 s_root.append(p_tbl)
             elif bt == "photo_grid":
                 tid_seq += 1
-                p_pg = make_photo_grid(tid_seq, b, page_break=pb)
                 next_is_h1 = (bi + 1 < len(blocks) and blocks[bi + 1]["type"] == "h1"
                               and str(blocks[bi + 1].get("page_break", "0")) != "1")
                 next_is_h2 = (bi + 1 < len(blocks) and blocks[bi + 1]["type"] == "h2"
                               and str(blocks[bi + 1].get("page_break", "0")) != "1")
+                max_total_h = None
+                if _photo_grid_cols(b) == 1:
+                    # v7.0.3: 1칸 단독 틀(사진 1장) — 이 페이지의 남은 가용 높이를 계산해 그 안으로 맞춘다(페이지 넘김 방지)
+                    _seg = [it[0] for it in page_items]
+                    _used = _calc_blocks_height_on_page(
+                        _seg, cur_sp, tbl_ratio, cur_gap_pt,
+                        is_first_page=page_is_doc_first, pre_tbl_sp=cur_pre_tbl,
+                        tbl_bottom_pt=cur_tbl_bot, base_header_h=page_base_h
+                    )
+                    _tail_h = 0
+                    if bi + 1 < len(blocks):
+                        _tail_h = _calc_blocks_height_on_page(
+                            blocks[bi + 1:], cur_sp, tbl_ratio, cur_gap_pt,
+                            is_first_page=True, pre_tbl_sp=cur_pre_tbl,
+                            tbl_bottom_pt=cur_tbl_bot, base_header_h=0
+                        )
+                    max_total_h = _photo_single_max_for(_used, next_is_h2=next_is_h2, tbl_bottom_pt=cur_tbl_bot) - _tail_h
+                    _lay0 = _compute_photo_grid_layout(b)
+                    _lay_fit = _compute_photo_grid_layout(b, max_total_h=max_total_h) if _lay0["total_h"] > max_total_h else _lay0
+                    if _lay_fit["fit_shrunk"] and _lay_fit["pic_h"] < PHOTO_SINGLE_MIN_PIC_H:
+                        # 남은 높이가 너무 작아 사실상 우표 크기 → 다음 쪽으로 넘김:
+                        # 직전 □(없으면 ㅇ) 제목에 page_break="1"을 넘겨(쪽바뀜 1순위 □·2순위 ○ 규칙 유지) 그 쪽 가용 높이로 재계산
+                        _push_idx = None
+                        for _k in range(len(page_items) - 1, -1, -1):
+                            if page_items[_k][0]["type"] == "h1":
+                                _push_idx = _k
+                                break
+                        if _push_idx is None:
+                            for _k in range(len(page_items) - 1, -1, -1):
+                                if page_items[_k][0]["type"] == "h2":
+                                    _push_idx = _k
+                                    break
+                        if _push_idx is not None and _push_idx > 0:
+                            _hb, _hel = page_items[_push_idx]
+                            _hel.attrib["pageBreak"] = "1"
+                            if _hb["type"] == "h1" and p_map and p_map.get("h1_0"):
+                                _hel.attrib["paraPrIDRef"] = p_map["h1_0"]  # 쪽 첫 □는 위 간격 0pt
+                            page_items = page_items[_push_idx:]
+                            page_base_h = 0
+                            page_is_doc_first = False
+                            _seg = [it[0] for it in page_items]
+                            _used = _calc_blocks_height_on_page(
+                                _seg, cur_sp, tbl_ratio, cur_gap_pt,
+                                is_first_page=False, pre_tbl_sp=None,
+                                tbl_bottom_pt=cur_tbl_bot, base_header_h=0
+                            )
+                            max_total_h = _photo_single_max_for(_used, next_is_h2=next_is_h2, tbl_bottom_pt=cur_tbl_bot) - _tail_h
+                        else:
+                            # 앞서 쪽을 가를 □·ㅇ 제목이 없는 예외 → 최소 크기로라도 같은 쪽에 배치
+                            max_total_h = max(max_total_h, PHOTO_SINGLE_MIN_TOTAL_H)
+                p_pg = make_photo_grid(tid_seq, b, page_break=pb, max_total_h=max_total_h)
                 if p_map:
                     if next_is_h1 and p_map.get("tbl_host_h1"):
                         p_pg.attrib["paraPrIDRef"] = p_map["tbl_host_h1"]
@@ -3558,10 +3777,13 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
                     elif p_map.get("tbl_host"):
                         p_pg.attrib["paraPrIDRef"] = p_map["tbl_host"]
                 s_root.append(p_pg)
+            page_items.append((b, list(s_root)[-1]))
 
+    page1_header_h_est = 9415 + sum_h + 1480
     for pi, page_blocks in enumerate(optimized_pages):
         p_cfg, p_map = page_pp_maps[pi]
-        render_blocks(page_blocks, force_first_pb=(pi > 0), is_first_page=(pi == 0), p_cfg=p_cfg, p_map=p_map)
+        render_blocks(page_blocks, force_first_pb=(pi > 0), is_first_page=(pi == 0), p_cfg=p_cfg, p_map=p_map,
+                      base_header_h=(page1_header_h_est if pi == 0 else 0))
 
     if "reference" in spec and spec["reference"]:
         ref_cfg = spec["reference"]
@@ -3578,11 +3800,13 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
             "tbl_host_h2": _get_dyn_pp("29", 160, prev_pt=0, next_pt=H2_AFTER_TABLE_GAP_PT, keep_next=False),
             "pre_tbl": {}
         }
+        ref_p_cfg = {"line_sp": line_sp, "h1_gap_pt": ref_h1_gap, "pre_tbl_sp": None, "tbl_bottom_pt": 0}
         if ref_cfg.get("hide_banner", False):
             # 배너 생략 시에도 첫 □ 위 3~5pt 적용
             if ref_blocks and ref_blocks[0].get("type") == "h1":
                 ref_p_map["h1_0"] = ref_p_map["h1_gap"]
-            render_blocks(ref_blocks, force_first_pb=True, p_map=ref_p_map, allow_table_pb=True)
+            render_blocks(ref_blocks, force_first_pb=True, p_map=ref_p_map, allow_table_pb=True,
+                          p_cfg=ref_p_cfg, base_header_h=0)
         else:
             tpl_ref.attrib["pageBreak"] = "1"
             rtcs = tpl_ref.findall(f".//{HP}tc")
@@ -3626,7 +3850,13 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
                 ref_banner_host_pp = _get_dyn_pp("20", 200, prev_pt=0, next_pt=_rb_gap, keep_next=False)
                 tpl_ref.attrib["paraPrIDRef"] = ref_banner_host_pp
             s_root.append(tpl_ref)
-            render_blocks(ref_blocks, force_first_pb=False, p_map=ref_p_map, allow_table_pb=True)
+            # v7.0.3: 참고자료 배너가 차지하는 높이(호스트 문단 lineseg vertsize+spacing) — 1칸 사진틀 남은 높이 계산용
+            _ref_banner_ls = tpl_ref.find(f"{HP}linesegarray/{HP}lineseg")
+            _ref_banner_h = 0
+            if _ref_banner_ls is not None:
+                _ref_banner_h = int(_ref_banner_ls.attrib.get("vertsize", "0")) + int(_ref_banner_ls.attrib.get("spacing", "0"))
+            render_blocks(ref_blocks, force_first_pb=False, p_map=ref_p_map, allow_table_pb=True,
+                          p_cfg=ref_p_cfg, base_header_h=_ref_banner_h)
 
     # v6.6: 보류한 header.xml 기록 (셀 2줄 paraPr까지 포함)
     pp_all = pp_add + "".join(dyn_pp_xml)
@@ -3718,7 +3948,7 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
         )
         hpf_str = hpf_str.replace(
             '<opf:meta name="lastsaveby" content="text"></opf:meta>',
-            '<opf:meta name="lastsaveby" content="text">HWPX Report Engine v7.0.2</opf:meta>'
+            '<opf:meta name="lastsaveby" content="text">HWPX Report Engine v7.0.3</opf:meta>'
         )
         if embedded_images:
             img_items = "".join(
@@ -3879,9 +4109,10 @@ def build_report_hwpx(spec: dict, template_path: str, output_path: str, work_dir
                         safe_cap = int(PAGE_USABLE_H * MAX_SAFE_FILL)
                         hdr_h = (9415 + _estimate_summary_height(clean_spec.get("summary", "")) + 1480) if i == 0 else 0
                         combined = cur_pg + take
-                        est_min = hdr_h + _calc_blocks_height_on_page(
+                        est_min = _calc_blocks_height_on_page(
                             combined, LINE_SP_MIN, tbl_ratio, H1_GAP_MIN_PT,
-                            is_first_page=(i == 0), pre_tbl_sp=PRE_TBL_SP_MIN_1L, tbl_bottom_pt=0
+                            is_first_page=(i == 0), pre_tbl_sp=PRE_TBL_SP_MIN_1L, tbl_bottom_pt=0,
+                            base_header_h=hdr_h
                         )
                         if est_min <= safe_cap:
                             rem = next_pg[idx:]
@@ -3961,6 +4192,7 @@ def build_report_hwpx(spec: dict, template_path: str, output_path: str, work_dir
             "ref_title_style_ok": verification.get("ref_title_style_ok"),
             "ref_h1_gap_ok": verification.get("ref_h1_gap_ok"),
             "photo_grid_ok": verification.get("photo_grid_ok"),
+            "photo_grid_single_count": verification.get("photo_grid_single_count"),
             "h2_after_table_spacing_ok": verification.get("h2_after_table_spacing_ok"),
             "all_v69_rules_ok": verification.get("all_v69_rules_ok"),
             "all_v692_rules_ok": verification.get("all_v692_rules_ok"),
@@ -3993,7 +4225,7 @@ def build_report_hwpx(spec: dict, template_path: str, output_path: str, work_dir
     }
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="HWPX 일반보고서 생성·자체검증 엔진 v7.0.2")
+    parser = argparse.ArgumentParser(description="HWPX 일반보고서 생성·자체검증 엔진 v7.0.3")
     parser.add_argument("--spec", help="JSON 명세 파일 경로")
     parser.add_argument("--template", default="templates/일반보고서 양식.hwpx", help="원본 HWPX 템플릿")
     parser.add_argument("--out", help="출력 HWPX 파일 경로")
@@ -4165,7 +4397,7 @@ mxoAAENvbnRlbnRzL3NlY3Rpb24wLnhtbFBLBQYAAAAACgAKAHsCAABXJgAAAAA=
 
 ---
 
-## 6. v7.0.2 자체검증 체크리스트 (`verify_hwpx_file` 반환값, `all_v70_rules_ok` (호환 별칭 `all_v692_rules_ok`·`all_v69_rules_ok` 등))
+## 6. v7.0.3 자체검증 체크리스트 (`verify_hwpx_file` 반환값, `all_v70_rules_ok` (호환 별칭 `all_v692_rules_ok`·`all_v69_rules_ok` 등))
 
 | 검증 키 | 규칙 | 0건/true 기준 |
 |---|---|---|
@@ -4190,17 +4422,26 @@ mxoAAENvbnRlbnRzL3NlY3Rpb24wLnhtbFBLBQYAAAAACgAKAHsCAABXJgAAAAA=
 | `body_per_h2_ok` | 규칙 20 | `ㅇ` 소제목 1개당 `－` 본문 3개 이내 위반 0건 |
 | `ref_title_style_ok` | 규칙 21 | 참고자료 제목 1줄 이내, 본체 `HY중고딕 19pt`·괄호 `한컴돋움 15pt` |
 | `ref_h1_gap_ok` | 규칙 21 | 참고자료 배너↔첫 `□` 간격 10pt(9~11pt), 이후 `□` 위 간격 3~5pt(기본 5pt) 충족 |
-| `photo_grid_ok` | 규칙 22 | 사진틀 2/3칸, 글자처럼 취급·가운데정렬, 94~97% 채움, 동일 크기, `<캡션>` 1줄 |
+| `photo_grid_ok` / `photo_grid_single_count` | 규칙 22 (v7.0.3) | 사진틀 1·2·3칸, 글자처럼 취급·가운데정렬, `<캡션>` 1줄, `BinData` 존재. 2·3칸은 가로·세로 94~97%·동일 크기, **1칸(v7.0.3)**은 `max(w,h)` 94~97%·`min(w,h)` ≤97%·셀 폭 48,800·원본 종횡비 보존(±1%)·행 수 2. `photo_grid_single_count` = 1칸 틀 개수 |
 | `h2_after_table_spacing_ok` | 규칙 23 | 표·사진틀 바로 뒤 `ㅇ`(h2) 위 간격 `2pt` 확보 |
 | `all_body_fill_ok` / `ref_fill_ok` / `all_pages_fill_ok` / `ref_page_fills` / `ref_page_count` | v6.9.2 규칙 5 · v7.0.2 | 1쪽·마지막 쪽·참고자료 페이지(1쪽 또는 다쪽)까지 모두 90.0~96.0% 채움 (목표 ~94%). **v7.0.2**: 참고자료는 페이지별(`ref_page_fills`)로 검증 |
 | `single_line_bullet_fill_ok` / `single_line_bullet_fill_min_pct` / `single_line_bullet_fill_pct` / `single_line_bullet_fill_violations` | **규칙 24 (v7.0.2)** | `ㅇ`(h2)·`－`(body) 1줄 문단 가로 채움률 모두 ≥ 85.0% (위반 0건). 위반 항목에는 `advice`("내용을 보강해(장평·자간·글자 크기 조정 금지) 1줄 85% 이상으로 작성")가 붙는다 |
 | `h2_quantified_ok` / `h2_quantified_ratio` / `h2_quantified_violations` | **규칙 25 (v7.0.2)** | 모든 `ㅇ`(h2) 문단에 숫자·비율·기간·금액·건수 등 계량 토큰 포함 (위반 0건, ratio 100.0%) |
 | `line_limit_ok` / `hangul_3line_risk_violations` / `hangul_3line_risk_violations_count` | **규칙 4·24 (v7.0.2)** | `ㅇ`(h2)·`－`(body) 2줄 문단의 2째 줄 가로 채움률 **90.0% 이하** (초과 시 3줄 밀림 위험 위반 0건) + `line_limit_violations` 0건 |
-| `all_v70_rules_ok` (호환 별칭 `all_v692_rules_ok`·`all_v69_rules_ok`·`all_v68_rules_ok`·`all_v67_rules_ok`) | **전체 (v7.0.2)** | `all_v692_rules_ok` + `single_line_bullet_fill_ok` + `h2_quantified_ok` + `line_limit_ok` 모두 충족 시 true (`--verify` 종료코드 0) |
+| `all_v70_rules_ok` (호환 별칭 `all_v692_rules_ok`·`all_v69_rules_ok`·`all_v68_rules_ok`·`all_v67_rules_ok`) | **전체 (v7.0.3)** | `all_v692_rules_ok` + `single_line_bullet_fill_ok` + `h2_quantified_ok` + `line_limit_ok` 모두 충족 시 true (`--verify` 종료코드 0) |
 
 ---
 
 ## 부록. 버전 변경 이력
+
+### 0-000000. v7.0.3 보완 요약 (사진 1장 단독 틀 `photo_grid cols=1` + 페이지 넘김 방지 — 2026-12-27)
+
+| 항목 | v7.0.2 | v7.0.3 |
+| --- | --- | --- |
+| **사진 1장 배치** | `photo_grid`는 2칸·3칸만 지원(사진 1장은 2칸 틀의 반쪽만 차지) | **1칸 단독 틀(`cols: 1`) 신규** — 틀 폭 48,800 꽉 채움, 세로는 원본 종횡비(`ph/pw`) 비례(1칸은 종횡비 제한 제거·찌그러짐 없음), 외곽 0.12mm 실선(`bf 23`)·내부선 없음, 사진 행 1칸 + `<사진설명>` 행 1칸(`HY중고딕 12pt 굵게`, 가운데 정렬). `cols` 생략 시 `items` 수로 자동 결정(1장→1칸) |
+| **페이지 넘김 방지** | 남은 높이를 고려하지 않아 사진 높이가 페이지를 넘기면 쪽 넘침 | 배치 전 **현재 페이지 남은 가용 높이**를 계산해 `_compute_photo_grid_layout(..., max_total_h=...)`로 전달 — 넘치면 **원본 종횡비를 유지한 채 `pic_w`·`pic_h` 함께 축소**(틀 폭 48,800 유지·사진만 가운데 정렬). 사진 높이가 최소 임계치 **`PHOTO_SINGLE_MIN_PIC_H = 7,000` HWPUNIT(약 24.7mm)** 미만이면 직전 `□`(없으면 `ㅇ`) 제목에 `page_break="1"`을 넘겨 다음 쪽에서 그 쪽 가용 높이로 재계산. 페이지 높이 모델(`_calc_blocks_height_on_page`)도 1칸 틀을 유연하게 계산(뒤따르는 블록 높이 예약 포함) |
+| **검증 확장** | `colCnt` 2·3만 허용, 가로·세로 각각 94~97% | `colCnt` 1·2·3 허용. **1칸은 `max(w_ratio, h_ratio)` 94~97% + `min(w_ratio, h_ratio)` ≤97% + 셀 폭 48,800 + 원본 종횡비 보존(orgSz 대비 ±1%) + 행 수 2**를 검증(`photo_grid_single_count` 반환). 2·3칸은 종전과 동일 |
+| **로컬 검증 결과** | 2회차 10/10 통과 | 가로 16:9 1장(46,604×26,215, 폭 95.5%·비율 0.5625·쪽 91.3%) / 세로 3:4 1장(남은 높이 맞춤 축소 42,452×56,603, 비율 1.3333·94.5%) / 9:16 `cols` 생략 자동 1칸(31,839×56,603, 비율 1.7778·94.5%) / 참고자료 1칸 잔여 맞춤(44,124×24,820·93.8%) / 잔여 임계치 미만 → 다음 쪽 넘김(3쪽·94.5%) / 2·3칸 회귀·`SAMPLE_JSON` 회귀 포함 **8/8 통과** (`--verify` 종료코드 0). GitHub 업로드 없음(로컬만) |
 
 ### 0-00000. v7.0.2 보완 요약 (참고자료 다쪽 페이지별 채움 검증 + 규칙 0·AI 작업 절차 전면 배치 — 2026-12-27)
 

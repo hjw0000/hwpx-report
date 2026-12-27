@@ -1,8 +1,8 @@
-# 서울시 보고서 만들기 — HWPX 자동 생성·자체검증 스킬 (v7.0.2)
+# 서울시 보고서 만들기 — HWPX 자동 생성·자체검증 스킬 (v7.0.3)
 
 > **서울시 보고서 만들기 — AI에게 자료만 주고 "이 스킬로 서울시 보고서 만들어줘"라고 하면, 한컴오피스 한글에서 바로 열리는 `.hwpx` 보고서가 완성됩니다.** 서울시 표준 일반보고서 스타일의 작성 규칙 + 파이썬 생성·검증 엔진 + 양식 템플릿이 파일 1개에 모두 들어 있어요.
 
-[![서울시 보고서 만들기 v7.0.2](https://img.shields.io/badge/서울시%20보고서%20만들기-v7.0.2-2f6fed)](#-v702에서-달라진-점)
+[![서울시 보고서 만들기 v7.0.3](https://img.shields.io/badge/서울시%20보고서%20만들기-v7.0.3-2f6fed)](#-v703에서-달라진-점)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ---
@@ -23,7 +23,7 @@
 
 ## 🚀 사용 방법
 
-1. `SKILL_hwpx_report_v7.0.2.md` 파일 **1개만** AI 대화창에 첨부합니다.
+1. `SKILL_hwpx_report_v7.0.3.md` 파일 **1개만** AI 대화창에 첨부합니다.
 2. 보고서 자료(PDF, 텍스트, 기사, 회의 메모 등)를 함께 올리고 이렇게 요청합니다.
    > "이 스킬로 서울시 보고서 만들어줘 — 서울시 표준 일반보고서 스타일 HWPX로"
 3. AI가 만들고 스스로 검증까지 마친 `.hwpx` 파일을 내려받아 한컴오피스 한글에서 열면 끝!
@@ -31,6 +31,14 @@
 > 파일 하나에 규칙·엔진·양식이 모두 들어 있어서 설치할 것도, 여러 파일을 올릴 필요도 없습니다.
 
 ---
+
+## 🆕 v7.0.3에서 달라진 점 (사진 1장 단독 틀 `photo_grid cols=1` + 페이지 넘김 방지 — 2026-12-27)
+
+| 항목 | 내용 |
+| --- | --- |
+| **사진 1장 단독 틀 (`photo_grid cols=1`)** | 사진 1장을 **본문 폭(48,800 HWPUNIT) 꽉 채우는 1칸 틀**로 넣을 수 있습니다. 세로 높이는 **원본 사진 종횡비에 비례**해 정해지고(1칸은 종횡비 제한 없음·찌그러짐 없음), 외곽 0.12mm 실선(`bf 23`)·내부선 없음, 사진 행 1칸 + `<사진설명>` 행 1칸(`HY중고딕 12pt 굵게`, 가운데 정렬)으로 생성됩니다. `cols`를 생략하면 `items` 수로 자동 결정합니다(1장→1칸, 2장→2칸, 3장 이상→3칸). |
+| **페이지 넘김 방지** | 배치 전 **현재 페이지의 남은 가용 높이**를 계산해, 사진이 넘치면 **원본 종횡비를 유지한 채 `pic_w`·`pic_h`를 함께 축소**해 페이지 안에 맞춥니다(틀 폭은 그대로, 사진만 가운데 정렬로 축소). 남은 높이가 너무 작아 사진 높이가 **7,000 HWPUNIT(약 24.7mm) 미만**이 되면 직전 `□`(없으면 `ㅇ`) 제목에 쪽바뀜을 넘겨 **다음 쪽에서 그 쪽 가용 높이로 다시 계산**합니다. 본문·참고자료 섹션 모두 적용됩니다. |
+| **검증 `photo_grid_ok` 확장** | `colCnt` 1·2·3 허용. 1칸은 `max(w_ratio, h_ratio)` 94~97% + `min(w_ratio, h_ratio)` ≤ 97% + 셀 폭 48,800 + 원본 종횡비 보존(±1%) + 행 수 2를 검증(`photo_grid_single_count`). 2·3칸은 종전과 동일(가로·세로 94~97%·동일 크기). |
 
 ## 🆕 v7.0.2에서 달라진 점 (규칙 0·AI 작업 절차 전면 배치 + 참고자료 다쪽 채움 검증 — 2026-12-27)
 
@@ -95,10 +103,10 @@
 
 | 파일 | 설명 |
 | --- | --- |
-| [`SKILL_hwpx_report_v7.0.2.md`](SKILL_hwpx_report_v7.0.2.md) | **올인원 스킬 단일 파일** — 작성 규칙 + 파이썬 생성·검증 엔진 + 일반보고서 양식 템플릿(Base64) |
-| [`SKILL_hwpx_report_v7.0.2.zip`](SKILL_hwpx_report_v7.0.2.zip) | 스킬 파일 + README + LICENSE 묶음 (릴리스 자산과 동일) |
-| [`index.html`](index.html) | **브라우저 변환기** (GitHub Pages에 그대로 게시) — 릴리스 자산 `hwpx_converter_v7.0.2.html`과 동일한 파일 |
-| [`prompt_free_ai_v7.0.2.md`](prompt_free_ai_v7.0.2.md) | 파이썬 실행이 꺼진 환경에서 서울시 보고서 JSON 스펙을 받기 위한 프롬프트 |
+| [`SKILL_hwpx_report_v7.0.3.md`](SKILL_hwpx_report_v7.0.3.md) | **올인원 스킬 단일 파일** — 작성 규칙 + 파이썬 생성·검증 엔진 + 일반보고서 양식 템플릿(Base64) |
+| [`SKILL_hwpx_report_v7.0.3.zip`](SKILL_hwpx_report_v7.0.3.zip) | 스킬 파일 + README + LICENSE 묶음 (릴리스 자산과 동일) |
+| [`index.html`](index.html) | **브라우저 변환기** (GitHub Pages에 그대로 게시) — 릴리스 자산 `hwpx_converter_v7.0.3.html`과 동일한 파일 |
+| [`prompt_free_ai_v7.0.3.md`](prompt_free_ai_v7.0.3.md) | 파이썬 실행이 꺼진 환경에서 서울시 보고서 JSON 스펙을 받기 위한 프롬프트 |
 | `README.md` | 지금 보고 있는 소개 문서 |
 | [`LICENSE`](LICENSE) | MIT License |
 
@@ -108,17 +116,17 @@
 
 | 자산 | 설명 |
 | --- | --- |
-| `SKILL_hwpx_report_v7.0.2.md` | 올인원 스킬 단일 파일 (사용 방법 1에서 첨부하는 파일) |
-| `SKILL_hwpx_report_v7.0.2.zip` | 스킬 파일 + README + LICENSE 묶음 |
-| `hwpx_converter_v7.0.2.html` | 브라우저 변환기 단일 HTML (내려받아 더블클릭해도 열림, 인터넷 필요) |
-| `prompt_free_ai_v7.0.2.md` | 서울시 보고서 만들기용 JSON 생성 프롬프트 |
+| `SKILL_hwpx_report_v7.0.3.md` | 올인원 스킬 단일 파일 (사용 방법 1에서 첨부하는 파일) |
+| `SKILL_hwpx_report_v7.0.3.zip` | 스킬 파일 + README + LICENSE 묶음 |
+| `hwpx_converter_v7.0.3.html` | 브라우저 변환기 단일 HTML (내려받아 더블클릭해도 열림, 인터넷 필요) |
+| `prompt_free_ai_v7.0.3.md` | 서울시 보고서 만들기용 JSON 생성 프롬프트 |
 
 ---
 
 ## ❓ 자주 묻는 질문 (FAQ)
 
 **Q. 대화창에서 "파이썬 실행이 비활성화됐어요"라고 떠요.**
-A. 맨 아래 브라우저 변환기를 쓰면 같은 v7.0.2 엔진이 내 브라우저 안(Pyodide)에서 돌아갑니다. `📋 프롬프트 복사` → AI에서는 JSON만 받기 → 변환기에 붙여 넣고 `HWPX 생성 · 자체검증`.
+A. 맨 아래 브라우저 변환기를 쓰면 같은 v7.0.3 엔진이 내 브라우저 안(Pyodide)에서 돌아갑니다. `📋 프롬프트 복사` → AI에서는 JSON만 받기 → 변환기에 붙여 넣고 `HWPX 생성 · 자체검증`.
 
 **Q. 변환기가 처음에 몇 초 멈춘 것 같아요.**
 A. 최초 1회 Pyodide 엔진(약 10~15MB)을 내려받는 시간입니다. 인터넷 연결만 있으면 되고, 한 번 열어 둔 뒤에는 빨라집니다. 변환기는 100% 로컬에서 실행되며, 외부 통신은 Pyodide 엔진을 받아오는 공식 CDN 접속뿐입니다.
@@ -147,7 +155,7 @@ A. 한컴오피스 한글(한글 2014 이상 OWPML 지원 버전)에서 바로 �
 ```python
 import re, base64, json
 
-md = open("SKILL_hwpx_report_v7.0.2.md", encoding="utf-8").read()
+md = open("SKILL_hwpx_report_v7.0.3.md", encoding="utf-8").read()
 py_code = re.search(r"<!-- EMBED_PY_START -->\n```python\n(.*?)\n```\n<!-- EMBED_PY_END -->", md, re.S).group(1)
 tpl_b64 = re.search(r"<!-- EMBED_TPL_START -->\n```text\n(.*?)\n```\n<!-- EMBED_TPL_END -->", md, re.S).group(1)
 
@@ -181,4 +189,4 @@ python3 hwpx_report_generator.py --verify 결과보고서.hwpx
 
 ---
 
-> 💡 파이썬 실행이 되지 않는 환경이라면 브라우저 변환기에서 바로 만들 수 있어요 — https://hjw0000.github.io/hwpx-report/ (`prompt_free_ai_v7.0.2.md` 함께 사용)
+> 💡 파이썬 실행이 되지 않는 환경이라면 브라우저 변환기에서 바로 만들 수 있어요 — https://hjw0000.github.io/hwpx-report/ (`prompt_free_ai_v7.0.3.md` 함께 사용)
