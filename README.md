@@ -1,38 +1,45 @@
-# 서울시 보고서 만들기 — HWPX 자동 생성·자체검증 스킬 (v7.0.1)
+# 서울시 보고서 만들기 — HWPX 자동 생성·자체검증 스킬 (v7.0.2)
 
 > **서울시 보고서 만들기 — AI에게 자료만 주고 "이 스킬로 서울시 보고서 만들어줘"라고 하면, 한컴오피스 한글에서 바로 열리는 `.hwpx` 보고서가 완성됩니다.** 서울시 표준 일반보고서 스타일의 작성 규칙 + 파이썬 생성·검증 엔진 + 양식 템플릿이 파일 1개에 모두 들어 있어요.
 
-[![서울시 보고서 만들기 v7.0.1](https://img.shields.io/badge/서울시%20보고서%20만들기-v7.0.1-2f6fed)](#-v701에서-달라진-점)
+[![서울시 보고서 만들기 v7.0.2](https://img.shields.io/badge/서울시%20보고서%20만들기-v7.0.2-2f6fed)](#-v702에서-달라진-점)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![브라우저 변환기](https://img.shields.io/badge/브라우저%20변환기-바로%20열기-orange)](https://hjw0000.github.io/hwpx-report/)
 
 ---
 
-## 🚀 사용 방법 — 딱 두 가지, 편한 쪽으로
+## 🧩 지원 환경
 
-### 방법 1 · 제일 간편 (코드 실행이 되는 AI — Claude · ChatGPT · Gemini 코드 실행 모드)
+**피클(Pickle) · 뮤즈(Muse) · Claude · ChatGPT · Gemini(코드 실행 모드)**
 
-1. `SKILL_hwpx_report_v7.0.1.md` 파일 **1개만** AI 대화창에 첨부합니다.
+| 환경 | 비고 |
+| --- | --- |
+| **피클(Pickle)** | `.md` 안의 파이썬 엔진을 그대로 실행해 `.hwpx` 생성·자체검증까지 처리 |
+| **뮤즈(Muse)** | 공식 문서상 Python 3.12 샌드박스·파일 생성/다운로드 지원 (`.hwpx` 생성 실테스트는 아직 미검증) |
+| **Claude** | 코드 실행 환경에서 단일 `.md` 파일 첨부로 실행 |
+| **ChatGPT** | 코드 실행(데이터 분석) 환경에서 실행 |
+| **Gemini** | 코드 실행 모드에서 실행 |
+
+---
+
+## 🚀 사용 방법
+
+1. `SKILL_hwpx_report_v7.0.2.md` 파일 **1개만** AI 대화창에 첨부합니다.
 2. 보고서 자료(PDF, 텍스트, 기사, 회의 메모 등)를 함께 올리고 이렇게 요청합니다.
    > "이 스킬로 서울시 보고서 만들어줘 — 서울시 표준 일반보고서 스타일 HWPX로"
 3. AI가 만들고 스스로 검증까지 마친 `.hwpx` 파일을 내려받아 한컴오피스 한글에서 열면 끝!
 
 > 파일 하나에 규칙·엔진·양식이 모두 들어 있어서 설치할 것도, 여러 파일을 올릴 필요도 없습니다.
 
-### 방법 2 · 무료 AI / 파이썬 실행이 꺼진 환경 (브라우저 변환기, 설치 0)
-
-👉 **[브라우저 변환기 열기 — https://hjw0000.github.io/hwpx-report/](https://hjw0000.github.io/hwpx-report/)**
-
-1. 변환기에서 **`📋 무료 AI용 프롬프트 복사`** 버튼을 누릅니다. (또는 저장소의 `prompt_free_ai_v7.0.1.md`를 그대로 써도 됩니다.)
-2. 아무 AI(ChatGPT 무료, Gemini, Claude 등) 대화창에 **복사한 프롬프트 + 보고서 자료**를 붙여 넣고 JSON을 받습니다.
-3. AI가 출력한 JSON을 변환기 입력창에 그대로 붙여 넣습니다. (` ```json ` 코드블록째 붙여도 자동으로 걷어냅니다.)
-4. **`HWPX 생성 · 자체검증`** 버튼을 누르면 브라우저 안에서 v7.0.1 엔진이 조립·검증까지 끝내고 `.hwpx`를 바로 내려받습니다. 결과가 **`PASS`**면 통과예요.
-
-- 📡 **서버 전송 0:** 변환·검증은 모두 내 브라우저 안(Pyodide, WebAssembly 파이썬)에서 실행됩니다. 붙여 넣은 내용이나 만든 파일은 어디로도 전송되지 않아요.
-- ⏳ **최초 1회만:** 처음 실행할 때 Pyodide 엔진(약 10~15MB)을 내려받느라 몇 초(5~15초) 걸릴 수 있습니다. 인터넷 연결이 필요하고, 한 번 열어 두면 이후엔 빠릅니다.
-- 🧪 **AI 없이 먼저 맛보기:** 변환기의 **`샘플 JSON 넣기`** → **`HWPX 생성 · 자체검증`** 순서로 누르면 예시 보고서로 동작을 바로 확인할 수 있어요.
-
 ---
+
+## 🆕 v7.0.2에서 달라진 점 (규칙 0·AI 작업 절차 전면 배치 + 참고자료 다쪽 채움 검증 — 2026-12-27)
+
+| 항목 | 내용 |
+| --- | --- |
+| **규칙 0 신설 — 정확성이 서식·채움률보다 먼저** | 자료에 없는 수치·사실·날짜·금액·건수·기관명·인명을 만들지 않습니다. 채움률·계량화 규칙을 통과하려고 내용을 지어내지 않고, 자료가 부족하면 생성 전에 먼저 질문합니다. (단, 공개 자료 조회가 가능하거나 예시·임시값 작성을 요청한 경우는 먼저 작성하되 출처 또는 예시 여부를 명시) |
+| **AI 작업 절차 6단계** | ① 자료 파악 → ② 명세 작성 → ③ 생성 → ④ 자체검증 → ⑤ 수정 반복(최대 5회, 장평·자간·글자 크기 조정이나 공백 채우기로 우회 금지) → ⑥ 전달. 5회를 넘겨도 통과하지 못하면 남은 위반 항목과 이유를 보고한 뒤 파일을 전달합니다. |
+| **참고자료 다쪽(2쪽 이상) 페이지별 채움 검증 버그 수정** | 참고자료가 `page_break`로 2쪽 이상으로 나뉜 경우, 기존에는 모든 쪽 높이를 합산해 1쪽 상한(96%)과 비교해 2쪽 참고자료는 무조건 실패했습니다. 이제 쪽바뀜마다 참고자료 페이지 높이를 기록해 `ref_pages`·`ref_page_fills`·`ref_page_count`로 **페이지별 90~96%**를 검증합니다. (2쪽 신·구 대비표 참고자료도 통과) |
+| **문서 첫머리 정리·버전 통일** | frontmatter 바로 뒤에 규칙 0과 AI 작업 절차를 배치하고, 기존 버전 변경 이력(~110줄)은 파일 맨 뒤 **`## 부록. 버전 변경 이력`**으로 옮겼습니다. frontmatter(`name: hwpx-report-generator`, `version: 7.0.2`)·엔진 docstring·argparse·`lastsaveby`·README 표기를 **v7.0.2**로 통일하고, 체크리스트에 `line_limit_ok`·`hangul_3line_risk_violations`·`ref_page_fills`·`ref_page_count` 행을 추가했습니다. |
 
 ## 🆕 v7.0.1에서 달라진 점 (한글 3줄 밀림 방지 + 중복 쉼표 수정 — 2026-12-26)
 
@@ -78,7 +85,6 @@
 
 ## 🔒 보안 · 프라이버시 안내
 
-- **브라우저 변환기는 100% 로컬 실행:** Pyodide(브라우저 안 파이썬)로 내 기기에서만 변환·검증합니다. 입력한 자료와 생성된 파일은 외부 서버로 전송되지 않습니다. (변환기가 외부와 통신하는 것은 Pyodide 엔진을 받아오는 공식 CDN 접속뿐입니다.)
 - **개인·기관 정보 0건:** 이 저장소의 모든 파일에는 실명, 연락처, 특정 기관명, 계정, 로컬 경로, API 키가 들어 있지 않습니다. 작성자 기본값은 자리표시자(`OO처장:OOO☎0000-0000 OO팀장:OOO☎0000 담당:OOO☎0000`)입니다.
 - **상용 폰트 미포함:** 폰트 파일(`.ttf`/`.otf`)이나 타사 SDK는 넣지 않았고, 문서 XML에는 표준 글꼴 이름만 참조합니다.
 - **라이선스:** MIT License — 자유롭게 쓰고, 고치고, 나눠도 됩니다.
@@ -89,33 +95,33 @@
 
 | 파일 | 설명 |
 | --- | --- |
-| [`SKILL_hwpx_report_v7.0.1.md`](SKILL_hwpx_report_v7.0.1.md) | **올인원 스킬 단일 파일** — 작성 규칙 + 파이썬 생성·검증 엔진 + 일반보고서 양식 템플릿(Base64) |
-| [`SKILL_hwpx_report_v7.0.1.zip`](SKILL_hwpx_report_v7.0.1.zip) | 스킬 파일 + 이 README + LICENSE 묶음 (릴리스 자산과 동일) |
-| [`index.html`](index.html) | **브라우저 변환기** (GitHub Pages에 그대로 게시) — 릴리스 자산 `hwpx_converter_v7.0.1.html`과 동일한 파일 |
-| [`prompt_free_ai_v7.0.1.md`](prompt_free_ai_v7.0.1.md) | 파이썬 실행이 꺼진 무료 AI에서 서울시 보고서 JSON 스펙을 받기 위한 프롬프트 |
+| [`SKILL_hwpx_report_v7.0.2.md`](SKILL_hwpx_report_v7.0.2.md) | **올인원 스킬 단일 파일** — 작성 규칙 + 파이썬 생성·검증 엔진 + 일반보고서 양식 템플릿(Base64) |
+| [`SKILL_hwpx_report_v7.0.2.zip`](SKILL_hwpx_report_v7.0.2.zip) | 스킬 파일 + README + LICENSE 묶음 (릴리스 자산과 동일) |
+| [`index.html`](index.html) | **브라우저 변환기** (GitHub Pages에 그대로 게시) — 릴리스 자산 `hwpx_converter_v7.0.2.html`과 동일한 파일 |
+| [`prompt_free_ai_v7.0.2.md`](prompt_free_ai_v7.0.2.md) | 파이썬 실행이 꺼진 환경에서 서울시 보고서 JSON 스펙을 받기 위한 프롬프트 |
 | `README.md` | 지금 보고 있는 소개 문서 |
 | [`LICENSE`](LICENSE) | MIT License |
 
-> 이전 판본(v6.9.2 이하)은 [Releases](https://github.com/hjw0000/hwpx-report/releases) 탭에서 내려받을 수 있습니다.
+> 이전 판본(v7.0.1 이하)은 [Releases](https://github.com/hjw0000/hwpx-report/releases) 탭에서 내려받을 수 있습니다.
 
 ### 📦 Releases 탭의 자산
 
 | 자산 | 설명 |
 | --- | --- |
-| `SKILL_hwpx_report_v7.0.1.md` | 올인원 스킬 단일 파일 (방법 1에서 첨부하는 파일) |
-| `SKILL_hwpx_report_v7.0.1.zip` | 스킬 파일 + 이 README + LICENSE 묶음 |
-| `hwpx_converter_v7.0.1.html` | 브라우저 변환기 단일 HTML (내려받아 더블클릭해도 열림, 인터넷 필요) |
-| `prompt_free_ai_v7.0.1.md` | 서울시 보고서 만들기용 무료 AI 프롬프트 |
+| `SKILL_hwpx_report_v7.0.2.md` | 올인원 스킬 단일 파일 (사용 방법 1에서 첨부하는 파일) |
+| `SKILL_hwpx_report_v7.0.2.zip` | 스킬 파일 + README + LICENSE 묶음 |
+| `hwpx_converter_v7.0.2.html` | 브라우저 변환기 단일 HTML (내려받아 더블클릭해도 열림, 인터넷 필요) |
+| `prompt_free_ai_v7.0.2.md` | 서울시 보고서 만들기용 JSON 생성 프롬프트 |
 
 ---
 
 ## ❓ 자주 묻는 질문 (FAQ)
 
-**Q. 제미나이(ChatGPT 등)에서 "파이썬 실행이 비활성화됐어요"라고 떠요.**
-A. **방법 2 — 브라우저 변환기**로 바로 해결됩니다. [변환기 열기](https://hjw0000.github.io/hwpx-report/) → `📋 무료 AI용 프롬프트 복사` → AI에서는 JSON만 받기 → 변환기에 붙여 넣고 `HWPX 생성 · 자체검증`. AI가 파이썬을 실행하지 않아도 같은 v7.0.1 엔진이 내 브라우저 안에서 돌아갑니다.
+**Q. 대화창에서 "파이썬 실행이 비활성화됐어요"라고 떠요.**
+A. 맨 아래 브라우저 변환기를 쓰면 같은 v7.0.2 엔진이 내 브라우저 안(Pyodide)에서 돌아갑니다. `📋 프롬프트 복사` → AI에서는 JSON만 받기 → 변환기에 붙여 넣고 `HWPX 생성 · 자체검증`.
 
 **Q. 변환기가 처음에 몇 초 멈춘 것 같아요.**
-A. 최초 1회 Pyodide 엔진(약 10~15MB)을 내려받는 시간입니다. 인터넷 연결만 있으면 되고, 한 번 열어 둔 뒤에는 빨라집니다.
+A. 최초 1회 Pyodide 엔진(약 10~15MB)을 내려받는 시간입니다. 인터넷 연결만 있으면 되고, 한 번 열어 둔 뒤에는 빨라집니다. 변환기는 100% 로컬에서 실행되며, 외부 통신은 Pyodide 엔진을 받아오는 공식 CDN 접속뿐입니다.
 
 **Q. AI가 JSON을 ` ```json ` 코드블록에 넣어 줬는데요?**
 A. 그대로 입력창에 붙여 넣으면 됩니다. 코드블록 표시를 자동으로 걷어내고 JSON만 읽습니다.
@@ -141,7 +147,7 @@ A. 한컴오피스 한글(한글 2014 이상 OWPML 지원 버전)에서 바로 �
 ```python
 import re, base64, json
 
-md = open("SKILL_hwpx_report_v7.0.1.md", encoding="utf-8").read()
+md = open("SKILL_hwpx_report_v7.0.2.md", encoding="utf-8").read()
 py_code = re.search(r"<!-- EMBED_PY_START -->\n```python\n(.*?)\n```\n<!-- EMBED_PY_END -->", md, re.S).group(1)
 tpl_b64 = re.search(r"<!-- EMBED_TPL_START -->\n```text\n(.*?)\n```\n<!-- EMBED_TPL_END -->", md, re.S).group(1)
 
@@ -155,6 +161,7 @@ sv = res["self_verification"]
 print("all_v70_rules_ok =", sv["all_v70_rules_ok"], "| all_v692_rules_ok =", sv["all_v692_rules_ok"])
 print("single_line_bullet_fill_ok =", sv["single_line_bullet_fill_ok"], "| h2_quantified_ok =", sv["h2_quantified_ok"])
 print("line_limit_ok =", sv["line_limit_ok"], "| hangul_3line_risk_violations =", sv["hangul_3line_risk_violations_count"])
+print("ref_page_fills =", sv.get("ref_page_fills"))
 print("body_fills =", [p["fill_percent"] for p in sv["body_pages"]])
 ```
 
@@ -171,3 +178,7 @@ python3 hwpx_report_generator.py --verify 결과보고서.hwpx
 
 - 버그 제보·개선 아이디어는 [Issues](https://github.com/hjw0000/hwpx-report/issues)에 남겨 주세요.
 - 마음에 들면 ⭐ Star 한 번 부탁드려요 — 새 버전을 계속 다듬는 데 큰 힘이 됩니다.
+
+---
+
+> 💡 파이썬 실행이 되지 않는 환경이라면 브라우저 변환기에서 바로 만들 수 있어요 — https://hjw0000.github.io/hwpx-report/ (`prompt_free_ai_v7.0.2.md` 함께 사용)
