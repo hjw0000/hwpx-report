@@ -5,10 +5,10 @@ description: >
   단일 마크다운 파일 내에 작성 규칙, 파이썬 생성 엔진, 일반보고서 마스터 템플릿(Base64)을 모두 내장하여
   별도 ZIP 없이 이 파일 1개만으로 즉시 `.hwpx` 보고서를 생성·검증한다.
   자료에 없는 수치·사실은 만들지 않으며, 정확성이 서식·채움률보다 우선한다.
-version: 7.0.4
+version: 7.0.5
 ---
 
-# HWPX 서울시 보고서 만들기 — 서울시 표준 일반보고서 스타일 자동 생성·자체검증 올인원 스킬 v7.0.4
+# HWPX 서울시 보고서 만들기 — 서울시 표준 일반보고서 스타일 자동 생성·자체검증 올인원 스킬 v7.0.5
 
 이 파일 1개에 **작성 규칙 + 파이썬 생성 엔진 + 일반보고서 마스터 템플릿**이 모두 내장되어 있습니다. 서울시 표준 일반보고서 스타일의 `.hwpx` 보고서를 만들고 스스로 검증합니다.
 
@@ -27,24 +27,24 @@ version: 7.0.4
 1. **자료 파악** — 목적, 기준일, 핵심 수치, 표로 만들 데이터를 추린다. 규칙 0에 따라 부족한 정보가 있으면 여기서 질문한다.
 2. **명세 작성** — 아래 "입력 JSON 명세" 형식으로 spec을 작성한다. 처음부터 개조식·번호 없는 제목·계량화된 ㅇ 소제목으로 쓴다.
 3. **생성** — 아래 "AI 실행 방법"대로 엔진을 꺼내 `.hwpx`를 생성한다.
-4. **자체검증** — 생성 직후 검증을 실행해 전체 규칙 통과 여부를 확인한다.
-5. **수정 반복** — 위반 항목이 있으면 명세의 문구·분량을 고쳐 다시 생성한다. 장평·자간·글자 크기 조정이나 공백 채우기로 우회하지 않는다. 최대 5회까지 반복하고, 그래도 통과하지 못하면 남은 위반 항목과 이유를 사용자에게 보고한 뒤 파일을 전달한다.
-6. **전달** — 완성된 `.hwpx` 파일과 함께 쪽수, 채움률, 검증 통과 여부를 한 줄로 보고한다. 규칙 0 때문에 일부러 어긴 항목이 있으면 그 사실도 함께 알린다.
+4. **자체검증(필수 게이트)** — 생성 직후 `python3 hwpx_report_generator.py --verify 결과.hwpx`를 실행해 **종료코드 `0`**을 확인한다. 통과 기준은 `all_v70_rules_ok=true` · 페이지 채움 90~96%(목표 94%) · 자투리 줄 0 · 리터럴 `**` 마크업 잔여 0 · 토큰 중간 절단 0이다.
+5. **수정 반복 — `--verify` 종료코드 0 전에는 제출 금지** — 위반 항목이 있으면 명세의 문구·분량을 고쳐 다시 생성한다. 장평·자간·글자 크기 조정이나 공백 채우기로 우회하지 않는다. **최대 5회**까지 수정·재실행하고, 5회를 넘겨도 종료코드 0이 되지 않으면 남은 위반 항목과 이유를 사용자에게 보고한 뒤 파일을 전달한다.
+6. **전달** — **`--verify` 종료코드 `0`을 확인한 파일만 전달한다.** 완성된 `.hwpx` 파일과 함께 쪽수, 채움률, 검증 통과 여부(종료코드 0)를 한 줄로 보고한다. 규칙 0 때문에 일부러 어긴 항목이 있으면 그 사실도 함께 알린다.
 
 코드 실행이 불가능한 환경이면 생성을 시도하지 말고, 브라우저 변환기 사용법을 안내한다.
 
 ---
 
-## 1. 핵심 작성·서식 규칙 (v7.0.4)
+## 1. 핵심 작성·서식 규칙 (v7.0.5)
 
 1. **무결성 및 보안등급 '높음' 호환 패키징:**
    - 원본 `.hwpx` 아카이브 보존, `mimetype` 1번 엔트리 무압축(`ZIP_STORED`), `PrvImage.png` 제거, `CaretPosition` 초기화.
 2. **보고서 제목 1줄 고정, 작성자 기본 양식 및 하늘색 요약 박스 최대 2줄 엄수:**
    - 제목(`HY헤드라인M` 27pt 굵게)은 장평 80%까지 축소 후 필요 시 폰트 크기 조정으로 1줄 고정.
-   - 작성자란은 `paraPrIDRef="23"`(배분정렬)·`charPrIDRef="11"` 서식으로 칸에 맞춰 자동 배치하며, 별도 지정이 없으면 기본 양식 **`OO처장:OOO☎0000-0000 OO팀장:OOO☎0000 담당:OOO☎0000`**로 자동 표기. (완전 공란이 필요할 때만 `"author": "NONE"` 지정)
+   - 작성자란은 `paraPrIDRef="23"`(배분정렬)·`charPrIDRef="11"` 서식으로 칸에 맞춰 자동 배치하며, 별도 지정이 없으면 기본 양식 **`OO처장:OOO☎0000-0000 OO팀장:OOO☎0000 담당:OOO☎0000`**로 자동 표기. (완전 공란이 필요할 때만 `"author": "NONE"` 지정) **v7.0.5:** 작성자 문단은 OWPML 스키마대로 **`run → linesegarray`** 자식 순서로 생성한다(`paragraph_order_ok` 검증).
    - **하늘색 요약 박스 최대 2줄 엄수:** 제목 바로 아래 하늘색 요약 박스(`summary`, 한컴돋움 15pt 굵게, 안전 폭 `45,600 HWPUNIT`)는 **최대 2줄 이내(공백 포함 약 55~62자 수준)**로 핵심 결론만 간결하게 작성한다. 2줄을 초과하면 엔진(`_enforce_summary_limit`)이 자동 간결화하고 자체검증(`summary_within_2_lines`)에서 확인한다.
 3. **계층 서식·괄호·연도 따옴표·단위 붙여쓰기:**
-   - `□`(HY견고딕 17pt 굵게, 번호 금지) → `ㅇ`(한컴돋움 15pt 굵게) → `－`(휴먼명조 14pt, 중요어 `**진하게**`) → `※`(한컴돋움 13pt) — **본문 전 계층 장평 `96%` · 자간 `-4%` 강제 적용** (`BODY_RATIO=96`, `BODY_SPACING=-4`, `body_ratio_spacing_ok` 자체검증).
+   - `□`(HY견고딕 17pt 굵게, 번호 금지) → `ㅇ`(한컴돋움 15pt 굵게) → `－`(휴먼명조 14pt, 중요어 `**진하게**`) → `※`(한컴돋움 13pt, 중요어 `**진하게**` — **v7.0.5:** 노트 굵게 전용 charPr `43`) — **본문 전 계층 장평 `96%` · 자간 `-4%` 강제 적용** (`BODY_RATIO=96`, `BODY_SPACING=-4`, `body_ratio_spacing_ok` 자체검증).
    - **괄호 서식 통일**: 괄호 `(...)` 포함 괄호 내 글자는 **한컴돋움 12pt, 장평 85%**로 통일 적용.
    - **단위 붙여쓰기**: `만원`, `억원`, `조원`, `천원`, `만주` 등 화폐·수량 단위는 자동 붙여쓰기.
    - 휴먼명조 본문 내 2자리 연도 앞 따옴표(`'26`, `'27` 등)는 **한컴돋움 14pt**로 분리 적용.
@@ -147,9 +147,21 @@ version: 7.0.4
    - 모든 `ㅇ`(h2) 문단에는 **숫자(연도 `YYYY`, 날짜 `MM.DD`, 기간 `N분기`·`N월`·`N일`·`N주`, 금액·건수)**, **비율(`%`)**, **범위(`~`)**, **증감·비교 기호(`▲`·`▼`·`△`·`±`)** 등 구체적 수치 토큰이 최소 1개 이상 있어야 한다. `다각적 검토`, `지속 추진`, `적극 대응`처럼 추상적·모호한 표현만으로 쓰지 않는다. (`h2_quantified_ok`, `h2_quantified_ratio`, `h2_quantified_violations`)
    - 자동검사(정규식 `H2_QUANT_TOKEN_RE`)는 **수치 토큰 누락**을 잡아낸다. 수치가 실제로 의미 있는 대상·기간을 가리키는지, 표현이 충분히 구체적인지의 **품질**은 AI·작성자가 최종 확인한다.
    - 위반 시 안내 문구: `ㅇ 레벨은 숫자·비율(%)·기간·금액·목표·건수 등 계량 수치를 넣어 구체적으로 작성`
-26. **[v7.0.2 신규·v7.0.2 갱신] 자체검증 확장(`all_v70_rules_ok`):**
-   - `all_v70_rules_ok = all_v692_rules_ok and single_line_bullet_fill_ok and h2_quantified_ok and line_limit_ok`. `line_limit_ok`는 줄 수 초과(`line_limit_violations`) 0건과 2줄 문단 2째 줄 채움률 90% 초과(`hangul_3line_risk_violations`, v7.0.2) 0건을 함께 봅니다. 기존 `all_v692_rules_ok` 이하의 모든 키는 그대로 유지한다(하위 호환). v7.0.4의 `single_photo_shrink_warnings`는 **경고성 지표**로 이 통합 판정(`all_v70_rules_ok`)·종료코드에 포함하지 않는다.
-   - `python3 hwpx_report_generator.py --verify 결과.hwpx`는 `all_v70_rules_ok`가 False면 종료코드 3으로 끝난다.
+26. **[v7.0.2 신규·v7.0.5 갱신] 자체검증 확장(`all_v70_rules_ok`):**
+   - `all_v70_rules_ok = all_v692_rules_ok and single_line_bullet_fill_ok and h2_quantified_ok and line_limit_ok and literal_markup_ok and mid_token_split_ok and paragraph_order_ok and table_cell_keep_word_ok`. `line_limit_ok`는 줄 수 초과(`line_limit_violations`) 0건과 2줄 문단 2째 줄 채움률 90% 초과(`hangul_3line_risk_violations`, v7.0.2) 0건을 함께 봅니다. 기존 `all_v692_rules_ok` 이하의 모든 키는 그대로 유지한다(하위 호환). v7.0.4의 `single_photo_shrink_warnings`는 **경고성 지표**로 이 통합 판정(`all_v70_rules_ok`)·종료코드에 포함하지 않는다. **v7.0.5의 `literal_markup_ok`·`mid_token_split_ok`·`paragraph_order_ok`·`table_cell_keep_word_ok`는 모두 차단 항목**입니다.
+   - `python3 hwpx_report_generator.py --verify 결과.hwpx`는 `all_v70_rules_ok`가 False면 종료코드 3으로 끝난다. **종료코드 `0`을 확인하기 전에는 결과를 제출하지 않는다.**
+27. **[v7.0.5 신규] `※` 참고 주석의 `**굵게**` 지원 및 리터럴 `**` 마크업 잔여 금지:**
+   - `※`(note) 레벨에서도 `**…**`로 감싼 구간을 **노트 굵게 전용 charPr(`id=43`, 한컴돋움 13pt 굵게, 장평 96%·자간 -4%)**로 변환한다(굵게 안의 괄호는 한컴돋움 12pt 85% 굵게 `cid=27`). 예: `※ **핵심 지표 91.6%** 달성(잠정)`.
+   - 굵게를 지원하지 않는 `□`(h1)·`ㅇ`(h2)·표 셀·제목·요약·일자·작성자·참고자료 제목에서는 **짝이 맞는 `**…**` 표식만 제거**해 글자만 표시하고, 표식 자체를 남기지 않는다. 짝이 맞지 않는 홀수 `**`는 그대로 남아 검증에서 걸린다.
+   - `--verify`는 본문·표·주석·`PrvText.txt`·`content.hpf`에 리터럴 `**`가 남아 있으면 **`literal_markup_violations`**(차단 — `all_v70_rules_ok` False, 종료코드 3)로 검출한다. 위반 시 안내: `리터럴 ** 마크업이 남음 — 굵게는 **…** 짝을 맞춰 쓰고(본문·※ 주석만 지원), □·ㅇ·표 셀에서는 ** 표식을 제거`
+28. **[v7.0.5 신규] 표 셀 단어 유지(`KEEP_WORD`) — 수치·단위·약어·어절 토큰 중간 절단 금지:**
+   - 표 셀 문단의 `paraPr`는 `breakLatinWord="KEEP_WORD"` · **`breakNonLatinWord="KEEP_WORD"`**로 생성한다(템플릿 21·22, 동적 30~34, 2줄 셀 좌측 정렬 문단 모두). `BREAK_WORD`에서는 `482명`이 `48/2명`, `ROI`가 `RO/I`, `91.6%`가 `9/1.6%`, `3,214명`이 `3,2/14명`, `점검일`이 `점/검일`처럼 토큰이 줄 끝에서 중간 절단됐다.
+   - 엔진의 셀 줄바꿈 추정과 `lineseg`는 공백 기준 토큰(어절·수치·약어)을 통째로 다음 줄로 넘기는 **word-wrap**(`_estimate_runs_words_lines`, `_make_para_from_runs(..., keep_word=True)`)으로 계산한다. 한 줄보다 긴 토큰만 불가피하게 글자 단위로 분할한다.
+   - `--verify`는 표 셀 `lineseg`의 줄 경계(`textpos`)가 공백이 아닌 지점(토큰 내부)에서 끊겼고, **끊긴 토큰이 다음 줄 가용 폭 안에 통째로 들어갈 수 있으면** `mid_token_split_violations`(차단, `token`·`token_kind`=`number_unit|hangul_word|latin_word|symbol`·`token_width_hu`·`line_avail_hu`·`advice`)로 검출한다. `482명`·`3,214명`·`27개`·`91.6%`·`8,350㎡`·`ROI`·`p.42`·한글 어절 모두 대상이다. 표 셀 paraPr가 `KEEP_WORD`인지도 `table_cell_keep_word_ok`로 검증한다.
+   - 위반 시 안내: `표 셀의 수치·단위·약어·어절 토큰이 줄 끝에서 중간 절단됨 — 셀 paraPr breakNonLatinWord=KEEP_WORD 확인, 열 폭 확대·문구 축약으로 토큰을 끊지 않고 한 줄(또는 통째로 다음 줄)에 유지`
+29. **[v7.0.5 신규] 문단 자식 요소 순서(OWPML) — 작성자 문단 `run → linesegarray` 정상화:**
+   - 제목 표 작성자 문단(`paraPrIDRef="23"`, `charPrIDRef="11"`)의 자식 순서를 OWPML 스키마대로 **`run → linesegarray`**로 생성한다(v7.0.4까지는 지운 `run` 뒤에 새 `run`을 append해 `linesegarray → run` 순서가 됐다).
+   - `--verify`는 모든 문단에서 `linesegarray` 뒤에 다른 자식이 오면 **`paragraph_order_violations`**(차단)로 검출한다.
 
 ---
 
@@ -158,7 +170,7 @@ version: 7.0.4
 ```python
 import re, base64, json
 
-md = open("SKILL_hwpx_report_v7.0.4.md", encoding="utf-8").read()
+md = open("SKILL_hwpx_report_v7.0.5.md", encoding="utf-8").read()
 py_code = re.search(r"<!-- EMBED_PY_START -->\n```python\n(.*?)\n```\n<!-- EMBED_PY_END -->", md, re.S).group(1)
 tpl_b64 = re.search(r"<!-- EMBED_TPL_START -->\n```text\n(.*?)\n```\n<!-- EMBED_TPL_END -->", md, re.S).group(1)
 
@@ -172,7 +184,7 @@ print(json.dumps(res, ensure_ascii=False, indent=2))
 
 ---
 
-## 3. 입력 JSON 명세(`spec`) 스키마 (v7.0.4)
+## 3. 입력 JSON 명세(`spec`) 스키마 (v7.0.5)
 
 ```json
 {
@@ -187,7 +199,7 @@ print(json.dumps(res, ensure_ascii=False, indent=2))
     { "type": "h1", "text": "대제목 (□ 자동 부여, 1줄 이내 · 첫 토큰 숫자/로마자 금지)" },
     { "type": "h2", "text": "소제목 (ㅇ 자동 부여, 2줄 이내 · 1줄이면 가로 채움률 85% 이상 + 숫자·비율 등 계량 수치 포함)" },
     { "type": "body", "text": "본문 내용 (**중요어** 굵게 강조, 2줄 이내 · 1줄이면 가로 채움률 85% 이상 — 글을 더 써서 채움, 장평·자간·크기 조정 금지)" },
-    { "type": "note", "text": "주석 내용 (※ 자동 부여, 2줄 이내)" },
+    { "type": "note", "text": "주석 내용 (※ 자동 부여, 2줄 이내 · **중요어** 굵게 가능)" },
     {
       "type": "table",
       "headers": ["구분", "예산안", "최종안", "비고"],
@@ -225,8 +237,11 @@ print(json.dumps(res, ensure_ascii=False, indent=2))
 }
 ```
 
-### 3-1. v7.0.4 스펙 작성 체크리스트 (표·문단·쪽바뀜·개조식·ㅇ·－ 채움률·계량화)
+### 3-1. v7.0.5 스펙 작성 체크리스트 (표·문단·쪽바뀜·개조식·ㅇ·－ 채움률·계량화·마크업·토큰)
 
+- **제출 전 필수 게이트 (v7.0.5):** 빌드 뒤 `python3 hwpx_report_generator.py --verify 결과.hwpx`의 **종료코드가 `0`**인지 반드시 확인한다(`all_v70_rules_ok=true`, 페이지 채움 90~96%·목표 94%, 자투리 줄 0, 리터럴 `**` 마크업 잔여 0, 토큰 중간 절단 0). **종료코드 0을 확인하기 전에는 결과를 제출하지 않는다.** 0이 아니면 명세를 고쳐 다시 생성·재검증하며 **최대 5회**까지 반복한다.
+- **`※` 주석 굵게·마크업 (v7.0.5):** `※` 주석에서도 `**…**` 굵게를 쓸 수 있다. `**`는 반드시 짝을 맞추고, 굵게를 지원하지 않는 `□`·`ㅇ`·표 셀·제목·요약·작성자에는 `**`를 쓰지 않는다(짝이 맞으면 표식만 제거되고, 홀수 `**`는 `literal_markup_violations`로 실패).
+- **표 셀 토큰 유지 (v7.0.5):** 표 셀 문단은 `KEEP_WORD`로 생성되며, `482명`·`3,214명`·`27개`·`91.6%`·`8,350㎡`·`ROI`·`p.42`·한글 어절이 줄 끝에서 중간 절단되면 `mid_token_split_violations`로 실패한다. 혼합 문장 셀은 문구를 줄여 1줄로 만들거나, 2줄이면 토큰을 통째로 2째 줄로 넘긴다(2째 줄 자투리 금지 규칙은 그대로).
 - **표 글자 크기:** 참고자료 `compact: true` 표는 `font_size_pt: 10.0` 고정(8.0·9.0 금지 — 엔진이 10pt로 보정). 본문 표는 기본 `12.0`, 열이 많은 통계표(10열 등)는 `10.0`. 장평은 `table_ratio`/전역 `_TBL_RATIO` 80~90(기본 80) 안에서만 동작.
 - **열 폭 합계 48,800 HWPUNIT** 기준으로 배분한다. 셀 안쪽 폭 ≈ `열 폭 - 320(compact 10pt) or -1,100(본문 12pt)`. 10pt 한글 1자≈816, 12pt≈979, 영숫자≈440~540.
 - **셀 1줄/2줄 판정:** 한 줄에 들어가면 그대로. 2줄이면 엔진이 자동으로 **왼쪽 정렬 + 불릿(`· ` 또는 기존 기호) + 내어쓰기**를 적용하므로 스펙에서는 문구만 맞춘다. **2째 줄이 7자 이하·5cm 이하가 되지 않도록** 문구를 줄여 1줄로 만들거나, 2줄이면 2째 줄이 충분히 길게(10pt 18자+, 12pt 12자+) 만든다. 3줄 이상은 금지 — 행 분할(항목별 1행)·문구 축약·열 폭 재배분으로 해결.
@@ -241,18 +256,31 @@ print(json.dumps(res, ensure_ascii=False, indent=2))
 - **표 바로 뒤 `□` 간격:** 표 바로 뒤 `□` 위 5~13pt(+표 아래 0~2pt)는 엔진이 표 호스트 문단 `next`로 자동 적용하므로 스펙에서 별도 빈 줄을 넣지 않는다. 1쪽 첫 `□` 위 5~13pt도 엔진이 요약 문단 `next`로 자동 적용한다.
 - **ㅇ·－ 1줄 가로 채움률 85% 이상 (v7.0.2):** `ㅇ`(h2)·`－`(body)이 1줄로 렌더되면 가로 채움률이 `85.0%` 이상(가용 폭 48,800 HWPUNIT 중 41,480 이상)이어야 한다. **채우는 방법은 '글을 더 써서(내용 보강)'뿐** — 구체적 수치·기간·대상·근거·기대효과를 덧붙인다. **장평·자간·글자 크기 조정, 공백 채우기는 금지**(`body_ratio_spacing_ok` 위반). 1줄로 85%를 못 채우면 2줄 문단으로 쓴다(2째 줄 자투리 금지).
 - **ㅇ 계량화·구체화 (v7.0.2):** 모든 `ㅇ`(h2) 문단에 숫자·비율(`%`)·기간(`’26년`·`4분기`·`12월`·`25일`·`2주`)·금액(`120억원`)·건수(`96건`)·범위(`4.00~4.25%`)·증감(`▲`·`+12건`) 중 1개 이상 포함. 추상어만 있는 `ㅇ` 금지.
-- **사전점검:** 빌드 후 `python3 hwpx_report_generator.py --verify 결과.hwpx`로 `page_break_at_body_violations=0`, `h1_after_table_spacing_ok=true`, `h1_gap_range_ok=true`, `fill_94_ok=true`, `all_pages_fill_ok=true`, `line_spacing_rule_ok=true`, `concise_style_violations=0`, `single_line_bullet_fill_ok=true`, `h2_quantified_ok=true`, `all_v70_rules_ok=true`를 확인한다.
+- **사전점검(제출 전 필수):** 빌드 후 `python3 hwpx_report_generator.py --verify 결과.hwpx`로 `page_break_at_body_violations=0`, `h1_after_table_spacing_ok=true`, `h1_gap_range_ok=true`, `fill_94_ok=true`, `all_pages_fill_ok=true`, `line_spacing_rule_ok=true`, `concise_style_violations=0`, `single_line_bullet_fill_ok=true`, `h2_quantified_ok=true`, `literal_markup_violations=0`, `mid_token_split_violations=0`, `table_cell_keep_word_ok=true`, `paragraph_order_ok=true`, `all_v70_rules_ok=true`(종료코드 0)를 확인한다. **종료코드 0 전에는 제출하지 않으며, 미통과 시 최대 5회 수정·재실행한다.**
 - 스키마 필드는 v6.5와 100% 호환되며(추가 필드 없음), `compact` 표에 `font_size_pt < 10`을 써도 엔진이 10pt로 올려 규칙을 지킨다.
 
 ---
 
-## 4. 내장 파이썬 생성 엔진 (`hwpx_report_generator.py` v7.0.4)
+## 4. 내장 파이썬 생성 엔진 (`hwpx_report_generator.py` v7.0.5)
 
 <!-- EMBED_PY_START -->
 ```python
 #!/usr/bin/env python3
 """
-HWPX 통합 문서 생성·자체검증 엔진 v7.0.4 (일반보고서 REPORT + 참고자료·예답 YEDAP)
+HWPX 통합 문서 생성·자체검증 엔진 v7.0.5 (일반보고서 REPORT + 참고자료·예답 YEDAP)
+- v7.0.5 핵심 변경 (v7.0.4 전부 유지 +):
+  P. [※ 참고 주석 `**굵게**` 지원 + 잔여 마크업 검사] _build_note_runs가 `**…**`를 노트 굵게 전용 charPr(id=43,
+     한컴돋움 13pt 굵게)로 변환한다. 굵게를 지원하지 않는 레벨(□·ㅇ·표 셀)은 짝 맞는 `**…**` 표식만 제거해
+     리터럴 `**`가 남지 않게 하고, verify_hwpx_file이 본문·표·주석·PrvText·content.hpf에 리터럴 `**`가 남으면
+     literal_markup_violations(차단 — all_v70_rules_ok·종료코드)로 잡는다.
+  Q. [표 셀 KEEP_WORD + 토큰 중간 절단 검출] 표 셀 문단 paraPr(템플릿 21·22, 동적 30~34, 2줄 셀 좌측 문단)의
+     breakNonLatinWord를 BREAK_WORD → KEEP_WORD로 변경해 `48/2명`·`RO/I` 같은 토큰 중간 절단을 막는다.
+     셀 줄바꿈 추정·lineseg를 공백 토큰(어절·수치·약어) 단위 word-wrap(_estimate_runs_words_lines)으로 맞추고,
+     verify_hwpx_file은 lineseg 경계가 토큰 중간(482명·3,214명·27개·91.6%·8,350㎡·ROI·p.42·한글 어절)을 끊으면
+     mid_token_split_violations(차단)로 잡는다. table_cell_keep_word_ok로 셀 paraPr 설정도 검증.
+  R. [작성자 문단 XML 자식 순서] 제목 표 작성자 문단의 자식 순서를 OWPML 스키마대로 run → linesegarray로 정상화.
+     verify_hwpx_file은 linesegarray 뒤에 다른 자식이 오면 paragraph_order_violations(차단)로 잡는다.
+  S. [문서·메타 정합성] 엔진 docstring·argparse 버전 표기 v7.0.5, content.hpf lastsaveby v7.0.5.
 - v7.0.4 핵심 변경 (v7.0.3 전부 유지 +):
   N. [1칸 사진 축소 경고 → 2칸 2장 전환 권장] 1칸 사진(photo_grid cols=1)이 페이지 잔여 높이 맞춤으로
      원래 폭(48,800×0.955=46,604 HWPUNIT)의 70% 미만(pic_w/base_pic_w < 0.70, PHOTO_SINGLE_SHRINK_WARN_RATIO)으로
@@ -426,6 +454,12 @@ PHOTO_SINGLE_SHRINK_WARN_RATIO = 0.70
 PHOTO_SINGLE_SHRINK_ADVICE = ("1칸 사진이 남은 높이 부족으로 원래 폭의 70% 미만으로 축소됨 — 사진 전용 페이지로 넘기지 말고 "
                               "photo_grid cols=2(2개용 사진틀)로 사진 2장을 배치해 채우세요")
 H2_AFTER_TABLE_GAP_PT = 2                 # 표·사진틀 바로 뒤 ㅇ(h2) 위 간격 2pt
+# v7.0.5: 표 셀 KEEP_WORD — 토큰 중간 절단 검출·리터럴 마크업 잔여 검사 안내
+MID_TOKEN_SPLIT_ADVICE = ("표 셀의 수치·단위·약어·어절 토큰이 줄 끝에서 중간 절단됨 — 셀 paraPr breakNonLatinWord="
+                          "KEEP_WORD 확인, 열 폭 확대·문구 축약으로 토큰을 끊지 않고 한 줄(또는 통째로 다음 줄)에 유지")
+LITERAL_MARKUP_ADVICE = ("리터럴 `**` 마크업이 남음 — 굵게는 `**…**` 짝을 맞춰 쓰고(본문·※ 주석만 지원), "
+                         "□·ㅇ·표 셀에서는 `**` 표식을 제거")
+PARAGRAPH_ORDER_ADVICE = "문단 자식 요소 순서가 OWPML 스키마와 다름 — linesegarray는 항상 run 뒤에 와야 함"
 
 # v7.0 추가 규칙 상수
 BULLET_SINGLE_LINE_MIN_FILL_PCT = 85.0    # ㅇ·－ 레벨 1줄 문단 가로 채움률 하한 85%
@@ -486,8 +520,8 @@ def _char_width_for_run(ch: str, cid: str, ratio: int = None) -> int:
         base = 1350
     elif cid in ("16", "24", "25"):  # body: 휴먼명조/돋움 14pt 96%
         base = 1310
-    elif cid == "15":   # note: 한컴돋움 13pt 96%
-        base = 1220
+    elif cid in ("15", "43"):   # note: 한컴돋움 13pt 96% (43 = v7.0.5 노트 굵게)
+        base = 1250 if cid == "43" else 1220
     elif cid in ("35", "36", "37", "38", "28", "29", "30", "31", "32", "33"):
         # 표 10pt (장평 80~90%) — v6.6부터 표 하한
         base = int(1000 * r * 1.02)
@@ -521,8 +555,70 @@ def _estimate_runs_lines(runs: list, avail_w: int, hanging_indent: int = 0) -> l
     runs_key = tuple((str(cid), str(txt)) for cid, txt in runs)
     return list(_estimate_runs_lines_cached(runs_key, int(avail_w), int(hanging_indent), int(_TBL_RATIO)))
 
-def _estimate_runs_line_starts(runs: list, avail_w: int, hanging_indent: int = 0) -> list:
-    """스타일(특히 괄호 12pt 장평 85%)을 반영한 정확한 줄바꿈 위치 추정"""
+@lru_cache(maxsize=200000)
+def _estimate_runs_words_lines_cached(runs_key: tuple, avail_w: int, hanging_indent: int, ratio: int) -> tuple:
+    """v7.0.5: KEEP_WORD(단어 유지) 줄바꿈 추정 — 공백으로 나뉜 토큰(어절·수치·약어)을 통째로 다음 줄로 넘긴다.
+    한 줄보다 긴 토큰만 불가피하게 글자 단위로 분할한다. 반환 형식은 _estimate_runs_lines_cached와 동일."""
+    chars = []
+    for cid, txt in runs_key:
+        for ch in txt:
+            chars.append((ch, _char_width_for_run(ch, str(cid), ratio)))
+    n = len(chars)
+    if n == 0:
+        return ((0, 0, 0),)
+    lines = []
+    line_start = 0
+    cur_w = 0
+    cur_avail = avail_w
+    i = 0
+    while i < n:
+        j = i
+        while j < n and chars[j][0] == " ":
+            j += 1
+        tok_start = j
+        while j < n and chars[j][0] != " ":
+            j += 1
+        tok_end = j
+        seg_w = sum(w for _, w in chars[i:tok_end])
+        if tok_end == tok_start or cur_w + seg_w <= cur_avail:
+            cur_w += seg_w
+            i = tok_end
+            continue
+        if cur_w > 0:
+            lines.append((line_start, i, cur_w))
+            line_start = i
+            cur_avail = max(10000, avail_w - hanging_indent)
+            cur_w = 0
+            continue
+        # 빈 줄에서도 토큰이 한 줄보다 길면 글자 단위로 불가피하게 분할
+        k = i
+        w = 0
+        while k < tok_end and w + chars[k][1] <= cur_avail:
+            w += chars[k][1]
+            k += 1
+        if k == i:
+            k = i + 1
+            w = chars[i][1]
+        cur_w = w
+        i = k
+        if i < tok_end:
+            lines.append((line_start, i, cur_w))
+            line_start = i
+            cur_avail = max(10000, avail_w - hanging_indent)
+            cur_w = 0
+    if line_start < n or not lines:
+        lines.append((line_start, n, cur_w))
+    return tuple(lines)
+
+def _estimate_runs_words_lines(runs: list, avail_w: int, hanging_indent: int = 0) -> list:
+    """v7.0.5: 표 셀(KEEP_WORD) 문단의 단어 유지 줄바꿈 추정"""
+    runs_key = tuple((str(cid), str(txt)) for cid, txt in runs)
+    return list(_estimate_runs_words_lines_cached(runs_key, int(avail_w), int(hanging_indent), int(_TBL_RATIO)))
+
+def _estimate_runs_line_starts(runs: list, avail_w: int, hanging_indent: int = 0, keep_word: bool = False) -> list:
+    """스타일(특히 괄호 12pt 장평 85%)을 반영한 정확한 줄바꿈 위치 추정 (keep_word=True면 KEEP_WORD 단어 유지)"""
+    if keep_word:
+        return [ln[0] for ln in _estimate_runs_words_lines(runs, avail_w, hanging_indent)]
     return [ln[0] for ln in _estimate_runs_lines(runs, avail_w, hanging_indent)]
 
 def _short_tail_violation(runs: list, avail_w: int, hanging_indent: int = 0):
@@ -674,12 +770,22 @@ def _is_level_numeral_prefixed(text: str) -> bool:
         return True
     return False
 
+# v7.0.5: 굵게를 지원하지 않는 레벨(□·ㅇ·표 셀)에서 짝 맞는 `**…**` 표식만 제거 — 리터럴 `**` 잔여 방지
+_BOLD_PAIR_RE = re.compile(r'\*\*(.+?)\*\*', re.S)
+
+def _strip_bold_markup(text: str) -> str:
+    """짝이 맞는 `**…**`는 내용만 남기고 표식을 제거한다. 짝이 없는 홀수 `**`는 그대로 두어
+    --verify의 literal_markup_violations가 잡게 한다."""
+    if not text or "**" not in text:
+        return text
+    return _BOLD_PAIR_RE.sub(r'\1', text)
+
 def _build_h1_runs(text: str) -> list:
-    clean_h1 = _strip_level_numeral(text.lstrip("□ ").strip())
+    clean_h1 = _strip_level_numeral(_strip_bold_markup(text.lstrip("□ ").strip()))
     return [("13", "□ ")] + _split_paren_and_quote_runs(clean_h1, "13", "13", "27", allow_bold=False)
 
 def _build_h2_runs(text: str) -> list:
-    clean_h2 = _strip_level_numeral(text.lstrip("ㅇ○ ").strip())
+    clean_h2 = _strip_level_numeral(_strip_bold_markup(text.lstrip("ㅇ○ ").strip()))
     return [("14", " ㅇ ")] + _split_paren_and_quote_runs(clean_h2, "14", "14", "27", allow_bold=False)
 
 def _build_body_runs_hm(text: str) -> list:
@@ -690,8 +796,9 @@ def _build_body_runs_hm(text: str) -> list:
     )
 
 def _build_note_runs(text: str) -> list:
+    # v7.0.5: ※ 주석에서도 `**…**` → 노트 굵게(charPr 43) 변환 지원
     clean_n = text.lstrip("※ ").strip()
-    return [("15", "     ※ ")] + _split_paren_and_quote_runs(clean_n, "15", "15", "26", allow_bold=False)
+    return [("15", "     ※ ")] + _split_paren_and_quote_runs(clean_n, "15", "43", "26", allow_bold=True)
 
 def _is_numeric_cell(text: str) -> bool:
     """표 셀 내용이 숫자·금액·비율·증감·혼합 수치('600 (전년비 +5%)', '＋5,032(＋81.7%)', '약 193백만원' 등)·하이픈(-)인지 판별"""
@@ -728,6 +835,8 @@ def _cell_bullet_prefix(text: str) -> str:
     return CELL_BULLET_DEFAULT
 
 def _build_table_cell_runs(text: str, base_cid: str, is_hdr: bool, custom_paren_cid: str = None) -> list:
+    # v7.0.5: 표 셀은 굵게 미지원 — 짝 맞는 `**…**` 표식만 제거(홀수 `**`는 남겨 verify가 검출)
+    text = _strip_bold_markup(text)
     if custom_paren_cid:
         return [(base_cid, text)]
     paren_cid = "27" if is_hdr else "26"
@@ -1284,7 +1393,7 @@ def _join_cell_text(v) -> str:
 def _cell_runs_for_text(text: str, cid: str, is_hdr: bool, compact: bool, fs_hu: int):
     """셀 텍스트의 표시용 런 구성. compact/10pt는 단일 런, 12pt 비compact는 괄호 12pt 85% 스타일 분리."""
     if compact or fs_hu != 1200:
-        return [(cid, text)]
+        return [(cid, _strip_bold_markup(text))]
     return _build_table_cell_runs(text, cid, is_hdr, custom_paren_cid=None)
 
 def _cell_layout(text: str, base_cid: str, tight_cid: str, avail_w: int, is_hdr: bool,
@@ -1293,8 +1402,9 @@ def _cell_layout(text: str, base_cid: str, tight_cid: str, avail_w: int, is_hdr:
     viol = []
 
     def _wrap(t, cid, hanging):
+        # v7.0.5: 표 셀 paraPr가 KEEP_WORD이므로 줄바꿈 추정도 단어(토큰) 유지 기준으로 계산
         runs = _cell_runs_for_text(t, cid, is_hdr, compact, fs_hu)
-        return _estimate_runs_lines(runs, avail_w, hanging)
+        return _estimate_runs_words_lines(runs, avail_w, hanging)
 
     def _bullet_w(prefix: str, cid: str) -> int:
         return sum(_char_width_for_run(ch, cid, ratio) for ch in prefix)
@@ -2116,6 +2226,9 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
             "keep_next": (bs.attrib.get("keepWithNext") == "1") if bs is not None else False,
             "align": al.attrib.get("horizontal") if al is not None else None,
             "intent": int(it_el.attrib.get("value", "0")) if it_el is not None else 0,
+            # v7.0.5: 비라틴 단어 줄바꿈 설정(표 셀은 KEEP_WORD 강제 확인)
+            "break_non_latin": bs.attrib.get("breakNonLatinWord") if bs is not None else None,
+            "break_latin": bs.attrib.get("breakLatinWord") if bs is not None else None,
         }
     char_meta = {}
     for cp in h_root.findall(f".//{HH}charPr"):
@@ -2515,6 +2628,67 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
     numeric_cell_wrap_violations = []
     two_line_cell_style_violations = []
     table_cell_short_tail_violations = []
+    # v7.0.5: 토큰 중간 절단(수치·단위·약어·어절) + 셀 paraPr KEEP_WORD 검증
+    mid_token_split_violations = []
+    table_cell_keep_word_violations = []
+    _page_of_p = []
+    _pg_acc = 1
+    for _pi_pg, _p_pg in enumerate(ps):
+        if _pi_pg > 0 and _p_pg.attrib.get("pageBreak") == "1":
+            _pg_acc += 1
+        _page_of_p.append(_pg_acc)
+
+    def _classify_token_kind(tok):
+        t = str(tok).strip(".,;:()[]{}'\"·")
+        if re.search(r'\d', t):
+            return "number_unit"
+        if re.search(r'[가-힣]', t):
+            return "hangul_word"
+        if re.search(r'[A-Za-z]', t):
+            return "latin_word"
+        return "symbol"
+
+    def _scan_mid_token_split(cp, runs_cp, segs, tid, ri, ci, cell_txt, page_no):
+        """v7.0.5: lineseg 줄 경계(textpos)가 공백이 아닌 지점(토큰 중간)에서 끊겼는지 검사.
+        끊긴 토큰이 다음 줄 가용 폭 안에 통째로 들어갈 수 있으면(KEEP_WORD면 절대 끊기지 않아야 함)
+        위반으로 기록한다. 한 줄보다 긴 토큰의 불가피한 분할은 위반이 아니다."""
+        full = "".join(t for _, t in runs_cp)
+        if not full or len(segs) < 2:
+            return
+        ws = []
+        for cid_m, txt_m in runs_cp:
+            rr_m = char_meta.get(cid_m, {}).get("ratio", 0) or CELL_RATIO_MIN
+            for ch_m in txt_m:
+                ws.append(_char_width_for_run(ch_m, cid_m, int(rr_m)))
+        if len(ws) != len(full):
+            return
+        horz_m = int(segs[0].attrib.get("horzsize", "0") or 0)
+        pm_m = pp_meta.get(cp.attrib.get("paraPrIDRef", ""), {})
+        hang_m = abs(min(0, int(pm_m.get("intent", 0) or 0)))
+        next_avail = max(1000, horz_m - hang_m)
+        for si_m in range(len(segs) - 1):
+            bp_m = int(segs[si_m + 1].attrib.get("textpos", "0"))
+            if bp_m <= 0 or bp_m >= len(full):
+                continue
+            if full[bp_m - 1] == " " or full[bp_m] == " ":
+                continue
+            ts_m = bp_m
+            while ts_m > 0 and full[ts_m - 1] != " ":
+                ts_m -= 1
+            te_m = bp_m
+            while te_m < len(full) and full[te_m] != " ":
+                te_m += 1
+            token_m = full[ts_m:te_m]
+            token_w_m = sum(ws[ts_m:te_m])
+            if token_w_m > next_avail:
+                continue  # 한 줄보다 긴 토큰은 불가피하게 내부 분할 — 위반 아님
+            mid_token_split_violations.append({
+                "table_id": tid, "row": ri, "col": ci, "page": page_no,
+                "line_no": si_m + 1, "break_at": bp_m,
+                "token": token_m[:30], "token_kind": _classify_token_kind(token_m),
+                "token_width_hu": token_w_m, "line_avail_hu": next_avail,
+                "text": cell_txt[:50], "advice": MID_TOKEN_SPLIT_ADVICE
+            })
 
     def _cell_last_line_metrics(runs_cp, segs):
         tp = int(segs[-1].attrib.get("textpos", "0"))
@@ -2573,6 +2747,17 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
                                     bad_font = True
                         if segs:
                             last_chars, last_w = _cell_last_line_metrics(runs_cp, segs)
+                        # v7.0.5: 셀 문단 paraPr는 breakNonLatinWord=KEEP_WORD여야 함
+                        _pm_kw = pp_meta.get(cp.attrib.get("paraPrIDRef", ""), {})
+                        if _pm_kw.get("break_non_latin") != "KEEP_WORD":
+                            table_cell_keep_word_violations.append({
+                                "table_id": tid, "row": ri, "col": ci,
+                                "paraPr": cp.attrib.get("paraPrIDRef"),
+                                "break_non_latin": _pm_kw.get("break_non_latin"),
+                                "text": cell_txt[:40]
+                            })
+                        if segs and len(segs) >= 2:
+                            _scan_mid_token_split(cp, runs_cp, segs, tid, ri, ci, cell_txt, _page_of_p[p_i] if p_i < len(_page_of_p) else None)
                     if bad_font:
                         table_cell_font_violations.append({"table_id": tid, "row": ri, "col": ci,
                                                            "text": cell_txt[:40]})
@@ -2617,6 +2802,43 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
         t0 = ps[0].find(f".//{HP}tc")
         if t0 is not None:
             title_txt = "".join((t.text or "") for t in t0.iter(f"{HP}t")).strip()
+    # ---------- v7.0.5: 리터럴 `**` 마크업 잔여 검사(본문·표·주석·PrvText·content.hpf) ----------
+    literal_markup_violations = []
+    def _scan_literal_markup(_txt, _where, _extra=None):
+        if _txt and "**" in _txt:
+            _i0 = _txt.find("**")
+            _rec = {"where": _where, "text": _txt[max(0, _i0 - 15): _i0 + 25], "advice": LITERAL_MARKUP_ADVICE}
+            if _extra:
+                _rec.update(_extra)
+            literal_markup_violations.append(_rec)
+    for _pi2, _p2 in enumerate(ps):
+        _tbls2 = list(_p2.iter(f"{HP}tbl"))
+        if not _tbls2:
+            _scan_literal_markup("".join((t.text or "") for t in _p2.iter(f"{HP}t")), "body", {"p_index": _pi2})
+        else:
+            _own2 = "".join((t.text or "") for r in _p2.findall(f"{HP}run") if r.find(f"{HP}t") is not None for t in [r.find(f"{HP}t")])
+            _scan_literal_markup(_own2, "paragraph", {"p_index": _pi2})
+            for _tb2 in _tbls2:
+                for _cp2 in _tb2.iter(f"{HP}p"):
+                    _scan_literal_markup("".join((t.text or "") for t in _cp2.iter(f"{HP}t")), "table_cell", {"p_index": _pi2})
+    _scan_literal_markup(prv_txt, "prvtext")
+    _scan_literal_markup(hpf_str, "content.hpf")
+    literal_markup_ok = (len(literal_markup_violations) == 0)
+    # ---------- v7.0.5: 문단 자식 요소 순서(OWPML 스키마: run → linesegarray) 검사 ----------
+    paragraph_order_violations = []
+    for _po in s_root.iter(f"{HP}p"):
+        _seen_lsa = False
+        for _ch in list(_po):
+            if _ch.tag == f"{HP}linesegarray":
+                _seen_lsa = True
+            elif _seen_lsa:
+                paragraph_order_violations.append({
+                    "after_linesegarray": str(_ch.tag).split('}')[-1],
+                    "text": "".join((t.text or "") for t in _po.iter(f"{HP}t"))[:40],
+                    "advice": PARAGRAPH_ORDER_ADVICE
+                })
+                break
+    paragraph_order_ok = (len(paragraph_order_violations) == 0)
     hpf_xml_valid = False
     hpf_title_val = ""
     if hpf_str:
@@ -2840,11 +3062,18 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
     )
     h2_quantified_ok = (len(h2_quantified_violations) == 0)
     line_limit_ok = (len(line_violations) == 0 and len(hangul_3line_risk_violations) == 0)
+    # v7.0.5: 잔여 마크업 0 · 토큰 중간 절단 0 · 문단 자식 순서 정상 · 셀 KEEP_WORD — 모두 차단(종료코드 3)
+    mid_token_split_ok = (len(mid_token_split_violations) == 0)
+    table_cell_keep_word_ok = (len(table_cell_keep_word_violations) == 0)
     all_v70_rules_ok = (
         all_v692_rules_ok
         and single_line_bullet_fill_ok
         and h2_quantified_ok
         and line_limit_ok
+        and literal_markup_ok
+        and mid_token_split_ok
+        and paragraph_order_ok
+        and table_cell_keep_word_ok
     )
 
     return {
@@ -2946,6 +3175,22 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
         "line_limit_ok": line_limit_ok,
         "hangul_3line_risk_violations": hangul_3line_risk_violations,
         "hangul_3line_risk_violations_count": len(hangul_3line_risk_violations),
+        # v7.0.5 신규 검증(모두 차단 — all_v70_rules_ok·종료코드 3)
+        "literal_markup_ok": literal_markup_ok,
+        "literal_markup_violations": literal_markup_violations,
+        "literal_markup_violations_count": len(literal_markup_violations),
+        "literal_markup_advice": LITERAL_MARKUP_ADVICE,
+        "mid_token_split_ok": mid_token_split_ok,
+        "mid_token_split_violations": mid_token_split_violations,
+        "mid_token_split_violations_count": len(mid_token_split_violations),
+        "mid_token_split_advice": MID_TOKEN_SPLIT_ADVICE,
+        "paragraph_order_ok": paragraph_order_ok,
+        "paragraph_order_violations": paragraph_order_violations,
+        "paragraph_order_violations_count": len(paragraph_order_violations),
+        "paragraph_order_advice": PARAGRAPH_ORDER_ADVICE,
+        "table_cell_keep_word_ok": table_cell_keep_word_ok,
+        "table_cell_keep_word_violations": table_cell_keep_word_violations,
+        "table_cell_keep_word_violations_count": len(table_cell_keep_word_violations),
         "all_v70_rules_ok": all_v70_rules_ok,
     }
 
@@ -2954,7 +3199,7 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
 # ---------------------------------------------------------
 def _make_para_from_runs(para_pr_id: str, runs: list, vertsize: int, spacing: int,
                          avail_w: int, page_break: str = "0", start_vertpos: int = 0,
-                         hanging_indent: int = 0) -> tuple:
+                         hanging_indent: int = 0, keep_word: bool = False) -> tuple:
     p = ET.Element(f"{HP}p", {
         "id": "0",
         "paraPrIDRef": str(para_pr_id),
@@ -2968,7 +3213,8 @@ def _make_para_from_runs(para_pr_id: str, runs: list, vertsize: int, spacing: in
         if txt:
             t = ET.SubElement(r, f"{HP}t")
             t.text = txt
-    starts = _estimate_runs_line_starts(runs, avail_w, hanging_indent=hanging_indent)
+    # v7.0.5: 표 셀 문단(paraPr breakNonLatinWord=KEEP_WORD)은 단어 유지 기준으로 lineseg 생성
+    starts = _estimate_runs_line_starts(runs, avail_w, hanging_indent=hanging_indent, keep_word=keep_word)
     baseline = int(vertsize * 0.85)
     lsa = ET.SubElement(p, f"{HP}linesegarray")
     cur_y = start_vertpos
@@ -3012,6 +3258,12 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
         h_str = f.read()
 
     h_str = h_str.replace('pageInherit="1"', 'pageInherit="0"').replace('flags="56"', 'flags="0"')
+    # v7.0.5: 표 셀·제목 표 문단 paraPr(템플릿 21·22) breakNonLatinWord BREAK_WORD → KEEP_WORD
+    #         ('48/2명'·'RO/I' 같은 수치·약어·어절 토큰 중간 절단 방지 — base_pp_templates 추출 전에 적용)
+    for _kw_pid in ("21", "22"):
+        _m_kw = re.search(rf'(<hh:paraPr id="{_kw_pid}".*?</hh:paraPr>)', h_str, flags=re.DOTALL)
+        if _m_kw and 'breakNonLatinWord="BREAK_WORD"' in _m_kw.group(1):
+            h_str = h_str.replace(_m_kw.group(1), _m_kw.group(1).replace('breakNonLatinWord="BREAK_WORD"', 'breakNonLatinWord="KEEP_WORD"'), 1)
     # v6.9: 모든 fontface(7개 언어군)에 HY중고딕(id="6") 추가 — 참고자료 제목(19pt) 및 사진 캡션(12pt 굵게)용
     _hy_mid_font = '<hh:font id="6" face="HY중고딕" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="0" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font>'
     h_str = h_str.replace('fontCnt="6">', 'fontCnt="7">').replace('</hh:fontface>', _hy_mid_font + '</hh:fontface>')
@@ -3089,8 +3341,9 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
         + make_cp(40, 0, 1200, True, tbl_ratio, -10)
         + make_cp(41, 0, rt_paren_h, False, min(96, rt_ratio), rt_sp)
         + make_cp(42, 6, 1200, True, 100, 0)
+        + make_cp(43, 0, 1300, True, BODY_RATIO, BODY_SPACING)   # v7.0.5: ※ 노트 굵게(한컴돋움 13pt 굵게)
     )
-    h_str = h_str.replace('<hh:charProperties itemCnt="23">', '<hh:charProperties itemCnt="43">').replace('</hh:charProperties>', cp_add + '</hh:charProperties>')
+    h_str = h_str.replace('<hh:charProperties itemCnt="23">', '<hh:charProperties itemCnt="44">').replace('</hh:charProperties>', cp_add + '</hh:charProperties>')
     bf_add = (
         '<hh:borderFill id="19" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0">'
         '<hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/>'
@@ -3126,7 +3379,7 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
     pp_add = (
         '<hh:paraPr id="30" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR">'
         '<hh:align horizontal="LEFT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/>'
-        '<hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/>'
+        '<hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/>'
         '<hh:autoSpacing eAsianEng="0" eAsianNum="0"/>'
         '<hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar">'
         '<hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="100" unit="HWPUNIT"/><hc:right value="100" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin>'
@@ -3136,7 +3389,7 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
         '<hh:border borderFillIDRef="1" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr>'
         '<hh:paraPr id="31" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR">'
         '<hh:align horizontal="RIGHT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/>'
-        '<hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/>'
+        '<hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/>'
         '<hh:autoSpacing eAsianEng="0" eAsianNum="0"/>'
         '<hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar">'
         '<hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="100" unit="HWPUNIT"/><hc:right value="100" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin>'
@@ -3146,7 +3399,7 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
         '<hh:border borderFillIDRef="1" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr>'
         f'<hh:paraPr id="32" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR">'
         f'<hh:align horizontal="LEFT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/>'
-        f'<hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="1" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/>'
+        f'<hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="1" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/>'
         f'<hh:autoSpacing eAsianEng="0" eAsianNum="0"/>'
         f'<hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar">'
         f'<hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="{h1_gap_pt * 100}" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin>'
@@ -3158,7 +3411,7 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
     pp_add += (
         '<hh:paraPr id="33" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR">'
         '<hh:align horizontal="CENTER" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/>'
-        '<hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/>'
+        '<hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/>'
         '<hh:autoSpacing eAsianEng="0" eAsianNum="0"/>'
         '<hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar">'
         '<hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="40" unit="HWPUNIT"/><hc:right value="40" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin>'
@@ -3168,7 +3421,7 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
         '<hh:border borderFillIDRef="1" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr>'
         '<hh:paraPr id="34" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR">'
         '<hh:align horizontal="RIGHT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/>'
-        '<hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/>'
+        '<hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/>'
         '<hh:autoSpacing eAsianEng="0" eAsianNum="0"/>'
         '<hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar">'
         '<hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="40" unit="HWPUNIT"/><hc:right value="40" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin>'
@@ -3333,7 +3586,13 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
     r1c1_p = t0_tcs[2].find(f".//{HP}p")
     for old_r in list(r1c1_p.findall(f"{HP}run")):
         r1c1_p.remove(old_r)
-    auth_run = ET.SubElement(r1c1_p, f"{HP}run", {"charPrIDRef": "11"})
+    # v7.0.5: OWPML 스키마대로 run → linesegarray 순서 유지(기존에는 지운 run 뒤에 append해 linesegarray가 앞에 왔음)
+    auth_run = ET.Element(f"{HP}run", {"charPrIDRef": "11"})
+    _auth_lsa = r1c1_p.find(f"{HP}linesegarray")
+    if _auth_lsa is not None:
+        r1c1_p.insert(list(r1c1_p).index(_auth_lsa), auth_run)
+    else:
+        r1c1_p.append(auth_run)
     raw_auth = spec.get("author", "")
     author_val = "" if raw_auth == "NONE" else (raw_auth.strip() if raw_auth and raw_auth.strip() else DEFAULT_AUTHOR)
     if author_val:
@@ -3456,7 +3715,7 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
                 avw = cl["avw"]
                 runs = _cell_runs_for_text(cl["text"], cl["cid"], is_hdr, compact, fs_hu)
                 cp, _cv = _make_para_from_runs(app, runs, fs_hu, line_sp_hu, avw,
-                                               start_vertpos=0, hanging_indent=cl["hanging"])
+                                               start_vertpos=0, hanging_indent=cl["hanging"], keep_word=True)
                 sub.append(cp)
                 tr.append(tc)
             return tr
@@ -3643,7 +3902,7 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
             sub1 = tc1.find(f"{HP}subList")
             for old_p in list(sub1):
                 sub1.remove(old_p)
-            p_cap, _ = _make_para_from_runs("21", [("42", it["caption"])], 1200, 720, cw - 480, start_vertpos=0)
+            p_cap, _ = _make_para_from_runs("21", [("42", it["caption"])], 1200, 720, cw - 480, start_vertpos=0, keep_word=True)
             sub1.append(p_cap)
             tr_cap.append(tc1)
 
@@ -3986,7 +4245,7 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
         )
         hpf_str = hpf_str.replace(
             '<opf:meta name="lastsaveby" content="text"></opf:meta>',
-            '<opf:meta name="lastsaveby" content="text">HWPX Report Engine v7.0.4</opf:meta>'
+            '<opf:meta name="lastsaveby" content="text">HWPX Report Engine v7.0.5</opf:meta>'
         )
         if embedded_images:
             img_items = "".join(
@@ -4015,6 +4274,12 @@ def build_report_hwpx(spec: dict, template_path: str, output_path: str, work_dir
     global _TBL_RATIO
     # 1. 단위 붙여쓰기 전체 정규화
     clean_spec = _normalize_spec_units(copy.deepcopy(spec))
+    # v7.0.5: 제목·요약·일자·작성자·참고자료 제목(단일 서식 필드 — 굵게 미지원)의 짝 맞는 `**…**` 표식 제거
+    for _k_bm in ("title", "summary", "date", "author"):
+        if isinstance(clean_spec.get(_k_bm), str):
+            clean_spec[_k_bm] = _strip_bold_markup(clean_spec[_k_bm])
+    if isinstance(clean_spec.get("reference"), dict) and isinstance(clean_spec["reference"].get("title"), str):
+        clean_spec["reference"]["title"] = _strip_bold_markup(clean_spec["reference"]["title"])
     _TBL_RATIO = max(CELL_RATIO_MIN, min(CELL_RATIO_MAX, int(clean_spec.get("table_ratio", 80))))
 
     # 2. 블록 평탄화 및 레벨별 줄 수 제한(□ 1줄, ㅇ/－ 2줄) 검증·자동 간결화
@@ -4252,6 +4517,16 @@ def build_report_hwpx(spec: dict, template_path: str, output_path: str, work_dir
             "single_photo_shrink_warnings": verification.get("single_photo_shrink_warnings"),
             "single_photo_shrink_advice": verification.get("single_photo_shrink_advice"),
         },
+        "engine_self_check_v705": {
+            "literal_markup_ok": verification.get("literal_markup_ok"),
+            "literal_markup_violations_count": verification.get("literal_markup_violations_count"),
+            "mid_token_split_ok": verification.get("mid_token_split_ok"),
+            "mid_token_split_violations_count": verification.get("mid_token_split_violations_count"),
+            "paragraph_order_ok": verification.get("paragraph_order_ok"),
+            "paragraph_order_violations_count": verification.get("paragraph_order_violations_count"),
+            "table_cell_keep_word_ok": verification.get("table_cell_keep_word_ok"),
+            "table_cell_keep_word_violations_count": verification.get("table_cell_keep_word_violations_count"),
+        },
         "engine_self_check_v66": {
             "all_v66_rules_ok": verification.get("all_v66_rules_ok"),
             "level_numeral_violations": len(verification.get("level_numeral_violations", [])),
@@ -4268,7 +4543,7 @@ def build_report_hwpx(spec: dict, template_path: str, output_path: str, work_dir
     }
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="HWPX 일반보고서 생성·자체검증 엔진 v7.0.4")
+    parser = argparse.ArgumentParser(description="HWPX 일반보고서 생성·자체검증 엔진 v7.0.5")
     parser.add_argument("--spec", help="JSON 명세 파일 경로")
     parser.add_argument("--template", default="templates/일반보고서 양식.hwpx", help="원본 HWPX 템플릿")
     parser.add_argument("--out", help="출력 HWPX 파일 경로")
@@ -4440,7 +4715,7 @@ mxoAAENvbnRlbnRzL3NlY3Rpb24wLnhtbFBLBQYAAAAACgAKAHsCAABXJgAAAAA=
 
 ---
 
-## 6. v7.0.4 자체검증 체크리스트 (`verify_hwpx_file` 반환값, `all_v70_rules_ok` (호환 별칭 `all_v692_rules_ok`·`all_v69_rules_ok` 등))
+## 6. v7.0.5 자체검증 체크리스트 (`verify_hwpx_file` 반환값, `all_v70_rules_ok` (호환 별칭 `all_v692_rules_ok`·`all_v69_rules_ok` 등))
 
 | 검증 키 | 규칙 | 0건/true 기준 |
 |---|---|---|
@@ -4472,11 +4747,28 @@ mxoAAENvbnRlbnRzL3NlY3Rpb24wLnhtbFBLBQYAAAAACgAKAHsCAABXJgAAAAA=
 | `single_line_bullet_fill_ok` / `single_line_bullet_fill_min_pct` / `single_line_bullet_fill_pct` / `single_line_bullet_fill_violations` | **규칙 24 (v7.0.2)** | `ㅇ`(h2)·`－`(body) 1줄 문단 가로 채움률 모두 ≥ 85.0% (위반 0건). 위반 항목에는 `advice`("내용을 보강해(장평·자간·글자 크기 조정 금지) 1줄 85% 이상으로 작성")가 붙는다 |
 | `h2_quantified_ok` / `h2_quantified_ratio` / `h2_quantified_violations` | **규칙 25 (v7.0.2)** | 모든 `ㅇ`(h2) 문단에 숫자·비율·기간·금액·건수 등 계량 토큰 포함 (위반 0건, ratio 100.0%) |
 | `line_limit_ok` / `hangul_3line_risk_violations` / `hangul_3line_risk_violations_count` | **규칙 4·24 (v7.0.2)** | `ㅇ`(h2)·`－`(body) 2줄 문단의 2째 줄 가로 채움률 **90.0% 이하** (초과 시 3줄 밀림 위험 위반 0건) + `line_limit_violations` 0건 |
-| `all_v70_rules_ok` (호환 별칭 `all_v692_rules_ok`·`all_v69_rules_ok`·`all_v68_rules_ok`·`all_v67_rules_ok`) | **전체 (v7.0.4)** | `all_v692_rules_ok` + `single_line_bullet_fill_ok` + `h2_quantified_ok` + `line_limit_ok` 모두 충족 시 true (`--verify` 종료코드 0). `single_photo_shrink_warnings`는 경고성 지표로 판정에 미포함 |
+| `literal_markup_ok` / `literal_markup_violations` / `literal_markup_violations_count` | **규칙 27 (v7.0.5)** | 본문·표·주석·`PrvText.txt`·`content.hpf`에 리터럴 `**` 잔여 0건 (`where`·`text`·`advice` 기록, 차단) |
+| `table_cell_keep_word_ok` / `table_cell_keep_word_violations` / `table_cell_keep_word_violations_count` | **규칙 28 (v7.0.5)** | 표 셀 문단 `paraPr` `breakNonLatinWord="KEEP_WORD"` 위반 0건 (차단) |
+| `mid_token_split_ok` / `mid_token_split_violations` / `mid_token_split_violations_count` | **규칙 28 (v7.0.5)** | 표 셀 `lineseg`가 다음 줄 가용 폭 안에 들어가는 토큰(수치+단위·약어·한글 어절)을 중간에서 끊은 경우 0건 (`token`·`token_kind`·`token_width_hu`·`line_avail_hu`·`advice`, 차단) |
+| `paragraph_order_ok` / `paragraph_order_violations` / `paragraph_order_violations_count` | **규칙 29 (v7.0.5)** | 모든 문단 자식 순서 `run → linesegarray` (linesegarray 뒤 다른 자식 0건, 차단) |
+| `all_v70_rules_ok` (호환 별칭 `all_v692_rules_ok`·`all_v69_rules_ok`·`all_v68_rules_ok`·`all_v67_rules_ok`) | **전체 (v7.0.5)** | `all_v692_rules_ok` + `single_line_bullet_fill_ok` + `h2_quantified_ok` + `line_limit_ok` + `literal_markup_ok` + `mid_token_split_ok` + `paragraph_order_ok` + `table_cell_keep_word_ok` 모두 충족 시 true (`--verify` 종료코드 0). `single_photo_shrink_warnings`는 경고성 지표로 판정에 미포함. **종료코드 0을 확인하기 전에는 제출 금지(최대 5회 수정·재실행)** |
 
 ---
 
 ## 부록. 버전 변경 이력
+
+### 0-00000000. v7.0.5 보완 요약 (※ 주석 굵게·잔여 마크업 검사 + 표 셀 KEEP_WORD·토큰 중간 절단 검출 + 작성자 문단 XML 순서 + --verify 종료코드 0 제출 게이트 — 2026-12-29)
+
+| 항목 | v7.0.4 | v7.0.5 |
+| --- | --- | --- |
+| **※ 참고 주석 굵게** | `※` 주석은 `**…**`를 굵게로 바꾸지 못해 별표가 그대로 찍힘 | `_build_note_runs`가 `**…**`를 **노트 굵게 전용 charPr(id=43, 한컴돋움 13pt 굵게 · 장평 96% · 자간 -4%)**로 변환(굵게 안 괄호는 12pt 85% 굵게 `cid=27`). 굵게를 지원하지 않는 `□`·`ㅇ`·표 셀·제목·요약·일자·작성자·참고자료 제목은 짝 맞는 `**…**` 표식만 제거 |
+| **잔여 마크업 검사** | 없음 | `--verify`가 본문·표·주석·`PrvText.txt`·`content.hpf`에 리터럴 `**`가 남으면 **`literal_markup_violations`**(차단 — `all_v70_rules_ok`·종료코드 3)로 검출 |
+| **표 셀 KEEP_WORD** | 표 셀 paraPr `breakNonLatinWord="BREAK_WORD"`라 `48/2명`·`RO/I`·`9/1.6%`처럼 토큰이 줄 끝에서 중간 절단 | 표 셀 paraPr(템플릿 21·22, 동적 30~34, 2줄 셀 좌측 문단)를 **`KEEP_WORD`**로 변경. 셀 줄바꿈 추정·`lineseg`를 공백 토큰(어절·수치·약어) 단위 word-wrap(`_estimate_runs_words_lines`)으로 맞춰 `482명`·`3,214명`·`27개`·`91.6%`·`8,350㎡`·`ROI`·`p.42`을 통째로 유지(한 줄보다 긴 토큰만 불가피하게 분할) |
+| **토큰 중간 절단 검출** | 없음 | `--verify`가 표 셀 `lineseg` 경계(`textpos`)가 토큰 중간을 끊고, 끊긴 토큰이 다음 줄 가용 폭 안에 통째로 들어갈 수 있으면 **`mid_token_split_violations`**(차단, `token`·`token_kind`·`token_width_hu`·`line_avail_hu`·`advice`)로 검출. 셀 paraPr 설정은 `table_cell_keep_word_ok`로 검증 |
+| **작성자 문단 XML 순서** | 제목 표 작성자 문단이 `linesegarray → run` 순서(OWPML 스키마 위반) | 템플릿 자식 순서대로 **`run → linesegarray`**로 생성. `--verify`가 linesegarray 뒤에 다른 자식이 오면 **`paragraph_order_violations`**(차단)로 검출 |
+| **제출 게이트** | 체크리스트에 통과 기준 산재 | 스킬·프롬프트·README 핵심 체크리스트에 **`--verify` 종료코드 `0`(94% 채움·자투리 0·마크업 잔여 0) 통과 전 제출 금지 · 최대 5회 수정·재실행**을 선명하게 명시 |
+| **하위 호환** | — | 스펙 스키마·기존 검증 키·채움률 계산·사진틀·표 서식 규칙 그대로. `all_v70_rules_ok`에 v7.0.5 차단 항목 4개만 추가 |
+| **문서·메타** | v7.0.4 | frontmatter `version: 7.0.5`·제목·docstring·argparse·`content.hpf lastsaveby = HWPX Report Engine v7.0.5`·체크리스트·README·프롬프트·변환기 라벨 v7.0.5 통일 |
 
 ### 0-0000000. v7.0.4 보완 요약 (1칸 사진 70% 미만 축소 → 2칸 2장 전환 규칙 명문화 + 축소 경고 지표 — 2026-12-29)
 

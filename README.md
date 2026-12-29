@@ -1,8 +1,8 @@
-# 서울시 보고서 만들기 — HWPX 자동 생성·자체검증 스킬 (v7.0.4)
+# 서울시 보고서 만들기 — HWPX 자동 생성·자체검증 스킬 (v7.0.5)
 
 > **서울시 보고서 만들기 — AI에게 자료만 주고 "이 스킬로 서울시 보고서 만들어줘"라고 하면, 한컴오피스 한글에서 바로 열리는 `.hwpx` 보고서가 완성됩니다.** 서울시 표준 일반보고서 스타일의 작성 규칙 + 파이썬 생성·검증 엔진 + 양식 템플릿이 파일 1개에 모두 들어 있어요.
 
-[![서울시 보고서 만들기 v7.0.4](https://img.shields.io/badge/서울시%20보고서%20만들기-v7.0.4-2f6fed)](#-v704에서-달라진-점)
+[![서울시 보고서 만들기 v7.0.5](https://img.shields.io/badge/서울시%20보고서%20만들기-v7.0.5-2f6fed)](#-v705에서-달라진-점)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ---
@@ -23,7 +23,7 @@
 
 ## 🚀 사용 방법
 
-1. `SKILL_hwpx_report_v7.0.4.md` 파일 **1개만** AI 대화창에 첨부합니다.
+1. `SKILL_hwpx_report_v7.0.5.md` 파일 **1개만** AI 대화창에 첨부합니다.
 2. 보고서 자료(PDF, 텍스트, 기사, 회의 메모 등)를 함께 올리고 이렇게 요청합니다.
    > "이 스킬로 서울시 보고서 만들어줘 — 서울시 표준 일반보고서 스타일 HWPX로"
 3. AI가 만들고 스스로 검증까지 마친 `.hwpx` 파일을 내려받아 한컴오피스 한글에서 열면 끝!
@@ -31,6 +31,16 @@
 > 파일 하나에 규칙·엔진·양식이 모두 들어 있어서 설치할 것도, 여러 파일을 올릴 필요도 없습니다.
 
 ---
+
+## 🆕 v7.0.5에서 달라진 점 (※ 주석 굵게·표 셀 KEEP_WORD·잔여 마크업 검사·작성자 문단 순서·제출 게이트 — 2026-12-29)
+
+| 항목 | 내용 |
+| --- | --- |
+| **`※` 참고 주석 `**굵게**` 지원** | `※` 주석에서도 `**…**`를 노트 굵게 전용 글자 서식(charPr `43`, 한컴돋움 13pt 굵게)으로 바꿔 줍니다. 굵게를 지원하지 않는 `□`·`ㅇ`·표 셀·제목·요약·작성자에서는 짝 맞는 `**…**` 표식만 제거합니다. |
+| **잔여 마크업 검사 `literal_markup_violations`** | `--verify`가 본문·표·주석·`PrvText.txt`·`content.hpf`에 리터럴 `**`가 남아 있으면 **차단**(`all_v70_rules_ok=False`, 종료코드 3)으로 잡습니다. |
+| **표 셀 `KEEP_WORD` + 토큰 중간 절단 검출 `mid_token_split_violations`** | 표 셀 문단의 비라틴 단어 줄바꿈을 `BREAK_WORD`→**`KEEP_WORD`**로 바꿔 `48/2명`·`RO/I`·`9/1.6%`처럼 수치·단위·약어가 줄 끝에서 끊기지 않게 합니다. 엔진의 셀 줄바꿈 계산과 `lineseg`도 토큰(어절·수치·약어) 단위 word-wrap으로 맞췄고, `--verify`는 토큰이 중간에서 끊긴 경우를 `mid_token_split_violations`로 **차단**합니다. 셀 paraPr 설정은 `table_cell_keep_word_ok`로 검증합니다. |
+| **작성자 문단 XML 순서 정상화** | 제목 표 작성자 문단의 자식 순서를 OWPML 스키마대로 **`run → linesegarray`**로 고쳤고, `--verify`가 `paragraph_order_violations`로 **차단** 검사합니다. |
+| **`--verify` 종료코드 0 전 제출 금지** | 스킬·프롬프트·README 핵심 체크리스트에 **`--verify` 종료코드 `0`(94% 채움·자투리 0·마크업 잔여 0)을 확인하기 전에는 제출하지 않고, 미통과 시 최대 5회 수정·재실행**하라는 지침을 선명하게 넣었습니다. |
 
 ## 🆕 v7.0.4에서 달라진 점 (1칸 사진 70% 미만 축소 → 2칸 2장 전환 — 2026-12-29)
 
@@ -95,7 +105,7 @@
 - **표 서식:** 셀 10~12pt · 장평 80~90%, 2줄 셀은 좌측 정렬 + `· ` 불릿, 숫자 셀은 한 줄 고정.
 - **간격·줄간격:** 페이지별 줄간격 190~230%(페이지 간 편차 20%p 이내), `□` 위 간격 5~13pt.
 - **보안등급 '높음' 호환 OWPML 패키징:** `mimetype` 무압축 저장, 미리보기 이미지 제거, `CaretPosition` 초기화, XML 무결성 보장.
-- **자동 자체검증(`--verify`):** 생성 직후 `.hwpx`를 다시 열어 핵심 규칙을 검증합니다. 모두 통과하면 `all_v70_rules_ok = true` · 종료코드 `0`, 미충족 시 종료코드 `3`.
+- **자동 자체검증(`--verify`):** 생성 직후 `.hwpx`를 다시 열어 핵심 규칙을 검증합니다. 모두 통과하면 `all_v70_rules_ok = true` · 종료코드 `0`, 미충족 시 종료코드 `3`. **종료코드 `0`(페이지 채움 94% · 자투리 줄 0 · 리터럴 `**` 잔여 0)을 확인하기 전에는 제출하지 말고, 미통과 시 최대 5회 수정·재실행합니다.**
 
 ---
 
@@ -111,10 +121,10 @@
 
 | 파일 | 설명 |
 | --- | --- |
-| [`SKILL_hwpx_report_v7.0.4.md`](SKILL_hwpx_report_v7.0.4.md) | **올인원 스킬 단일 파일** — 작성 규칙 + 파이썬 생성·검증 엔진 + 일반보고서 양식 템플릿(Base64) |
-| [`SKILL_hwpx_report_v7.0.4.zip`](SKILL_hwpx_report_v7.0.4.zip) | 스킬 파일 + README + LICENSE 묶음 (릴리스 자산과 동일) |
-| [`index.html`](index.html) | **브라우저 변환기** (GitHub Pages에 그대로 게시) — 릴리스 자산 `hwpx_converter_v7.0.4.html`과 동일한 파일 |
-| [`prompt_free_ai_v7.0.4.md`](prompt_free_ai_v7.0.4.md) | 파이썬 실행이 꺼진 환경에서 서울시 보고서 JSON 스펙을 받기 위한 프롬프트 |
+| [`SKILL_hwpx_report_v7.0.5.md`](SKILL_hwpx_report_v7.0.5.md) | **올인원 스킬 단일 파일** — 작성 규칙 + 파이썬 생성·검증 엔진 + 일반보고서 양식 템플릿(Base64) |
+| [`SKILL_hwpx_report_v7.0.5.zip`](SKILL_hwpx_report_v7.0.5.zip) | 스킬 파일 + README + LICENSE 묶음 (릴리스 자산과 동일) |
+| [`index.html`](index.html) | **브라우저 변환기** (GitHub Pages에 그대로 게시) — 릴리스 자산 `hwpx_converter_v7.0.5.html`과 동일한 파일 |
+| [`prompt_free_ai_v7.0.5.md`](prompt_free_ai_v7.0.5.md) | 파이썬 실행이 꺼진 환경에서 서울시 보고서 JSON 스펙을 받기 위한 프롬프트 |
 | `README.md` | 지금 보고 있는 소개 문서 |
 | [`LICENSE`](LICENSE) | MIT License |
 
@@ -124,17 +134,17 @@
 
 | 자산 | 설명 |
 | --- | --- |
-| `SKILL_hwpx_report_v7.0.4.md` | 올인원 스킬 단일 파일 (사용 방법 1에서 첨부하는 파일) |
-| `SKILL_hwpx_report_v7.0.4.zip` | 스킬 파일 + README + LICENSE 묶음 |
-| `hwpx_converter_v7.0.4.html` | 브라우저 변환기 단일 HTML (내려받아 더블클릭해도 열림, 인터넷 필요) |
-| `prompt_free_ai_v7.0.4.md` | 서울시 보고서 만들기용 JSON 생성 프롬프트 |
+| `SKILL_hwpx_report_v7.0.5.md` | 올인원 스킬 단일 파일 (사용 방법 1에서 첨부하는 파일) |
+| `SKILL_hwpx_report_v7.0.5.zip` | 스킬 파일 + README + LICENSE 묶음 |
+| `hwpx_converter_v7.0.5.html` | 브라우저 변환기 단일 HTML (내려받아 더블클릭해도 열림, 인터넷 필요) |
+| `prompt_free_ai_v7.0.5.md` | 서울시 보고서 만들기용 JSON 생성 프롬프트 |
 
 ---
 
 ## ❓ 자주 묻는 질문 (FAQ)
 
 **Q. 대화창에서 "파이썬 실행이 비활성화됐어요"라고 떠요.**
-A. 맨 아래 브라우저 변환기를 쓰면 같은 v7.0.4 엔진이 내 브라우저 안(Pyodide)에서 돌아갑니다. `📋 프롬프트 복사` → AI에서는 JSON만 받기 → 변환기에 붙여 넣고 `HWPX 생성 · 자체검증`.
+A. 맨 아래 브라우저 변환기를 쓰면 같은 v7.0.5 엔진이 내 브라우저 안(Pyodide)에서 돌아갑니다. `📋 프롬프트 복사` → AI에서는 JSON만 받기 → 변환기에 붙여 넣고 `HWPX 생성 · 자체검증`.
 
 **Q. 변환기가 처음에 몇 초 멈춘 것 같아요.**
 A. 최초 1회 Pyodide 엔진(약 10~15MB)을 내려받는 시간입니다. 인터넷 연결만 있으면 되고, 한 번 열어 둔 뒤에는 빨라집니다. 변환기는 100% 로컬에서 실행되며, 외부 통신은 Pyodide 엔진을 받아오는 공식 CDN 접속뿐입니다.
@@ -146,7 +156,7 @@ A. 그대로 입력창에 붙여 넣으면 됩니다. 코드블록 표시를 자
 A. 변환기의 **`샘플 JSON 넣기`** → **`HWPX 생성 · 자체검증`** 순서로 눌러 보세요. 가상의 예시 보고서가 만들어지고 `PASS`가 표시됩니다.
 
 **Q. 검증 결과가 `CHECK`로 나와요.**
-A. 채움률이 90~96% 범위를 벗어났거나, 1줄 `ㅇ`·`－` 항목이 85% 미만이거나, 2줄 문단의 2째 줄이 90%를 넘어 3줄 밀림 위험이 있거나, `ㅇ` 소제목에 계량 수치가 빠졌다는 뜻입니다. 상태 박스 아래 지표를 보고 **내용을 더 써서(내용 보강)** 채우거나 덜어 낸 뒤 다시 눌러 보세요. 장평·자간·글자 크기 조정이나 공백 채우기로 맞추면 안 됩니다.
+A. 채움률이 90~96% 범위를 벗어났거나, 1줄 `ㅇ`·`－` 항목이 85% 미만이거나, 2줄 문단의 2째 줄이 90%를 넘어 3줄 밀림 위험이 있거나, `ㅇ` 소제목에 계량 수치가 빠졌거나, 리터럴 `**` 마크업이 남았거나, 표 셀의 수치·약어 토큰이 중간에서 끊겼다는 뜻입니다. 상태 박스 아래 지표를 보고 **내용을 더 써서(내용 보강)** 채우거나 문구를 다듬은 뒤 다시 눌러 보세요. 장평·자간·글자 크기 조정이나 공백 채우기로 맞추면 안 됩니다. 통과(`PASS`·종료코드 0) 전에는 제출하지 말고, 미통과 시 최대 5회 수정·재실행하세요.
 
 **Q. 차트(도표)도 그려 주나요?**
 A. 기본은 표(Table)입니다. 도표(차트·그래프)는 채팅에서 "차트도 넣어줘"처럼 **따로 요청했을 때만** 작성합니다.
@@ -163,7 +173,7 @@ A. 한컴오피스 한글(한글 2014 이상 OWPML 지원 버전)에서 바로 �
 ```python
 import re, base64, json
 
-md = open("SKILL_hwpx_report_v7.0.4.md", encoding="utf-8").read()
+md = open("SKILL_hwpx_report_v7.0.5.md", encoding="utf-8").read()
 py_code = re.search(r"<!-- EMBED_PY_START -->\n```python\n(.*?)\n```\n<!-- EMBED_PY_END -->", md, re.S).group(1)
 tpl_b64 = re.search(r"<!-- EMBED_TPL_START -->\n```text\n(.*?)\n```\n<!-- EMBED_TPL_END -->", md, re.S).group(1)
 
@@ -179,6 +189,10 @@ print("single_line_bullet_fill_ok =", sv["single_line_bullet_fill_ok"], "| h2_qu
 print("line_limit_ok =", sv["line_limit_ok"], "| hangul_3line_risk_violations =", sv["hangul_3line_risk_violations_count"])
 print("ref_page_fills =", sv.get("ref_page_fills"))
 print("single_photo_shrink_warnings =", sv.get("single_photo_shrink_warnings_count"))
+print("literal_markup_violations =", sv.get("literal_markup_violations_count"))
+print("mid_token_split_violations =", sv.get("mid_token_split_violations_count"))
+print("table_cell_keep_word_ok =", sv.get("table_cell_keep_word_ok"))
+print("paragraph_order_ok =", sv.get("paragraph_order_ok"))
 print("body_fills =", [p["fill_percent"] for p in sv["body_pages"]])
 ```
 
@@ -186,7 +200,7 @@ print("body_fills =", [p["fill_percent"] for p in sv["body_pages"]])
 
 ```bash
 python3 hwpx_report_generator.py --verify 결과보고서.hwpx
-# 모든 규칙 통과 → 종료코드 0 / 미충족 → 3
+# 모든 규칙 통과(제출 가능) → 종료코드 0 / 미충족 → 3 (0 전에는 제출 금지, 최대 5회 수정·재실행)
 ```
 
 ---
@@ -198,4 +212,4 @@ python3 hwpx_report_generator.py --verify 결과보고서.hwpx
 
 ---
 
-> 💡 파이썬 실행이 되지 않는 환경이라면 브라우저 변환기에서 바로 만들 수 있어요 — https://hjw0000.github.io/hwpx-report/ (`prompt_free_ai_v7.0.4.md` 함께 사용)
+> 💡 파이썬 실행이 되지 않는 환경이라면 브라우저 변환기에서 바로 만들 수 있어요 — https://hjw0000.github.io/hwpx-report/ (`prompt_free_ai_v7.0.5.md` 함께 사용)
