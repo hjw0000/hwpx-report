@@ -5,10 +5,10 @@ description: >
   단일 마크다운 파일 내에 작성 규칙, 파이썬 생성 엔진, 일반보고서 마스터 템플릿(Base64)을 모두 내장하여
   별도 ZIP 없이 이 파일 1개만으로 즉시 `.hwpx` 보고서를 생성·검증한다.
   자료에 없는 수치·사실은 만들지 않으며, 정확성이 서식·채움률보다 우선한다.
-version: 7.0.3
+version: 7.0.4
 ---
 
-# HWPX 서울시 보고서 만들기 — 서울시 표준 일반보고서 스타일 자동 생성·자체검증 올인원 스킬 v7.0.3
+# HWPX 서울시 보고서 만들기 — 서울시 표준 일반보고서 스타일 자동 생성·자체검증 올인원 스킬 v7.0.4
 
 이 파일 1개에 **작성 규칙 + 파이썬 생성 엔진 + 일반보고서 마스터 템플릿**이 모두 내장되어 있습니다. 서울시 표준 일반보고서 스타일의 `.hwpx` 보고서를 만들고 스스로 검증합니다.
 
@@ -35,7 +35,7 @@ version: 7.0.3
 
 ---
 
-## 1. 핵심 작성·서식 규칙 (v7.0.3)
+## 1. 핵심 작성·서식 규칙 (v7.0.4)
 
 1. **무결성 및 보안등급 '높음' 호환 패키징:**
    - 원본 `.hwpx` 아카이브 보존, `mimetype` 1번 엔트리 무압축(`ZIP_STORED`), `PrvImage.png` 제거, `CaretPosition` 초기화.
@@ -128,12 +128,13 @@ version: 7.0.3
 21. **[v6.9 신규·v7.0.2 갱신] 참고자료 제목 서식(`HY중고딕 19pt` + 괄호 `한컴돋움 15pt`) 및 `□` 위 간격(배너↔첫 `□` 10pt, 이후 `□` 위 5pt):**
    - 참고자료 상단 박스의 제목 칸은 **`HY중고딕 19pt`**를 기본으로 하며, 부기 괄호 `(...)`가 들어가면 괄호 구간만 **`한컴돋움 15pt`**로 분리 적용한다. 제목은 반드시 **1줄 이내**로 간결하게 작성한다. (`ref_title_style_ok` 검증)
    - 참고자료 본문의 `□` 레벨 위 간격은 **배너↔첫 `□` `10pt`(`REF_BANNER_TO_H1_GAP_PT = 10`, 9~11pt 허용), 두 번째 이후 `□` 위 `5pt`(기본, `REF_H1_GAP_DEFAULT_PT = 5`, 3~5pt 허용)**를 적용한다. (`ref_h1_gap_ok` 검증)
-22. **[v6.9 신규·v7.0.3 갱신] 사진 삽입(`photo_grid`) 표준 양식 (1칸 단독 / 2칸 / 3칸):**
+22. **[v6.9 신규·v7.0.4 갱신] 사진 삽입(`photo_grid`) 표준 양식 (1칸 단독 / 2칸 / 3칸):**
    - 사진을 삽입할 때는 `"type": "photo_grid"` 블록을 사용하며, **1칸(사진 1장 단독) 또는 2칸·3칸** 기준으로 외곽선(0.12mm 실선, `bf 23`)만 있고 내부 구분선이 없는 사진틀 양식을 적용한다. `cols`는 **1·2·3만 허용**하며, 생략하면 `items` 수로 자동 결정한다(1장→1칸, 2장→2칸, 3장 이상→3칸).
    - 각 사진 아래 칸에는 **`<사진설명>`** 형태로 **1줄 이내** 짧은 설명(`HY중고딕 12pt 굵게`, 가운데 정렬)을 표기한다.
    - 첨부되는 사진은 **'글자처럼 취급'(`treatAsChar="1"`) · 가운데 정렬**로 배치하고, 2·3칸은 사진이 셀 박스의 **94~97%(목표 95.5%)**를 채우도록 자동 크기 조정하며, **같은 그림틀 내 2장 또는 3장의 사진은 모두 동일한 크기**로 통일한다.
    - **[v7.0.3] 1칸 단독 틀(`cols: 1`, 사진 1장):** **폭은 페이지 본문 폭(48,800 HWPUNIT)을 꽉 채우고**(틀 폭·`cellSz width = 48,800` 유지), **세로 높이는 원본 사진 종횡비(`ph / pw`)에 비례해 결정**한다(`pic_w = 48,800 × fill_ratio(기본 0.955)`, `pic_h = pic_w × 원본 종횡비`, 1칸은 종횡비 제한 없음·찌그러짐 없음). 명시적 `height_hu`가 있으면 그 높이를 존중한다. XML은 사진 행 1칸(`rowAddr=0`) + `<사진설명>` 행 1칸(`rowAddr=1`), `colAddr=0`, `colCnt=1`·`rowCnt=2`로 생성한다.
    - **[v7.0.3] 페이지 넘김 방지(핵심):** 엔진은 배치 전 **현재 페이지의 남은 가용 높이**를 계산해 `_compute_photo_grid_layout(block, max_total_h=...)`로 전달한다. `photo_row_h + cap_row_h`가 남은 높이를 넘으면 **원본 종횡비를 유지한 채 `pic_w`·`pic_h`를 함께 축소**해(틀 폭 48,800은 그대로 두고 사진만 가운데 정렬로 축소) **현재 페이지 안에 맞춘다 — 사진이 페이지를 넘기지 않는다.** 남은 높이가 너무 작아 사진 높이가 최소 임계치 **`PHOTO_SINGLE_MIN_PIC_H = 7,000 HWPUNIT`(약 24.7mm)** 미만이 되는 경우에는 직전 `□`(없으면 `ㅇ`) 제목에 `page_break="1"`을 넘겨(쪽바뀜 1순위 `□`·2순위 `ㅇ` 규칙 유지) **다음 페이지에서 그 페이지의 가용 높이를 기준으로 다시 계산**한다. 페이지 높이 모델(`_calc_blocks_height_on_page`)도 1칸 틀을 남은 높이에 맞춰 유연하게 계산하며(뒤따르는 블록 높이는 예약), 본문·참고자료 두 배치 루프(`render_blocks`)에 모두 적용된다.
+   - **[v7.0.4] 1칸 사진 축소 70% 미만 → 2칸 2장 전환(실무 규칙):** 본문·참고자료 하단에 1칸 사진(`cols: 1`)을 붙일 때 페이지 남은 높이가 부족해 사진이 **원래 폭(48,800 × 0.955 = 46,604 HWPUNIT)의 70% 미만**(`pic_w / base_pic_w < 0.70`, `PHOTO_SINGLE_SHRINK_WARN_RATIO = 0.70`)으로 축소되는 경우에는 **사진 전용 페이지로 넘기지 말고 `photo_grid cols=2`(2개용 사진틀)에 사진 2장을 나란히 배치해 채운다.** 2칸 틀은 각 사진이 셀의 94~97%를 채우고 두 사진 크기가 같아, 큰 사진 1장이 작게 축소되는 것보다 가독성이 높고 페이지 여백도 줄어든다. 엔진 `--verify`는 1칸 사진의 축소율이 70% 미만이면 `single_photo_shrink_warnings`(경고성 지표 — `all_v70_rules_ok`·종료코드에는 영향 없음)로 알려 주므로, 경고가 나오면 스펙을 `cols: 2` + 사진 2장으로 고쳐 다시 생성한다.
    - 사진의 종횡비에 따라 사진이 들어가는 셀의 **상하 크기를 자동 조정**한다. (`photo_grid_ok` 검증 — **1칸은** `max(w_ratio, h_ratio)` 94~97% + `min(w_ratio, h_ratio)` ≤ 97% + 셀 폭 48,800 유지 + 원본 종횡비 보존(orgSz 대비 ±1%) + 행 수 2를 검증하고, **2·3칸은** 가로·세로 모두 94~97% + 동일 크기를 검증한다.)
 23. **[v6.9 신규] `ㅇ`(h2) 레벨 바로 위에 표나 사진틀이 있는 경우 2pt 띄움:**
    - `ㅇ` 소제목 바로 위에 표(`table`) 또는 사진틀(`photo_grid`)이 배치된 경우, 표·사진틀 호스트 문단의 문단 아래 여백(`tbl_host_h2`, `next=2pt`)으로 **2pt(200 HWPUNIT)** 간격을 확보해 `ㅇ` 소제목이 표·사진틀 바닥에 붙지 않도록 한다. (`h2_after_table_spacing_ok` 검증)
@@ -147,7 +148,7 @@ version: 7.0.3
    - 자동검사(정규식 `H2_QUANT_TOKEN_RE`)는 **수치 토큰 누락**을 잡아낸다. 수치가 실제로 의미 있는 대상·기간을 가리키는지, 표현이 충분히 구체적인지의 **품질**은 AI·작성자가 최종 확인한다.
    - 위반 시 안내 문구: `ㅇ 레벨은 숫자·비율(%)·기간·금액·목표·건수 등 계량 수치를 넣어 구체적으로 작성`
 26. **[v7.0.2 신규·v7.0.2 갱신] 자체검증 확장(`all_v70_rules_ok`):**
-   - `all_v70_rules_ok = all_v692_rules_ok and single_line_bullet_fill_ok and h2_quantified_ok and line_limit_ok`. `line_limit_ok`는 줄 수 초과(`line_limit_violations`) 0건과 2줄 문단 2째 줄 채움률 90% 초과(`hangul_3line_risk_violations`, v7.0.2) 0건을 함께 봅니다. 기존 `all_v692_rules_ok` 이하의 모든 키는 그대로 유지한다(하위 호환).
+   - `all_v70_rules_ok = all_v692_rules_ok and single_line_bullet_fill_ok and h2_quantified_ok and line_limit_ok`. `line_limit_ok`는 줄 수 초과(`line_limit_violations`) 0건과 2줄 문단 2째 줄 채움률 90% 초과(`hangul_3line_risk_violations`, v7.0.2) 0건을 함께 봅니다. 기존 `all_v692_rules_ok` 이하의 모든 키는 그대로 유지한다(하위 호환). v7.0.4의 `single_photo_shrink_warnings`는 **경고성 지표**로 이 통합 판정(`all_v70_rules_ok`)·종료코드에 포함하지 않는다.
    - `python3 hwpx_report_generator.py --verify 결과.hwpx`는 `all_v70_rules_ok`가 False면 종료코드 3으로 끝난다.
 
 ---
@@ -157,7 +158,7 @@ version: 7.0.3
 ```python
 import re, base64, json
 
-md = open("SKILL_hwpx_report_v7.0.3.md", encoding="utf-8").read()
+md = open("SKILL_hwpx_report_v7.0.4.md", encoding="utf-8").read()
 py_code = re.search(r"<!-- EMBED_PY_START -->\n```python\n(.*?)\n```\n<!-- EMBED_PY_END -->", md, re.S).group(1)
 tpl_b64 = re.search(r"<!-- EMBED_TPL_START -->\n```text\n(.*?)\n```\n<!-- EMBED_TPL_END -->", md, re.S).group(1)
 
@@ -171,7 +172,7 @@ print(json.dumps(res, ensure_ascii=False, indent=2))
 
 ---
 
-## 3. 입력 JSON 명세(`spec`) 스키마 (v7.0.3)
+## 3. 입력 JSON 명세(`spec`) 스키마 (v7.0.4)
 
 ```json
 {
@@ -224,7 +225,7 @@ print(json.dumps(res, ensure_ascii=False, indent=2))
 }
 ```
 
-### 3-1. v7.0.3 스펙 작성 체크리스트 (표·문단·쪽바뀜·개조식·ㅇ·－ 채움률·계량화)
+### 3-1. v7.0.4 스펙 작성 체크리스트 (표·문단·쪽바뀜·개조식·ㅇ·－ 채움률·계량화)
 
 - **표 글자 크기:** 참고자료 `compact: true` 표는 `font_size_pt: 10.0` 고정(8.0·9.0 금지 — 엔진이 10pt로 보정). 본문 표는 기본 `12.0`, 열이 많은 통계표(10열 등)는 `10.0`. 장평은 `table_ratio`/전역 `_TBL_RATIO` 80~90(기본 80) 안에서만 동작.
 - **열 폭 합계 48,800 HWPUNIT** 기준으로 배분한다. 셀 안쪽 폭 ≈ `열 폭 - 320(compact 10pt) or -1,100(본문 12pt)`. 10pt 한글 1자≈816, 12pt≈979, 영숫자≈440~540.
@@ -232,6 +233,7 @@ print(json.dumps(res, ensure_ascii=False, indent=2))
 - **숫자 셀:** 금액·증감률·연도·건수·비율 셀이 2줄로 꺾이면 안 된다. 열 폭을 늘리거나 문구를 줄이고, 엔진이 그 셀만 자간을 -4→-10까지 자동 축소한다.
 - **제목·문단 첫 토큰:** `h1/h2/body` 텍스트를 `Ⅰ.`·`1.`·`①` 등으로 시작하지 않는다(엔진이 자동 제거하지만 스펙은 처음부터 번호 없이). 날짜(`25일`, `11.25.(수)`), 연도(`2026년`, `’26년`)는 그대로 허용.
 - **사진 1장 단독 틀 `photo_grid cols=1` (v7.0.3):** 사진 1장은 `{"type": "photo_grid", "cols": 1, "items": [{"path": "...", "caption": "..."}]}`(1장이면 `cols` 생략 가능)로 넣는다. 본문 폭 48,800을 꽉 채우고 세로는 **원본 사진 비율**로 정해지며, 페이지에 남은 높이가 부족하면 **비율을 유지한 채 자동 축소**되고, 최소 높이(7,000 HWPUNIT≈24.7mm) 미만이면 **다음 쪽으로 넘겨** 그 쪽 가용 높이로 다시 계산한다. 2·3칸은 종전과 동일(셀 94~97% 채움·동일 크기).
+- **1칸 사진이 70% 미만으로 축소되면 2칸 2장 전환 (v7.0.4):** 본문·참고자료 하단 잔여 높이가 부족해 1칸 사진(`cols: 1`)이 원래 폭(46,604 HWPUNIT)의 **70% 미만**으로 축소되는 경우에는(예: 3:4 세로 사진 42,452×56,603 → 25,119×33,492) **사진 전용 페이지로 넘기지 말고 `{"type": "photo_grid", "cols": 2, "items": [사진 2장]}`로 바꿔 2장을 나란히 배치해 채운다.** `--verify` 결과의 `single_photo_shrink_warnings`가 1건 이상이면(경고성 지표·통과에는 영향 없음) 스펙을 `cols: 2`·사진 2장으로 수정해 다시 생성한다. 2장 모두 같은 비율·비슷한 크기의 사진을 쓴다(2칸은 두 사진 크기를 같게 통일).
 - **참고자료 다쪽(page_break 2쪽 이상) 채움 (v7.0.2):** 참고자료를 `page_break`로 2쪽 이상으로 나눌 때는 **쪽별로 90~96%**를 채운다. 엔진이 참고자료 페이지별 높이를 기록해 `ref_pages`·`ref_page_fills`·`ref_page_count`로 검증한다(`ref_fill_ok`).
 - **참고자료 쪽 나눔:** 10pt 표가 커져 한 쪽에 안 들어가면 참고자료 블록을 나눠 `"page_break": "1"`을 넣는다(쪽 경계에서 표가 잘리지 않게). 본문도 마찬가지로 `page_break`로 쪽을 배분하며, 중간 페이지 채움 93~94.8%·페이지 간 줄간격 편차 ≤20%p를 지킨다.
 - **쪽바뀜(필수):** `page_break: "1"`은 **`h1`(□)에만 우선 기재**하고, 한 `□` 단위가 한 쪽을 넘을 때만 `h2`(○)에 기재한다. `body`(－)·`note`·`table`에 기재해도 엔진이 직전 `□`(없으면 `○`)로 자동 이동하지만, 스펙 단계에서 `□` 시작 페이지로 분량을 맞춘다. 중간 페이지 채움 94%(93.0~94.8%)·줄간격 190~230%(페이지 간 편차 ≤20%p)를 지킨다.
@@ -244,13 +246,20 @@ print(json.dumps(res, ensure_ascii=False, indent=2))
 
 ---
 
-## 4. 내장 파이썬 생성 엔진 (`hwpx_report_generator.py` v7.0.3)
+## 4. 내장 파이썬 생성 엔진 (`hwpx_report_generator.py` v7.0.4)
 
 <!-- EMBED_PY_START -->
 ```python
 #!/usr/bin/env python3
 """
-HWPX 통합 문서 생성·자체검증 엔진 v7.0.3 (일반보고서 REPORT + 참고자료·예답 YEDAP)
+HWPX 통합 문서 생성·자체검증 엔진 v7.0.4 (일반보고서 REPORT + 참고자료·예답 YEDAP)
+- v7.0.4 핵심 변경 (v7.0.3 전부 유지 +):
+  N. [1칸 사진 축소 경고 → 2칸 2장 전환 권장] 1칸 사진(photo_grid cols=1)이 페이지 잔여 높이 맞춤으로
+     원래 폭(48,800×0.955=46,604 HWPUNIT)의 70% 미만(pic_w/base_pic_w < 0.70, PHOTO_SINGLE_SHRINK_WARN_RATIO)으로
+     축소되면 verify_hwpx_file이 single_photo_shrink_warnings(경고성 지표 — all_v70_rules_ok·종료코드에는 영향 없음)로 알려준다.
+     사진 전용 페이지로 넘기지 말고 photo_grid cols=2(2개용 사진틀)로 사진 2장을 배치해 채우도록 안내(advice).
+     레이아웃 dict에 base_pic_w·shrink_ratio 추가(기존 키·동작·1칸 페이지 넘김 방지는 그대로 유지).
+  O. [문서·메타 정합성] 엔진 docstring·argparse 버전 표기 v7.0.4, content.hpf lastsaveby v7.0.4.
 - v7.0.3 핵심 변경 (v7.0.2 전부 유지 +):
   J. [사진 1장 단독 틀(photo_grid cols=1)] 사진 1장을 페이지 본문 폭(48,800 HWPUNIT) 꽉 채우는 1칸 단독 틀로 배치.
      폭은 채우고(pic_w = width*fill_ratio) 세로 높이는 원본 이미지 종횡비(ph/pw)에 비례해 결정(pic_h = pic_w*aspect).
@@ -412,6 +421,10 @@ PHOTO_HOST_OVERHEAD_H = 280               # photo_grid 호스트 문단 lineseg 
 PHOTO_SINGLE_FIT_MARGIN = 200             # 페이지 맞춤 안전 여유(HWPUNIT)
 PHOTO_SINGLE_PAGE_MAX_TOTAL_H = int(PAGE_USABLE_H * MAX_SAFE_FILL) - PHOTO_HOST_OVERHEAD_H - PHOTO_SINGLE_FIT_MARGIN  # 한 쪽에 들어가는 1칸 단독 틀 최대 total_h
 PHOTO_SINGLE_MIN_TOTAL_H = int(PHOTO_SINGLE_MIN_PIC_H / PHOTO_FILL_TARGET) + PHOTO_CAPTION_H + 600  # 이 높이보다 남은 공간이 작으면 다음 쪽으로 넘김
+# v7.0.4: 1칸 사진 축소 경고 — 기본 폭 대비 70% 미만으로 축소되면 2칸(2장) 전환 권장(경고성 지표, 검증 실패 아님)
+PHOTO_SINGLE_SHRINK_WARN_RATIO = 0.70
+PHOTO_SINGLE_SHRINK_ADVICE = ("1칸 사진이 남은 높이 부족으로 원래 폭의 70% 미만으로 축소됨 — 사진 전용 페이지로 넘기지 말고 "
+                              "photo_grid cols=2(2개용 사진틀)로 사진 2장을 배치해 채우세요")
 H2_AFTER_TABLE_GAP_PT = 2                 # 표·사진틀 바로 뒤 ㅇ(h2) 위 간격 2pt
 
 # v7.0 추가 규칙 상수
@@ -1488,7 +1501,8 @@ def _compute_photo_grid_layout(block: dict, max_total_h: int = None) -> dict:
     min_cw = min(col_widths)
     fill_ratio = float(block.get("fill_ratio", PHOTO_FILL_TARGET))
     fill_ratio = max(PHOTO_FILL_MIN, min(PHOTO_FILL_MAX, fill_ratio))
-    pic_w = int(round(min_cw * fill_ratio))
+    base_pic_w = int(round(min_cw * fill_ratio))   # v7.0.4: 축소 전 기본 폭(1칸이면 48,800×0.955=46,604)
+    pic_w = base_pic_w
 
     # 첨부 사진들의 원본 종횡비 확인 (같은 틀 내 동일 크기)
     aspects = []
@@ -1546,12 +1560,15 @@ def _compute_photo_grid_layout(block: dict, max_total_h: int = None) -> dict:
             pic_h = 0
             total_h = cap_row_h + 600
         fit_shrunk = True
+    shrink_ratio = (pic_w / float(base_pic_w)) if base_pic_w > 0 else 1.0   # v7.0.4: 기본 폭 대비 축소율
     return {
         "cols": cols,
         "col_widths": col_widths,
         "total_w": sum(col_widths),
         "pic_w": pic_w,
         "pic_h": pic_h,
+        "base_pic_w": base_pic_w,
+        "shrink_ratio": round(shrink_ratio, 4),
         "photo_row_h": photo_row_h,
         "cap_row_h": cap_row_h,
         "total_h": total_h,
@@ -2677,9 +2694,13 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
     #     틀 폭(cellSz width) 48,800 유지, 원본 종횡비 보존(orgSz 대비 ±1%), 사진 행 1칸 + <캡션> 행 1칸
     photo_grid_violations = []
     photo_grid_single_count = 0
+    single_photo_shrink_warnings = []   # v7.0.4: 1칸 사진 70% 미만 축소 경고(경고성 지표)
     with zipfile.ZipFile(hwpx_path, "r") as zf_img:
         zip_entries_set = set(zf_img.namelist())
-    for p in ps:
+    _pg_no = 1
+    for _pi, p in enumerate(ps):
+        if _pi > 0 and p.attrib.get("pageBreak") == "1":
+            _pg_no += 1
         for tbl in p.iter(f"{HP}tbl"):
             pics = list(tbl.iter(f"{HP}pic"))
             if not pics:
@@ -2717,6 +2738,18 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
                         w_ratio = pw / float(cw)
                         h_ratio = ph / float(ch)
                         if cc_t == 1:
+                            # v7.0.4: 1칸 사진 축소 경고 — 기본 폭(cell 폭×목표 채움률) 대비 70% 미만이면 2칸 2장 전환 권장
+                            _base_pw = cw * PHOTO_FILL_TARGET
+                            _shrink_ratio = (pw / _base_pw) if _base_pw > 0 else 1.0
+                            if _shrink_ratio < PHOTO_SINGLE_SHRINK_WARN_RATIO - 1e-9:
+                                single_photo_shrink_warnings.append({
+                                    "page": _pg_no, "col": ci,
+                                    "pic_w": pw, "pic_h": ph,
+                                    "base_pic_w": int(round(_base_pw)),
+                                    "shrink_ratio": round(_shrink_ratio, 3),
+                                    "shrink_percent": round(_shrink_ratio * 100, 1),
+                                    "advice": PHOTO_SINGLE_SHRINK_ADVICE
+                                })
                             # v7.0.3: 1칸 단독 틀 — 세로 맞춤 축소 시 가로는 좁아져도 됨(가운데 정렬), 큰 쪽이 94~97%
                             if not (PHOTO_FILL_MIN - 0.005 <= max(w_ratio, h_ratio) <= PHOTO_FILL_MAX + 0.005):
                                 photo_grid_violations.append({"issue": "fill_out_of_range_single", "col": ci,
@@ -2881,6 +2914,11 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
         "photo_grid_ok": photo_grid_ok,
         "photo_grid_violations": photo_grid_violations,
         "photo_grid_single_count": photo_grid_single_count,
+        # v7.0.4 신규 경고 지표 — 1칸 사진이 기본 폭의 70% 미만으로 축소되면 2칸(2장) 전환 권장 (all_v70_rules_ok 영향 없음)
+        "single_photo_shrink_warnings": single_photo_shrink_warnings,
+        "single_photo_shrink_warnings_count": len(single_photo_shrink_warnings),
+        "single_photo_shrink_warn_ratio": PHOTO_SINGLE_SHRINK_WARN_RATIO,
+        "single_photo_shrink_advice": PHOTO_SINGLE_SHRINK_ADVICE,
         "h2_after_table_gaps": h2_after_table_gaps,
         "h2_after_table_spacing_ok": h2_after_table_spacing_ok,
         "all_body_fill_ok": all_body_fill_ok,
@@ -3948,7 +3986,7 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
         )
         hpf_str = hpf_str.replace(
             '<opf:meta name="lastsaveby" content="text"></opf:meta>',
-            '<opf:meta name="lastsaveby" content="text">HWPX Report Engine v7.0.3</opf:meta>'
+            '<opf:meta name="lastsaveby" content="text">HWPX Report Engine v7.0.4</opf:meta>'
         )
         if embedded_images:
             img_items = "".join(
@@ -4209,6 +4247,11 @@ def build_report_hwpx(spec: dict, template_path: str, output_path: str, work_dir
             "h2_quantified_violations_count": verification.get("h2_quantified_violations_count"),
             "bullet_fill_advice": verification.get("bullet_fill_advice"),
         },
+        "engine_self_check_v704": {
+            "single_photo_shrink_warnings_count": verification.get("single_photo_shrink_warnings_count"),
+            "single_photo_shrink_warnings": verification.get("single_photo_shrink_warnings"),
+            "single_photo_shrink_advice": verification.get("single_photo_shrink_advice"),
+        },
         "engine_self_check_v66": {
             "all_v66_rules_ok": verification.get("all_v66_rules_ok"),
             "level_numeral_violations": len(verification.get("level_numeral_violations", [])),
@@ -4225,7 +4268,7 @@ def build_report_hwpx(spec: dict, template_path: str, output_path: str, work_dir
     }
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="HWPX 일반보고서 생성·자체검증 엔진 v7.0.3")
+    parser = argparse.ArgumentParser(description="HWPX 일반보고서 생성·자체검증 엔진 v7.0.4")
     parser.add_argument("--spec", help="JSON 명세 파일 경로")
     parser.add_argument("--template", default="templates/일반보고서 양식.hwpx", help="원본 HWPX 템플릿")
     parser.add_argument("--out", help="출력 HWPX 파일 경로")
@@ -4397,7 +4440,7 @@ mxoAAENvbnRlbnRzL3NlY3Rpb24wLnhtbFBLBQYAAAAACgAKAHsCAABXJgAAAAA=
 
 ---
 
-## 6. v7.0.3 자체검증 체크리스트 (`verify_hwpx_file` 반환값, `all_v70_rules_ok` (호환 별칭 `all_v692_rules_ok`·`all_v69_rules_ok` 등))
+## 6. v7.0.4 자체검증 체크리스트 (`verify_hwpx_file` 반환값, `all_v70_rules_ok` (호환 별칭 `all_v692_rules_ok`·`all_v69_rules_ok` 등))
 
 | 검증 키 | 규칙 | 0건/true 기준 |
 |---|---|---|
@@ -4423,16 +4466,27 @@ mxoAAENvbnRlbnRzL3NlY3Rpb24wLnhtbFBLBQYAAAAACgAKAHsCAABXJgAAAAA=
 | `ref_title_style_ok` | 규칙 21 | 참고자료 제목 1줄 이내, 본체 `HY중고딕 19pt`·괄호 `한컴돋움 15pt` |
 | `ref_h1_gap_ok` | 규칙 21 | 참고자료 배너↔첫 `□` 간격 10pt(9~11pt), 이후 `□` 위 간격 3~5pt(기본 5pt) 충족 |
 | `photo_grid_ok` / `photo_grid_single_count` | 규칙 22 (v7.0.3) | 사진틀 1·2·3칸, 글자처럼 취급·가운데정렬, `<캡션>` 1줄, `BinData` 존재. 2·3칸은 가로·세로 94~97%·동일 크기, **1칸(v7.0.3)**은 `max(w,h)` 94~97%·`min(w,h)` ≤97%·셀 폭 48,800·원본 종횡비 보존(±1%)·행 수 2. `photo_grid_single_count` = 1칸 틀 개수 |
+| `single_photo_shrink_warnings` / `single_photo_shrink_warnings_count` | 규칙 22 (v7.0.4, **경고성**) | **통과/실패 판정 아님** — 1칸 사진(`cols=1`)이 잔여 높이 맞춤으로 기본 폭(48,800×0.955=46,604)의 **70% 미만**(`shrink_ratio = pic_w / (셀 폭×0.955) < 0.70`)으로 축소된 경우 `page`·`pic_w`·`pic_h`·`base_pic_w`·`shrink_ratio`·`shrink_percent`·`advice`와 함께 기록. 1건 이상이면 사진 전용 페이지 대신 `photo_grid cols=2` 2장 배치로 전환 권장(`all_v70_rules_ok`·종료코드에는 영향 없음) |
 | `h2_after_table_spacing_ok` | 규칙 23 | 표·사진틀 바로 뒤 `ㅇ`(h2) 위 간격 `2pt` 확보 |
 | `all_body_fill_ok` / `ref_fill_ok` / `all_pages_fill_ok` / `ref_page_fills` / `ref_page_count` | v6.9.2 규칙 5 · v7.0.2 | 1쪽·마지막 쪽·참고자료 페이지(1쪽 또는 다쪽)까지 모두 90.0~96.0% 채움 (목표 ~94%). **v7.0.2**: 참고자료는 페이지별(`ref_page_fills`)로 검증 |
 | `single_line_bullet_fill_ok` / `single_line_bullet_fill_min_pct` / `single_line_bullet_fill_pct` / `single_line_bullet_fill_violations` | **규칙 24 (v7.0.2)** | `ㅇ`(h2)·`－`(body) 1줄 문단 가로 채움률 모두 ≥ 85.0% (위반 0건). 위반 항목에는 `advice`("내용을 보강해(장평·자간·글자 크기 조정 금지) 1줄 85% 이상으로 작성")가 붙는다 |
 | `h2_quantified_ok` / `h2_quantified_ratio` / `h2_quantified_violations` | **규칙 25 (v7.0.2)** | 모든 `ㅇ`(h2) 문단에 숫자·비율·기간·금액·건수 등 계량 토큰 포함 (위반 0건, ratio 100.0%) |
 | `line_limit_ok` / `hangul_3line_risk_violations` / `hangul_3line_risk_violations_count` | **규칙 4·24 (v7.0.2)** | `ㅇ`(h2)·`－`(body) 2줄 문단의 2째 줄 가로 채움률 **90.0% 이하** (초과 시 3줄 밀림 위험 위반 0건) + `line_limit_violations` 0건 |
-| `all_v70_rules_ok` (호환 별칭 `all_v692_rules_ok`·`all_v69_rules_ok`·`all_v68_rules_ok`·`all_v67_rules_ok`) | **전체 (v7.0.3)** | `all_v692_rules_ok` + `single_line_bullet_fill_ok` + `h2_quantified_ok` + `line_limit_ok` 모두 충족 시 true (`--verify` 종료코드 0) |
+| `all_v70_rules_ok` (호환 별칭 `all_v692_rules_ok`·`all_v69_rules_ok`·`all_v68_rules_ok`·`all_v67_rules_ok`) | **전체 (v7.0.4)** | `all_v692_rules_ok` + `single_line_bullet_fill_ok` + `h2_quantified_ok` + `line_limit_ok` 모두 충족 시 true (`--verify` 종료코드 0). `single_photo_shrink_warnings`는 경고성 지표로 판정에 미포함 |
 
 ---
 
 ## 부록. 버전 변경 이력
+
+### 0-0000000. v7.0.4 보완 요약 (1칸 사진 70% 미만 축소 → 2칸 2장 전환 규칙 명문화 + 축소 경고 지표 — 2026-12-29)
+
+| 항목 | v7.0.3 | v7.0.4 |
+| --- | --- | --- |
+| **1칸 사진이 크게 축소될 때** | 페이지 잔여 높이에 맞춰 비율을 유지한 채 줄이기만 함(예: 3:4 세로 42,452×56,603 → 25,119×33,492, 원래 폭의 54%) → 사진이 작아져 가독성 저하 | **사진 전용 페이지로 넘기지 말고 `photo_grid cols=2`(2개용 사진틀)에 사진 2장을 배치해 채우는 방식으로 처리**(규칙 22·§3-1·§6 명문화). 2칸은 각 사진 94~97% 채움·동일 크기 |
+| **축소 경고 지표** | 없음 | 1칸 사진 축소율 `pic_w / base_pic_w`(기본 폭 48,800×0.955=46,604)가 **0.70 미만**이면 `verify_hwpx_file`이 **`single_photo_shrink_warnings`**(`page`·`pic_w`·`pic_h`·`base_pic_w`·`shrink_ratio`·`shrink_percent`·`advice`)로 기록. **경고성 지표 — `all_v70_rules_ok`·종료코드에 영향 없음.** `build_report_hwpx`는 `engine_self_check_v704`로 같은 값 반환 |
+| **레이아웃 dict** | `cols`·`col_widths`·`total_w`·`pic_w`·`pic_h`·`photo_row_h`·`cap_row_h`·`total_h`·`fill_ratio`·`aspect`·`fit_shrunk`·`max_total_h`·`items` | 위 키 그대로 유지 + **`base_pic_w`·`shrink_ratio`** 추가(하위 호환) |
+| **하위 호환** | — | 1칸 사진 페이지 넘김 방지·비율 유지 축소·`photo_grid_ok` 검증, 2·3칸 틀, 기존 검증 키 전부 그대로. `cols: 1` 호출을 강제 오류로 바꾸지 않음 |
+| **문서·메타** | v7.0.3 | frontmatter `version: 7.0.4`·제목·docstring·argparse·`content.hpf lastsaveby = HWPX Report Engine v7.0.4`·체크리스트·README·프롬프트·변환기 라벨 v7.0.4 통일 |
 
 ### 0-000000. v7.0.3 보완 요약 (사진 1장 단독 틀 `photo_grid cols=1` + 페이지 넘김 방지 — 2026-12-27)
 
