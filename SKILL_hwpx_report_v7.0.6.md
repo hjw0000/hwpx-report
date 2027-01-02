@@ -5,10 +5,10 @@ description: >
   단일 마크다운 파일 내에 작성 규칙, 파이썬 생성 엔진, 일반보고서 마스터 템플릿(Base64)을 모두 내장하여
   별도 ZIP 없이 이 파일 1개만으로 즉시 `.hwpx` 보고서를 생성·검증한다.
   자료에 없는 수치·사실은 만들지 않으며, 정확성이 서식·채움률보다 우선한다.
-version: 7.0.5
+version: 7.0.6
 ---
 
-# HWPX 서울시 보고서 만들기 — 서울시 표준 일반보고서 스타일 자동 생성·자체검증 올인원 스킬 v7.0.5
+# HWPX 서울시 보고서 만들기 — 서울시 표준 일반보고서 스타일 자동 생성·자체검증 올인원 스킬 v7.0.6
 
 이 파일 1개에 **작성 규칙 + 파이썬 생성 엔진 + 일반보고서 마스터 템플릿**이 모두 내장되어 있습니다. 서울시 표준 일반보고서 스타일의 `.hwpx` 보고서를 만들고 스스로 검증합니다.
 
@@ -35,7 +35,7 @@ version: 7.0.5
 
 ---
 
-## 1. 핵심 작성·서식 규칙 (v7.0.5)
+## 1. 핵심 작성·서식 규칙 (v7.0.6)
 
 1. **무결성 및 보안등급 '높음' 호환 패키징:**
    - 원본 `.hwpx` 아카이브 보존, `mimetype` 1번 엔트리 무압축(`ZIP_STORED`), `PrvImage.png` 제거, `CaretPosition` 초기화.
@@ -72,7 +72,7 @@ version: 7.0.5
      - 색깔박스 외 본문 행: 숫자·금액·비율·증감 열은 열 전체 **우측 정렬**, 그 외 모든 열(구분·연번·사업명·비고 등)은 **가운데 정렬**로 통일.
    - **표 셀 글자 크기·장평·줄 수·숫자 고정·2줄 서식은 규칙 11~14를 함께 적용한다.**
 7. **대용량 참고자료 원문 100% 유지 1페이지 압축 옵션:**
-   - `reference.compact_banner: true` (1줄 슬림 배너, `hide_banner: true`로 생략 가능)
+   - `reference.compact_banner: true` (1줄 슬림 배너, `hide_banner: true`로 생략 가능). 단 **`article_compare`(신·구조문대비표)를 넣는 참고자료에서는 `hide_banner: true`를 쓰지 않습니다** — 참고자료 배너 없이 대비표만 배치하면 규칙 30의 `article_compare_in_reference_ok` 위반(`placed_in_body`)이 됩니다.
    - `table.compact: true`, **`table.font_size_pt: 10.0`** — 좌우 2단 병렬 통합표로 수납한다. (v6.6: 8pt·9pt 금지 — 규칙 11에 따라 10pt 미만으로 내릴 수 없으므로, 한 쪽에 안 들어가면 **참고자료 블록 `page_break: "1"`로 쪽을 나눠** 수납한다. 표가 커진 만큼 참고자료 쪽수가 늘어나는 것은 허용)
 8. **제목 고립(Orphan Heading) 원천 금지 및 `□ + 첫 ㅇ 묶음` 원자화 규칙:**
    - `□`(대제목) 및 `ㅇ`(소제목)은 어떤 경우에도 페이지 맨 마지막 줄에 혼자 남을 수 없다.
@@ -148,7 +148,7 @@ version: 7.0.5
    - 자동검사(정규식 `H2_QUANT_TOKEN_RE`)는 **수치 토큰 누락**을 잡아낸다. 수치가 실제로 의미 있는 대상·기간을 가리키는지, 표현이 충분히 구체적인지의 **품질**은 AI·작성자가 최종 확인한다.
    - 위반 시 안내 문구: `ㅇ 레벨은 숫자·비율(%)·기간·금액·목표·건수 등 계량 수치를 넣어 구체적으로 작성`
 26. **[v7.0.2 신규·v7.0.5 갱신] 자체검증 확장(`all_v70_rules_ok`):**
-   - `all_v70_rules_ok = all_v692_rules_ok and single_line_bullet_fill_ok and h2_quantified_ok and line_limit_ok and literal_markup_ok and mid_token_split_ok and paragraph_order_ok and table_cell_keep_word_ok`. `line_limit_ok`는 줄 수 초과(`line_limit_violations`) 0건과 2줄 문단 2째 줄 채움률 90% 초과(`hangul_3line_risk_violations`, v7.0.2) 0건을 함께 봅니다. 기존 `all_v692_rules_ok` 이하의 모든 키는 그대로 유지한다(하위 호환). v7.0.4의 `single_photo_shrink_warnings`는 **경고성 지표**로 이 통합 판정(`all_v70_rules_ok`)·종료코드에 포함하지 않는다. **v7.0.5의 `literal_markup_ok`·`mid_token_split_ok`·`paragraph_order_ok`·`table_cell_keep_word_ok`는 모두 차단 항목**입니다.
+   - `all_v70_rules_ok = all_v692_rules_ok and single_line_bullet_fill_ok and h2_quantified_ok and line_limit_ok and literal_markup_ok and mid_token_split_ok and paragraph_order_ok and table_cell_keep_word_ok and article_compare_ok and underline_markup_ok`. `line_limit_ok`는 줄 수 초과(`line_limit_violations`) 0건과 2줄 문단 2째 줄 채움률 90% 초과(`hangul_3line_risk_violations`, v7.0.2) 0건을 함께 봅니다. 기존 `all_v692_rules_ok` 이하의 모든 키는 그대로 유지한다(하위 호환). v7.0.4의 `single_photo_shrink_warnings`는 **경고성 지표**로 이 통합 판정(`all_v70_rules_ok`)·종료코드에 포함하지 않는다. **v7.0.5의 `literal_markup_ok`·`mid_token_split_ok`·`paragraph_order_ok`·`table_cell_keep_word_ok`와 v7.0.6의 `article_compare_ok`(참고자료 배치 `article_compare_in_reference_ok` 포함)·`underline_markup_ok`는 모두 차단 항목**입니다(별칭 `all_v706_rules_ok` = `all_v70_rules_ok`).
    - `python3 hwpx_report_generator.py --verify 결과.hwpx`는 `all_v70_rules_ok`가 False면 종료코드 3으로 끝난다. **종료코드 `0`을 확인하기 전에는 결과를 제출하지 않는다.**
 27. **[v7.0.5 신규] `※` 참고 주석의 `**굵게**` 지원 및 리터럴 `**` 마크업 잔여 금지:**
    - `※`(note) 레벨에서도 `**…**`로 감싼 구간을 **노트 굵게 전용 charPr(`id=43`, 한컴돋움 13pt 굵게, 장평 96%·자간 -4%)**로 변환한다(굵게 안의 괄호는 한컴돋움 12pt 85% 굵게 `cid=27`). 예: `※ **핵심 지표 91.6%** 달성(잠정)`.
@@ -162,6 +162,19 @@ version: 7.0.5
 29. **[v7.0.5 신규] 문단 자식 요소 순서(OWPML) — 작성자 문단 `run → linesegarray` 정상화:**
    - 제목 표 작성자 문단(`paraPrIDRef="23"`, `charPrIDRef="11"`)의 자식 순서를 OWPML 스키마대로 **`run → linesegarray`**로 생성한다(v7.0.4까지는 지운 `run` 뒤에 새 `run`을 append해 `linesegarray → run` 순서가 됐다).
    - `--verify`는 모든 문단에서 `linesegarray` 뒤에 다른 자식이 오면 **`paragraph_order_violations`**(차단)로 검출한다.
+30. **[v7.0.6 신규·보완] 신·구조문대비표 전용 양식(`article_compare`) — 조문 개정 문서의 참고자료(붙임) 배치·3열 병렬 대비표·변경 부분 밑줄·제목 줄 자동 반복:**
+   - **적용 대상:** **법령·시행령·시행규칙·조례·지침·규정·내규 등 조문을 개정하는 문서**의 신·구조문대비표에는 이 규칙의 `article_compare` 양식을 적용합니다.
+   - **배치 원칙(본문 요약 ↔ 참고자료에 대비표):** **본문(`blocks`)에는 추진 배경, 개정 내용 요약(핵심 변경점, 수치·기준 변화 요약표, 시행 일정·추진 계획 등)만 간결하게 기재**하고 **본문에 `article_compare`를 직접 넣지 않습니다.** 신·구조문대비표는 반드시 **참고자료(붙임) 섹션(`reference.blocks`)**에 배치합니다 — `reference.title`(참고자료 배너 제목, 예: `신·구조문대비표(안)`)이 있는 참고자료 쪽에서 대비표가 시작하며(참고자료 배너는 새 쪽에서 시작), 배너와 그 앞 제목 줄(`□` 등)이 첫 쪽 상단을 차지한 높이만큼 첫 쪽 가용 높이를 줄여 조문 행을 배분합니다. 참고자료 안에서 대비표를 새 쪽에서 시작하려면 그 블록에 `"page_break": "1"`을 적습니다. **본문(참고자료 배너 이전)에 넣거나 참고자료 배너 없이(`hide_banner: true`) 배치하면 `article_compare_in_reference_ok=false`(`article_compare_in_reference_violations`, `issue: placed_in_body`)로 차단**합니다.
+   - **블록 스키마:** `{ "type": "article_compare", "font_size_pt": 10.0, "articles": [ { "no": "제4조", "title": "과징금 부과", "current": "① …\n② …", "proposed": "① …\n② …", "reason": "과징금 상한 상향" }, … ] }` — **`reference.blocks` 안에** 넣습니다. 3열 머리글은 **`현행 | 개정안 | 개정 이유`** 고정, 열 폭은 **`38 : 38 : 24`**(18,544·18,544·11,712 HWPUNIT, 본문 폭 48,800) 고정입니다. 글자는 10pt(기본) 또는 12pt, 장평은 `table_ratio`(80~90%)를 따릅니다.
+   - **조문 표기:** 조문 번호·제목(`no`·`title`)은 `제4조(과징금 부과)` 형태로 **현행·개정안 두 칸의 첫 줄**에 굵게 배치합니다. `current`·`proposed` 본문은 줄바꿈(`\n`) 또는 원문자 `①…⑮`마다 문단으로 나뉩니다. `reason`은 개정 이유 칸(오른쪽 24%)의 간략 설명입니다.
+   - **조문 상태 자동 판별:** `current`가 없거나 `<신 설>`이면 **신설** — 현행 칸에 `<신 설>`(가운데 정렬), 개정안 칸의 신설 조문 전체(표제 포함)에 밑줄. `proposed`가 없거나 `<삭 제>`이면 **삭제** — 현행 조문 전체에 밑줄, 개정안 칸에 `<삭 제>`(가운데 정렬). `current`와 `proposed`가 같으면 **변경 없음**(밑줄 없음). 그 밖에는 **일부 개정**입니다(명시 `"status": "new"|"delete"|"amend"|"same"`도 허용).
+   - **변경 부분 밑줄 자동 표시:** 현행·개정안을 문단 → 어절 토큰 → 어구·숫자 부분 순으로 `difflib` 비교해 달라진 부분을 **현행·개정안 양쪽에 자동 밑줄**로 그립니다(예: `3,000만원`→`5,000만원`은 `3,000`·`5,000`에, `14일`→`7일`은 `14`·`7`에, `5종`→`8종`은 `5`·`8`에 밑줄). 밑줄은 `charPr` underline(`type="BOTTOM"`) 전용 charPr **44(10pt)·45(10pt 굵게)·46(12pt)·47(12pt 굵게)** 런으로만 표현합니다.
+   - **수기 `<u>…</u>` 표식:** 조문 본문·개정 이유에 `<u>…</u>`를 적어도 엔진이 밑줄 런으로 변환합니다. **리터럴 `<u>`·`</u>`·`**`는 XML·`PrvText.txt`·`content.hpf` 어디에도 남으면 안 됩니다**(`underline_markup_violations`·`literal_markup_violations`, 차단).
+   - **쪽 넘김 시 제목 줄 자동 반복 (XML 3조건):** 대비표 `<hp:tbl>`에 `pageBreak="CELL"`·`repeatHeader="1"`, `<hp:pos treatAsChar="0">`(글자처럼 취급 해제), 헤더 행 셀 `<hp:tc header="1">`를 모두 적용합니다. 대비표는 참고자료 배너·제목 줄 뒤 참고자료 쪽에서 시작해(명시 `page_break="1"`이면 새 쪽) **조문 행 단위로 다음 쪽에 이어지며 쪽마다 헤더 행이 자동 반복**됩니다.
+   - **쪽 배분과 채움 규칙:** 엔진이 조문 행 높이(문단 줄 수 × 글자 130% 줄간격 + 320 HWPUNIT)를 계산해 참고자료 첫 쪽은 **`PAGE_USABLE_H − (참고자료 배너·제목 줄 높이 + 문단 간격)`**, 다음 쪽부터는 쪽 물리 가용 높이(69,786 HWPUNIT) 안에 행을 채웁니다. 대비표 쪽은 본문 쪽 채움 검증(`pages_metrics`, 90~96%)과 분리해 **`article_compare_pages`**(쪽별 `used_hwpunit`·`overhead_hwpunit`·`page_used_hwpunit`·`fill_percent`·`rows`·`split_risk`)로 기록하고, **쪽별 채움 90.0~100.0%**(첫 쪽은 배너·제목 줄 높이를 포함, 넘침 0)와 **마지막 대비표 쪽을 제외한 쪽의 잔여 높이 < 한 줄 높이(1,300 HWPUNIT)**(경계 조문 행이 쪼개지지 않음)를 `article_compare_pages_fill_ok`로 검증합니다. 잔여가 1,300 이상이면 `boundary_row_split_risk` — 조문 문장을 1줄 늘리거나 줄여 마지막 조문이 쪽 하단에 바짝 닿게(잔여 1줄 미만) 맞춥니다. 마지막 대비표 쪽은 90% 이상이면 됩니다(대표 샘플: 참고자료 배너 4,598 HWPUNIT을 뺀 첫 쪽에 제1~8조 10행, 다음 쪽에 제9~24조 16행 — 99.5%·99.4%).
+   - **일반 요약표 규칙 예외:** `article_compare`는 셀 3줄 금지(`table_cell_line_violations`)·2줄 셀 불릿/내어쓰기(`two_line_cell_style_violations`)·숫자 셀 1줄(`numeric_cell_wrap_violations`)·셀 자투리 줄(`short_tail_line_violations`) 검증에서 예외입니다. 다만 **글자 10~12pt·장평 80~90%**(`table_cell_font_violations`), **셀 paraPr `breakNonLatinWord="KEEP_WORD"`**(`table_cell_keep_word_ok`), **토큰 중간 절단 0**(`mid_token_split_violations`), 빈 셀 문단 1개 보장(`empty_table_cell_violations`)은 그대로 적용합니다. 조문 본문 칸은 왼쪽 정렬(`LEFT`), `<신 설>`·`<삭 제>` 표기는 가운데 정렬(`CENTER`)입니다.
+   - **자체검증(v7.0.6):** `article_compare_ok` = `article_compare_header_ok`(3열 헤더 글자·헤더 셀 `header="1"`) · `article_compare_attr_ok`(`repeatHeader="1"`·`pageBreak="CELL"`·`treatAsChar="0"`·rowCnt/colCnt) · `article_compare_width_ok`(열 폭 38:38:24 ±1.0%p) · `article_compare_underline_ok`(변경 행 밑줄 런 존재·리터럴 `<u>` 0건) · `article_compare_row_ok`(행 높이 > 한 쪽 가용 높이 45% 0건·빈 행 0건) · **`article_compare_in_reference_ok`(참고자료 섹션 배치, 본문 배치 0건)** · `underline_markup_ok` · `article_compare_pages_fill_ok`. 모두 `all_v70_rules_ok`(종료코드 0 기준)에 포함합니다.
+   - 위반 시 안내: `신·구조문대비표(article_compare)는 3열(현행|개정안|개정 이유)·열 폭 38:38:24·treatAsChar=0·pageBreak=CELL·repeatHeader=1·헤더 셀 header=1, 변경 부분은 charPr underline(BOTTOM) 런 — 리터럴 <u> 금지` / 배치 위반: `법령·지침·규정 등 조문 개정 문서의 신·구조문대비표(article_compare)는 본문(blocks)에 넣지 말고 참고자료 섹션(reference.blocks)에 배치해야 함 — 본문에는 추진 배경·개정 내용 요약·핵심 변경점·수치/기준 변화·시행 일정만 기재하고, 신·구조문대비표는 참고자료 배너·제목 아래에 배치`
 
 ---
 
@@ -170,7 +183,7 @@ version: 7.0.5
 ```python
 import re, base64, json
 
-md = open("SKILL_hwpx_report_v7.0.5.md", encoding="utf-8").read()
+md = open("SKILL_hwpx_report_v7.0.6.md", encoding="utf-8").read()
 py_code = re.search(r"<!-- EMBED_PY_START -->\n```python\n(.*?)\n```\n<!-- EMBED_PY_END -->", md, re.S).group(1)
 tpl_b64 = re.search(r"<!-- EMBED_TPL_START -->\n```text\n(.*?)\n```\n<!-- EMBED_TPL_END -->", md, re.S).group(1)
 
@@ -184,7 +197,7 @@ print(json.dumps(res, ensure_ascii=False, indent=2))
 
 ---
 
-## 3. 입력 JSON 명세(`spec`) 스키마 (v7.0.5)
+## 3. 입력 JSON 명세(`spec`) 스키마 (v7.0.6)
 
 ```json
 {
@@ -226,20 +239,41 @@ print(json.dumps(res, ensure_ascii=False, indent=2))
     }
   ],
   "reference": {
-    "title": "간결한 1줄 참고자료 제목 (부기 괄호는 한컴돋움 15pt)",
+    "title": "신·구조문대비표(안) — 조문 개정 문서는 대비표를 참고자료에 배치",
     "h1_gap_pt": 4,
     "compact_banner": false,
     "blocks": [
-      { "type": "h1", "text": "참고 표 제목", "page_break": "1" },
-      { "type": "table", "headers": ["구분", "내용"], "widths": [9000, 39800], "compact": true, "font_size_pt": 10.0, "rows": [["…", "…"]] }
+      {
+        "type": "article_compare",
+        "font_size_pt": 10.0,
+        "articles": [
+          { "no": "제4조", "title": "과징금 부과",
+            "current": "① 위원회는 … 3,000만원 이하의 과징금을 부과한다.\n② 의견 진술 기회를 14일 이상 부여한다.",
+            "proposed": "① 위원회는 … 5,000만원 이하의 과징금을 부과한다.\n② 의견 진술 기회를 7일 이상 부여한다.",
+            "reason": "과징금 상한 상향, 의견 진술기간 단축" },
+          { "no": "제4조의2", "title": "온라인 신고",
+            "current": null,
+            "proposed": "① 심의 신고는 방문 신고와 온라인 신고로 접수한다.",
+            "reason": "온라인 신고 창구 신설 (<신 설> 자동 표기·개정안 전체 밑줄)" },
+          { "no": "제9조", "title": "중복 증빙 제출",
+            "current": "① 영수증 사본을 별도로 첨부하여야 한다.",
+            "proposed": null,
+            "reason": "전자증빙 자동 첨부로 대체 (<삭 제> 자동 표기·현행 전체 밑줄)" },
+          { "no": "제11조", "title": "교육",
+            "current": "① 연 1회 교육을 실시할 수 있다.",
+            "proposed": "① 연 1회 교육을 실시할 수 있다.",
+            "reason": "변경 없음 (밑줄 없음)" }
+        ]
+      }
     ]
   }
 }
 ```
 
-### 3-1. v7.0.5 스펙 작성 체크리스트 (표·문단·쪽바뀜·개조식·ㅇ·－ 채움률·계량화·마크업·토큰)
+### 3-1. v7.0.6 스펙 작성 체크리스트 (표·문단·쪽바뀜·개조식·ㅇ·－ 채움률·계량화·마크업·토큰·신·구조문대비표)
 
 - **제출 전 필수 게이트 (v7.0.5):** 빌드 뒤 `python3 hwpx_report_generator.py --verify 결과.hwpx`의 **종료코드가 `0`**인지 반드시 확인한다(`all_v70_rules_ok=true`, 페이지 채움 90~96%·목표 94%, 자투리 줄 0, 리터럴 `**` 마크업 잔여 0, 토큰 중간 절단 0). **종료코드 0을 확인하기 전에는 결과를 제출하지 않는다.** 0이 아니면 명세를 고쳐 다시 생성·재검증하며 **최대 5회**까지 반복한다.
+- **신·구조문대비표 `article_compare` (v7.0.6·보완):** **법령·시행령·시행규칙·조례·지침·규정·내규 등 조문을 개정하는 문서**의 신·구조문대비표는 일반 요약표(`table`) 대신 `{"type": "article_compare", "font_size_pt": 10.0, "articles": [...]}` 블록으로 만들되, **본문(`blocks`)이 아니라 참고자료 섹션(`reference.blocks`)에 넣는다.** 본문에는 추진 배경·개정 내용 요약(요약표·핵심 변경점)·수치/기준 변화·시행 일정·추진 계획만 간결하게 쓰고 대비표를 본문에 직접 넣지 않는다. 참고자료는 `reference.title`에 `신·구조문대비표(안)` 같은 1줄 제목을 두고(참고자료 배너가 새 쪽에서 시작), 그 아래 `reference.blocks`에 `article_compare` 블록을 둔다 — 엔진은 배너·앞선 제목 줄이 차지한 높이를 첫 쪽 가용 높이에서 빼고 조문 행을 배분한다. 참고자료 안에서 새 쪽에서 시작하려면 그 블록에 `"page_break": "1"`을 적는다. 3열 머리글(`현행`·`개정안`·`개정 이유`)과 열 폭 38:38:24는 고정이며 `headers`/`widths`를 적지 않는다. 조문은 `no`·`title`·`current`·`proposed`·`reason` 다섯 필드로 쓰고, 신설은 `current`를 `null`(또는 `<신 설>`), 삭제는 `proposed`를 `null`(또는 `<삭 제>`)로 두면 `<신 설>`·`<삭 제>` 표기와 밑줄이 자동 적용된다. 바뀐 부분 밑줄은 자동 비교로 그려지므로 본문에 **리터럴 `<u>`·`</u>`·`**`를 남기지 않는다**(수기 `<u>…</u>`는 밑줄 런으로 변환된다). 대비표는 조문 행 단위로 다음 쪽에 이어지므로, **첫 참고자료 쪽(배너·제목 줄 포함)과 다음 쪽의 분량을 채우는 조문 수·문장 길이**를 조정해 `article_compare_page_fills`가 **쪽별 90~100%**가 되고 **마지막 쪽을 제외한 쪽의 잔여가 1,300 HWPUNIT(한 줄) 미만**이 되게 한다(`boundary_row_split_risk` 0건). `--verify`에서 `article_compare_ok=true`, `article_compare_in_reference_ok=true`(본문 배치·배너 없는 배치 0건), `article_compare_page_fill_violations` 0건, `underline_markup_ok=true`를 확인한다. 본문에 넣으면 `--verify`가 종료코드 3으로 차단한다.
 - **`※` 주석 굵게·마크업 (v7.0.5):** `※` 주석에서도 `**…**` 굵게를 쓸 수 있다. `**`는 반드시 짝을 맞추고, 굵게를 지원하지 않는 `□`·`ㅇ`·표 셀·제목·요약·작성자에는 `**`를 쓰지 않는다(짝이 맞으면 표식만 제거되고, 홀수 `**`는 `literal_markup_violations`로 실패).
 - **표 셀 토큰 유지 (v7.0.5):** 표 셀 문단은 `KEEP_WORD`로 생성되며, `482명`·`3,214명`·`27개`·`91.6%`·`8,350㎡`·`ROI`·`p.42`·한글 어절이 줄 끝에서 중간 절단되면 `mid_token_split_violations`로 실패한다. 혼합 문장 셀은 문구를 줄여 1줄로 만들거나, 2줄이면 토큰을 통째로 2째 줄로 넘긴다(2째 줄 자투리 금지 규칙은 그대로).
 - **표 글자 크기:** 참고자료 `compact: true` 표는 `font_size_pt: 10.0` 고정(8.0·9.0 금지 — 엔진이 10pt로 보정). 본문 표는 기본 `12.0`, 열이 많은 통계표(10열 등)는 `10.0`. 장평은 `table_ratio`/전역 `_TBL_RATIO` 80~90(기본 80) 안에서만 동작.
@@ -256,18 +290,41 @@ print(json.dumps(res, ensure_ascii=False, indent=2))
 - **표 바로 뒤 `□` 간격:** 표 바로 뒤 `□` 위 5~13pt(+표 아래 0~2pt)는 엔진이 표 호스트 문단 `next`로 자동 적용하므로 스펙에서 별도 빈 줄을 넣지 않는다. 1쪽 첫 `□` 위 5~13pt도 엔진이 요약 문단 `next`로 자동 적용한다.
 - **ㅇ·－ 1줄 가로 채움률 85% 이상 (v7.0.2):** `ㅇ`(h2)·`－`(body)이 1줄로 렌더되면 가로 채움률이 `85.0%` 이상(가용 폭 48,800 HWPUNIT 중 41,480 이상)이어야 한다. **채우는 방법은 '글을 더 써서(내용 보강)'뿐** — 구체적 수치·기간·대상·근거·기대효과를 덧붙인다. **장평·자간·글자 크기 조정, 공백 채우기는 금지**(`body_ratio_spacing_ok` 위반). 1줄로 85%를 못 채우면 2줄 문단으로 쓴다(2째 줄 자투리 금지).
 - **ㅇ 계량화·구체화 (v7.0.2):** 모든 `ㅇ`(h2) 문단에 숫자·비율(`%`)·기간(`’26년`·`4분기`·`12월`·`25일`·`2주`)·금액(`120억원`)·건수(`96건`)·범위(`4.00~4.25%`)·증감(`▲`·`+12건`) 중 1개 이상 포함. 추상어만 있는 `ㅇ` 금지.
-- **사전점검(제출 전 필수):** 빌드 후 `python3 hwpx_report_generator.py --verify 결과.hwpx`로 `page_break_at_body_violations=0`, `h1_after_table_spacing_ok=true`, `h1_gap_range_ok=true`, `fill_94_ok=true`, `all_pages_fill_ok=true`, `line_spacing_rule_ok=true`, `concise_style_violations=0`, `single_line_bullet_fill_ok=true`, `h2_quantified_ok=true`, `literal_markup_violations=0`, `mid_token_split_violations=0`, `table_cell_keep_word_ok=true`, `paragraph_order_ok=true`, `all_v70_rules_ok=true`(종료코드 0)를 확인한다. **종료코드 0 전에는 제출하지 않으며, 미통과 시 최대 5회 수정·재실행한다.**
+- **사전점검(제출 전 필수):** 빌드 후 `python3 hwpx_report_generator.py --verify 결과.hwpx`로 `page_break_at_body_violations=0`, `h1_after_table_spacing_ok=true`, `h1_gap_range_ok=true`, `fill_94_ok=true`, `all_pages_fill_ok=true`, `line_spacing_rule_ok=true`, `concise_style_violations=0`, `single_line_bullet_fill_ok=true`, `h2_quantified_ok=true`, `literal_markup_violations=0`, `mid_token_split_violations=0`, `table_cell_keep_word_ok=true`, `paragraph_order_ok=true`, `article_compare_ok=true`(대비표가 있으면 `article_compare_in_reference_ok=true`·`article_compare_page_fill_violations` 0건·`underline_markup_ok=true`), `all_v70_rules_ok=true`(종료코드 0)를 확인한다. **종료코드 0 전에는 제출하지 않으며, 미통과 시 최대 5회 수정·재실행한다.**
 - 스키마 필드는 v6.5와 100% 호환되며(추가 필드 없음), `compact` 표에 `font_size_pt < 10`을 써도 엔진이 10pt로 올려 규칙을 지킨다.
 
 ---
 
-## 4. 내장 파이썬 생성 엔진 (`hwpx_report_generator.py` v7.0.5)
+## 4. 내장 파이썬 생성 엔진 (`hwpx_report_generator.py` v7.0.6)
 
 <!-- EMBED_PY_START -->
 ```python
 #!/usr/bin/env python3
 """
-HWPX 통합 문서 생성·자체검증 엔진 v7.0.5 (일반보고서 REPORT + 참고자료·예답 YEDAP)
+HWPX 통합 문서 생성·자체검증 엔진 v7.0.6 (일반보고서 REPORT + 참고자료·예답 YEDAP + 신·구조문대비표)
+- v7.0.6 핵심 변경 (v7.0.5 전부 유지 +):
+  T. [신·구조문대비표 전용 양식 `article_compare`] 신·구조문대비표 표준 3열 병렬 대비표(현행 | 개정안 | 개정 이유, 열 폭 38:38:24)
+     블록 타입을 추가한다. 각 조문은 {"no":"제4조","title":"과징금 부과","current":"…","proposed":"…","reason":"…"} 형태이며
+     - 변경 부분 밑줄 자동 표시: 현행·개정안 문자열을 difflib(문단→어절 토큰→숫자·어구 부분 diff)로 비교해 달라진 부분을
+       양쪽 칸 모두에 HWPX 밑줄(charPr underline type="BOTTOM", 전용 charPr 44~47)로 적용한다.
+     - 신설(current 없음/`<신 설>`): 현행 칸에 `<신 설>` 표기, 개정안 칸 신설 조문 전체(조문 표제 포함)에 밑줄.
+       삭제(proposed 없음/`<삭 제>`): 현행 칸 삭제 조문 전체에 밑줄, 개정안 칸에 `<삭 제>` 표기. 변경 없음: 밑줄 없음.
+     - 저자가 수동으로 넣은 `<u>…</u>`도 해석해 밑줄 런으로 변환하고 리터럴 `<u>`·`</u>`·`**`가 XML·PrvText·content.hpf에 남지 않게 한다.
+     - 쪽 넘김 시 제목 줄 자동 반복: tbl `treatAsChar="0"`(글자처럼 취급 해제)·`pageBreak="CELL"`·`repeatHeader="1"` +
+       헤더 행 셀 `header="1"` 3조건을 모두 적용한다. 조문 행 단위로 다음 쪽으로 넘어가며 쪽마다 헤더 행이 반복된다.
+       엔진은 행 높이를 계산해 쪽별로 행을 나누고 쪽별 채움률(90~100%)을 검증한다.
+     - 배치(법령·시행령·시행규칙·조례·지침·규정·내규 등 조문 개정 문서): 본문(blocks)에는 추진 배경·개정 내용 요약·핵심 변경점·
+       수치/기준 변화·시행 일정 같은 핵심만 기재하고, `article_compare`(신·구조문대비표)는 **참고자료 섹션(reference.blocks)**에만
+       배치한다. 참고자료 배너(와 그 아래 제목 줄) 뒤 같은 참고자료 쪽에서 시작하며(명시 `page_break="1"`이면 새 쪽), 첫 쪽
+       가용 높이에서 배너·제목 줄이 차지한 높이를 빼고 행을 배분한다. 본문에 넣으면 `article_compare_in_reference_ok=False`
+       (`article_compare_in_reference_violations`)로 차단한다.
+     - `article_compare`는 일반 요약표의 셀 3줄 금지·2줄 셀 불릿/내어쓰기·숫자 셀 1줄·자투리 줄 검증에서 예외이며,
+       글자 10~12pt·장평 80~90%·셀 paraPr `breakNonLatinWord="KEEP_WORD"`(토큰 중간 절단 0)는 그대로 유지한다.
+     - 자체검증(v7.0.6): `article_compare_ok` = 3열 헤더(현행·개정안·개정 이유) · 열 폭 38:38:24 · `treatAsChar="0"`·
+       `pageBreak="CELL"`·`repeatHeader="1"`·헤더 셀 `header="1"` · 밑줄 런 존재 · 리터럴 `<u>` 0건 · 행 높이 한 쪽 이내 ·
+       참고자료 섹션 배치(`article_compare_in_reference_ok`) · 대비표 쪽별 채움 90~100%·경계 행 쪼개짐 0.
+       `all_v70_rules_ok`(종료코드 0 기준)에 포함한다.
+  U. [문서·메타 정합성] 엔진 docstring·argparse 버전 표기 v7.0.6, content.hpf lastsaveby v7.0.6.
 - v7.0.5 핵심 변경 (v7.0.4 전부 유지 +):
   P. [※ 참고 주석 `**굵게**` 지원 + 잔여 마크업 검사] _build_note_runs가 `**…**`를 노트 굵게 전용 charPr(id=43,
      한컴돋움 13pt 굵게)로 변환한다. 굵게를 지원하지 않는 레벨(□·ㅇ·표 셀)은 짝 맞는 `**…**` 표식만 제거해
@@ -364,6 +421,7 @@ HWPX 통합 문서 생성·자체검증 엔진 v7.0.5 (일반보고서 REPORT + 
      화폐·수량 단위 띄어쓰기를 자동으로 붙여 표기합니다.
 """
 import os, io, re, copy, json, zipfile, shutil, argparse
+import difflib
 import datetime
 from functools import lru_cache
 import hashlib, base64
@@ -481,6 +539,41 @@ H2_QUANT_TOKEN_RE = re.compile(
 _TBL_RATIO = 80
 
 # ---------------------------------------------------------
+# v7.0.6: 신·구조문대비표(article_compare) — 3열 병렬 대비표 표준 양식
+#   현행 | 개정안 | 개정 이유 (열 폭 38 : 38 : 24)
+# ---------------------------------------------------------
+ARTICLE_COMPARE_TYPE = "article_compare"
+ARTICLE_COMPARE_HEADERS = ["현행", "개정안", "개정 이유"]
+ARTICLE_COMPARE_WIDTHS = [18544, 18544, 11712]        # 38 : 38 : 24 (합 48,800 HWPUNIT = 본문 폭)
+ARTICLE_COMPARE_RATIO_TARGET = (38.0, 38.0, 24.0)     # 열 폭 비율(허용 ±1.0%p)
+ARTICLE_COMPARE_RATIO_TOL = 1.0
+ARTICLE_COMPARE_PAGE_WIDTH = 48800
+ARTICLE_COMPARE_NEW_MARK = "<신 설>"
+ARTICLE_COMPARE_DEL_MARK = "<삭 제>"
+ARTICLE_COMPARE_NEW_ALIASES = ("<신 설>", "<신설>", "< 신설 >", "신설", "new")
+ARTICLE_COMPARE_DEL_ALIASES = ("<삭 제>", "<삭제>", "< 삭제 >", "삭제", "delete")
+ARTICLE_COMPARE_CELL_PAD = 320                        # 셀 좌우 여백(cellMargin 120×2 + 문단 여백 40×2)
+ARTICLE_COMPARE_LINE_PITCH = {1000: 1300, 1200: 1560}  # 줄 높이(HWPUNIT) = 글자크기 × 130%
+ARTICLE_COMPARE_ROW_PAD = 320                         # 행 높이 = 글자 높이 합 + 320 (셀 상하 여백·여유)
+ARTICLE_COMPARE_MIN_PAGE_FILL_PCT = 90.0              # 대비표가 차지하는 쪽별 채움 하한(90%)
+ARTICLE_COMPARE_MAX_PAGE_FILL_PCT = 100.0             # 대비표 쪽별 채움 상한(쪽 가용 높이 — 넘침 금지)
+ARTICLE_COMPARE_SPLIT_GUARD_H = 1300                  # 마지막 대비표 쪽을 제외하고 쪽 잔여가 한 줄 높이(10pt×130%, 1300 HU) 미만이어야 행이 쪼개지지 않음
+ARTICLE_COMPARE_MAX_ROW_RATIO = 0.45                 # 한 행은 한 쪽 가용 높이의 45% 이하(행이 쪽에서 쪼개지지 않음)
+ARTICLE_COMPARE_UNDERLINE_CID = {1000: ("44", "45"), 1200: ("46", "47")}   # (일반, 굵게) 밑줄 charPr
+ARTICLE_COMPARE_ADVICE = ("신·구조문대비표(article_compare)는 3열(현행|개정안|개정 이유)·열 폭 38:38:24·"
+                          "treatAsChar=0·pageBreak=CELL·repeatHeader=1·헤더 셀 header=1, 변경 부분은 charPr underline(BOTTOM) 런"
+                          " — 리터럴 <u> 금지")
+UNDERLINE_MARKUP_ADVICE = ("리터럴 <u>/</u> 마크업이 남음 — article_compare 셀 문단의 <u>…</u>는 밑줄 런(charPr underline)으로 "
+                           "변환되고 원문 기호는 XML·PrvText·content.hpf 어디에도 남지 않아야 함")
+ARTICLE_COMPARE_LITERAL_U_ADVICE = "article_compare 셀에 리터럴 `<u>`·`</u>`가 남음 — 밑줄은 charPr underline 런으로만 표현"
+# v7.0.6(보완): 신·구조문대비표는 조문 개정 문서의 참고자료(붙임) 전용 — 본문 배치 금지
+ARTICLE_COMPARE_TARGET_KINDS = "법령·시행령·시행규칙·조례·지침·규정·내규 등 조문 개정 문서"
+ARTICLE_COMPARE_REFERENCE_ADVICE = ("법령·지침·규정 등 조문 개정 문서의 신·구조문대비표(article_compare)는 본문(blocks)에 넣지 말고 "
+                                    "참고자료 섹션(reference.blocks)에 배치해야 함 — 본문에는 추진 배경·개정 내용 요약·핵심 변경점·"
+                                    "수치/기준 변화·시행 일정만 기재하고, 신·구조문대비표는 참고자료 배너·제목 아래에 배치")
+ARTICLE_COMPARE_REF_TITLE_EXAMPLE = "예: reference.title = \"신·구조문대비표(안)\" + reference.blocks = [{\"type\": \"article_compare\", …}]"
+
+# ---------------------------------------------------------
 # 1. 단위 붙여쓰기 및 텍스트 간결화 유틸리티
 # ---------------------------------------------------------
 def _normalize_units(text: str) -> str:
@@ -522,8 +615,8 @@ def _char_width_for_run(ch: str, cid: str, ratio: int = None) -> int:
         base = 1310
     elif cid in ("15", "43"):   # note: 한컴돋움 13pt 96% (43 = v7.0.5 노트 굵게)
         base = 1250 if cid == "43" else 1220
-    elif cid in ("35", "36", "37", "38", "28", "29", "30", "31", "32", "33"):
-        # 표 10pt (장평 80~90%) — v6.6부터 표 하한
+    elif cid in ("35", "36", "37", "38", "28", "29", "30", "31", "32", "33", "44", "45"):
+        # 표 10pt (장평 80~90%) — v6.6부터 표 하한 (v7.0.6: 44·45 = 10pt 밑줄 런)
         base = int(1000 * r * 1.02)
     else:               # 표 12pt (cid 20,21,22,39,40 등) 장평 80~90%
         base = int(1200 * r * 1.02)
@@ -1549,6 +1642,439 @@ def _compute_table_layout(headers: list, rows_data: list, col_widths: list, font
 
 
 # ---------------------------------------------------------
+# 4-b2. v7.0.6 신·구조문대비표(article_compare) — 3열(현행 | 개정안 | 개정 이유) 병렬 대비표
+#   · 어절 토큰 diff + 어구·숫자 부분 diff로 변경 부분 밑줄 마스크 생성(현행·개정안 양쪽)
+#   · 수기 <u>…</u> 표식을 밑줄 마스크로 변환(리터럴 <u> 미노출)
+#   · 행 높이·쪽별 행 배분·쪽별 채움률 계산 (생성·검증 공용)
+# ---------------------------------------------------------
+def _ac_is_block(b) -> bool:
+    return isinstance(b, dict) and b.get("type") == ARTICLE_COMPARE_TYPE
+
+def _is_article_compare_tbl(tbl) -> bool:
+    """신·구조문대비표 식별 — ① 첫 행 헤더가 현행|개정안|개정 이유 이거나
+    ② 헤더 글자가 달라도 구조가 article_compare(3열·repeatHeader=1·pageBreak=CELL·treatAsChar=0·첫 행 header=1)이면
+       article_compare 표로 인식한다(헤더 글자 변조도 article_compare_header_violations로 잡기 위함)."""
+    if tbl is None:
+        return False
+    trs = tbl.findall(f"{HP}tr")
+    if not trs:
+        return False
+    tcs = trs[0].findall(f"{HP}tc")
+    if len(tcs) != 3:
+        return False
+    hdrs = ["".join((t.text or "") for t in tc.iter(f"{HP}t")).strip() for tc in tcs]
+    if hdrs == ARTICLE_COMPARE_HEADERS:
+        return True
+    pos = tbl.find(f"{HP}pos")
+    return (
+        len(trs) >= 2
+        and tbl.attrib.get("repeatHeader") == "1"
+        and tbl.attrib.get("pageBreak") == "CELL"
+        and pos is not None and pos.attrib.get("treatAsChar") == "0"
+        and all(tc.attrib.get("header") == "1" for tc in tcs)
+    )
+
+def _ac_font_cids(fs_hu: int) -> dict:
+    u_norm, u_bold = ARTICLE_COMPARE_UNDERLINE_CID[1200 if fs_hu >= 1200 else 1000]
+    if fs_hu >= 1200:
+        return {"normal": "20", "bold": "21", "normal_u": u_norm, "bold_u": u_bold}
+    return {"normal": "35", "bold": "36", "normal_u": u_norm, "bold_u": u_bold}
+
+_AC_TAG_RE = re.compile(r"<u>|</u>", re.I)
+
+def _ac_parse_underline_marks(text: str):
+    """수기 `<u>…</u>` 표식을 제거하고 (clean_text, [bool 밑줄 마스크]) 반환. 중첩·미닫힘도 안전 처리."""
+    s = "" if text is None else str(text)
+    out_chars = []
+    mask = []
+    depth = 0
+    pos = 0
+    for m in _AC_TAG_RE.finditer(s):
+        for ch in s[pos:m.start()]:
+            out_chars.append(ch)
+            mask.append(depth > 0)
+        if m.group(0).lower() == "<u>":
+            depth += 1
+        elif depth > 0:
+            depth -= 1
+        pos = m.end()
+    for ch in s[pos:]:
+        out_chars.append(ch)
+        mask.append(depth > 0)
+    return "".join(out_chars), mask
+
+def _ac_para_ranges(clean: str) -> list:
+    """정리된 텍스트를 문단(줄바꿈 또는 원문자 ①~⑮ 시작) 구간으로 나눈다. 반환: [(start, end)]."""
+    if not clean:
+        return []
+    ranges = []
+
+    def _add(a, b):
+        while a < b and clean[a].isspace():
+            a += 1
+        while b > a and clean[b - 1].isspace():
+            b -= 1
+        if b > a:
+            ranges.append((a, b))
+
+    start = 0
+    for i, ch in enumerate(clean):
+        if ch == "\n":
+            _add(start, i)
+            start = i + 1
+        elif ch in _CIRCLED_NUM_CHARS and (i == start or clean[i - 1] in " \t\n"):
+            if i > start:
+                _add(start, i)
+            start = i
+    _add(start, len(clean))
+    return ranges
+
+def _ac_text_to_paras(raw) -> list:
+    """원문(수기 <u>·`**` 포함) → [(문단 clean 텍스트, [bool 마스크])]."""
+    s = "" if raw is None else str(raw)
+    s = _strip_bold_markup(s)
+    clean, mask = _ac_parse_underline_marks(s)
+    out = []
+    for a, b in _ac_para_ranges(clean):
+        out.append((clean[a:b], list(mask[a:b])))
+    return out
+
+_AC_TOKEN_RE = re.compile(r"\s+|\S+")
+_AC_NUM_CHARS = set(map(chr, range(ord("0"), ord("9") + 1))) | {",", "."}
+
+def _ac_expand_number_run(s: str, i0: int, i1: int) -> tuple:
+    """밑줄 구간 [i0, i1)이 숫자를 포함하면 그 숫자 토큰(숫자·쉼표·소수점 연속 구간) 전체로 확장한다."""
+    if i1 <= i0 or not any(ch.isdigit() for ch in s[i0:i1]):
+        return i0, i1
+    while i0 > 0 and s[i0 - 1] in _AC_NUM_CHARS:
+        i0 -= 1
+    while i1 < len(s) and s[i1] in _AC_NUM_CHARS:
+        i1 += 1
+    return i0, i1
+
+def _ac_token_masks(a: str, b: str):
+    """어절 토큰 SequenceMatcher diff → (mask_a, mask_b). 교체된 어절 쌍은 공통 앞·뒤를 남기고 다른 부분만 밑줄."""
+    ta = _AC_TOKEN_RE.findall(a)
+    tb = _AC_TOKEN_RE.findall(b)
+    ma = [False] * len(a)
+    mb = [False] * len(b)
+    oa = [0]
+    for t in ta:
+        oa.append(oa[-1] + len(t))
+    ob = [0]
+    for t in tb:
+        ob.append(ob[-1] + len(t))
+    sm = difflib.SequenceMatcher(None, ta, tb, autojunk=False)
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "equal":
+            continue
+        if tag == "replace" and (i2 - i1) == (j2 - j1):
+            for k in range(i2 - i1):
+                xa = ta[i1 + k]
+                xb = tb[j1 + k]
+                sa = oa[i1 + k]
+                sb = ob[j1 + k]
+                p = 0
+                while p < min(len(xa), len(xb)) and xa[p] == xb[p]:
+                    p += 1
+                s = 0
+                while s < min(len(xa) - p, len(xb) - p) and xa[len(xa) - 1 - s] == xb[len(xb) - 1 - s]:
+                    s += 1
+                xa0, xa1 = p, len(xa) - s
+                xb0, xb1 = p, len(xb) - s
+                if xa1 <= xa0 and xb1 <= xb0:
+                    xa0, xa1, xb0, xb1 = 0, len(xa), 0, len(xb)
+                # 숫자 변경은 숫자 전체를 밑줄(예: 14일→7일은 '1'만이 아니라 '14'·'7') — 숫자·쉼표·소수점 연속 구간으로 확장
+                xa0, xa1 = _ac_expand_number_run(xa, xa0, xa1)
+                xb0, xb1 = _ac_expand_number_run(xb, xb0, xb1)
+                for q in range(xa0, xa1):
+                    ma[sa + q] = True
+                for q in range(xb0, xb1):
+                    mb[sb + q] = True
+            continue
+        for k in range(oa[i1], oa[i2]):
+            ma[k] = True
+        for k in range(ob[j1], ob[j2]):
+            mb[k] = True
+    return ma, mb
+
+def _ac_para_diff(A: list, B: list):
+    """A·B: [(text, mask)] → (masks_a, masks_b) — 수기 밑줄 ∪ 자동 diff 밑줄."""
+    ta = [t for t, _ in A]
+    tb = [t for t, _ in B]
+    ma = [list(m) for _, m in A]
+    mb = [list(m) for _, m in B]
+    sm = difflib.SequenceMatcher(None, ta, tb, autojunk=False)
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "equal":
+            continue
+        if tag == "replace" and (i2 - i1) == (j2 - j1):
+            for k in range(i2 - i1):
+                xa, xb = ta[i1 + k], tb[j1 + k]
+                if xa == xb:
+                    continue
+                da, db = _ac_token_masks(xa, xb)
+                for q, v in enumerate(da):
+                    if v:
+                        ma[i1 + k][q] = True
+                for q, v in enumerate(db):
+                    if v:
+                        mb[j1 + k][q] = True
+            continue
+        for k in range(i1, i2):
+            ma[k] = [True] * len(ta[k])
+        for k in range(j1, j2):
+            mb[k] = [True] * len(tb[k])
+    return ma, mb
+
+def _ac_make_runs(text: str, mask, cids: dict, bold: bool = False, force: bool = False) -> list:
+    """(텍스트, 밑줄 마스크) → [(charPr, 텍스트)] 런 목록. 밑줄 구간 양끝 공백은 밑줄에서 제외."""
+    n = len(text)
+    if force:
+        m = [True] * n
+    else:
+        m = list(mask) if mask is not None else [False] * n
+        if len(m) != n:
+            m = (m + [False] * n)[:n]
+    i = 0
+    while i < n:
+        if m[i]:
+            j = i
+            while j < n and m[j]:
+                j += 1
+            k = i
+            while k < j and text[k].isspace():
+                m[k] = False
+                k += 1
+            k = j - 1
+            while k >= i and text[k].isspace():
+                m[k] = False
+                k -= 1
+            i = j
+        else:
+            i += 1
+    runs = []
+    i = 0
+    while i < n:
+        j = i
+        flag = m[i]
+        while j < n and m[j] == flag:
+            j += 1
+        seg = text[i:j]
+        if flag:
+            cid = cids["bold_u"] if bold else cids["normal_u"]
+        else:
+            cid = cids["bold"] if bold else cids["normal"]
+        if runs and runs[-1][0] == cid:
+            runs[-1] = (cid, runs[-1][1] + seg)
+        else:
+            runs.append((cid, seg))
+        i = j
+    if not runs:
+        runs = [(cids["bold"] if bold else cids["normal"], "")]
+    return runs
+
+def _ac_runs_paras(plist: list, cids: dict, head: str = "", force: bool = False) -> list:
+    """[(text, mask)] → 셀 문단 목록 [{text, runs, align, bold}] — 첫 문단이 조문 표제면 굵게."""
+    out = []
+    for idx, (txt, m) in enumerate(plist):
+        is_head = bool(head) and idx == 0 and txt == head
+        runs = _ac_make_runs(txt, m, cids, bold=is_head, force=force)
+        out.append({"text": txt, "runs": runs, "align": "LEFT", "bold": is_head})
+    return out
+
+def _ac_article_status(art: dict) -> str:
+    """조문 상태 판별: new(신설) / delete(삭제) / same(변경 없음) / amend(일부 개정)."""
+    if not isinstance(art, dict):
+        return "amend"
+    st = str(art.get("status", "") or "").strip().lower()
+    if st in ("new", "신설"):
+        return "new"
+    if st in ("delete", "삭제"):
+        return "delete"
+    cur = "" if art.get("current") is None else str(art.get("current")).strip()
+    prop = "" if art.get("proposed") is None else str(art.get("proposed")).strip()
+    if (not cur) or cur.lower() in ARTICLE_COMPARE_NEW_ALIASES:
+        return "new"
+    if (not prop) or prop.lower() in ARTICLE_COMPARE_DEL_ALIASES:
+        return "delete"
+    if re.sub(r"\s+", "", cur) == re.sub(r"\s+", "", prop):
+        return "same"
+    return "amend"
+
+def _ac_heading(art: dict) -> str:
+    """조문 표제: `제4조(과징금 부과)` 형태."""
+    no = str(art.get("no", "") or "").strip()
+    title = str(art.get("title", "") or "").strip()
+    if no and title:
+        return f"{no}{title}" if title.startswith("(") else f"{no}({title})"
+    return no or title
+
+def _ac_pack_pages(header_h: int, row_heights: list, cap: int = None, first_cap: int = None, first_overhead: int = 0) -> list:
+    """헤더 행(쪽마다 반복) + 조문 행들을 쪽 물리 가용 높이(PAGE_USABLE_H) 안에 순서대로 채워 쪽별 배분을 계산한다.
+    행은 쪼개지 않으므로(pageBreak=CELL) 쪽 경계는 항상 행 경계에 떨어지고, 다음 행이 쪽 하단에
+    일부만 걸치지 않도록 쪽 잔여가 한 줄 높이(ARTICLE_COMPARE_SPLIT_GUARD_H) 미만인지 split_risk로 알린다.
+    v7.0.6(보완): 참고자료(붙임) 쪽에서는 배너·제목 줄이 첫 쪽 상단을 차지하므로 first_overhead(그 높이)만큼
+    첫 쪽 가용 높이를 줄여(first_cap = PAGE_USABLE_H - first_overhead) 배분하고, 쪽별 채움률(fill_pct)은
+    첫 쪽에 한해 그 상단 높이를 더해 계산한다(page_used_h · overhead_h)."""
+    cap = int(PAGE_USABLE_H) if cap is None else int(cap)
+    fcap = cap if first_cap is None else int(first_cap)
+    pages = []
+    i = 0
+    n = len(row_heights)
+    while i < n:
+        is_first_pg = (len(pages) == 0)
+        pg_cap = fcap if is_first_pg else cap
+        overhead = int(first_overhead or 0) if is_first_pg else 0
+        used = header_h
+        start = i
+        while i < n and used + row_heights[i] <= pg_cap:
+            used += row_heights[i]
+            i += 1
+        if i == start:
+            used += row_heights[i]
+            i += 1
+        remaining = pg_cap - used
+        total_used = used + overhead
+        pages.append({"row_start": start, "row_end": i, "used_h": used,
+                      "overhead_h": overhead, "page_used_h": total_used,
+                      "fill_pct": round(total_used * 100.0 / PAGE_USABLE_H, 1),
+                      "fits_cap": used <= pg_cap,
+                      "remaining_h": remaining,
+                      "split_risk": bool(i < n and remaining >= ARTICLE_COMPARE_SPLIT_GUARD_H)})
+    if not pages:
+        ov = int(first_overhead or 0) if first_cap is not None else 0
+        pages.append({"row_start": 0, "row_end": 0, "used_h": header_h,
+                      "overhead_h": ov, "page_used_h": header_h + ov,
+                      "fill_pct": round((header_h + ov) * 100.0 / PAGE_USABLE_H, 1),
+                      "fits_cap": header_h <= fcap, "remaining_h": fcap - header_h, "split_risk": False})
+    return pages
+
+def _ac_pages_with_overhead(lay: dict, overhead_h: int) -> list:
+    """참고자료 배너·제목 줄(overhead_h)이 첫 쪽 상단을 차지하는 대비표의 쪽별 배분."""
+    overhead_h = max(0, int(overhead_h or 0))
+    if overhead_h <= 0:
+        return lay["pages"]
+    return _ac_pack_pages(lay["header_h"], lay["row_heights"],
+                          first_cap=max(1000, int(PAGE_USABLE_H) - overhead_h), first_overhead=overhead_h)
+
+@lru_cache(maxsize=4000)
+def _ac_layout_cached(bkey: str, ratio: int) -> dict:
+    """article_compare 블록 1개 전체 레이아웃(헤더 행·조문 행별 런/줄수/높이·쪽별 배분·채움률)."""
+    global _TBL_RATIO
+    block = json.loads(bkey)
+    ratio = max(CELL_RATIO_MIN, min(CELL_RATIO_MAX, int(ratio)))
+    try:
+        fs_pt = float(block.get("font_size_pt", 10.0) or 10.0)
+    except (TypeError, ValueError):
+        fs_pt = 10.0
+    fs_pt = max(10.0, min(12.0, fs_pt))
+    fs_hu, _ = _cell_font_style(fs_pt)
+    cids = _ac_font_cids(fs_hu)
+    widths = list(ARTICLE_COMPARE_WIDTHS)
+    avws = [w - ARTICLE_COMPARE_CELL_PAD for w in widths]
+    pitch = ARTICLE_COMPARE_LINE_PITCH[fs_hu]
+    prev_ratio = _TBL_RATIO
+    _TBL_RATIO = ratio
+    try:
+        header_cells = []
+        for ci, htxt in enumerate(ARTICLE_COMPARE_HEADERS):
+            h_runs = [(cids["bold"], htxt)]
+            hl = _estimate_runs_words_lines(h_runs, avws[ci], 0)
+            header_cells.append({"runs": h_runs, "nlines": max(1, len(hl)), "text": htxt})
+        header_h = max(int(fs_hu * 1.30) + 180, int(fs_hu * 1.65) + 220)
+
+        arts = block.get("articles") or []
+        rows = []
+        row_heights = []
+        warnings = []
+        underline_runs = 0
+        u_cids = {cids["normal_u"], cids["bold_u"]}
+        for ai, art in enumerate(arts):
+            if not isinstance(art, dict):
+                art = {"current": str(art), "proposed": str(art), "reason": ""}
+            status = _ac_article_status(art)
+            head = _ac_heading(art)
+            cur_p = []
+            if head:
+                cur_p.append((head, [False] * len(head)))
+            cur_p += _ac_text_to_paras(art.get("current"))
+            prop_p = []
+            if head:
+                prop_p.append((head, [False] * len(head)))
+            prop_p += _ac_text_to_paras(art.get("proposed"))
+            if status in ("amend", "same"):
+                ma, mb = _ac_para_diff(cur_p, prop_p)
+                cur_p = [(t, m) for (t, _), m in zip(cur_p, ma)]
+                prop_p = [(t, m) for (t, _), m in zip(prop_p, mb)]
+
+            if status == "new":
+                cur_cell = [{"text": ARTICLE_COMPARE_NEW_MARK, "runs": [(cids["normal"], ARTICLE_COMPARE_NEW_MARK)],
+                             "align": "CENTER", "bold": False}]
+                prop_cell = _ac_runs_paras(prop_p, cids, head, force=True)
+            elif status == "delete":
+                cur_cell = _ac_runs_paras(cur_p, cids, head, force=True)
+                prop_cell = [{"text": ARTICLE_COMPARE_DEL_MARK, "runs": [(cids["normal"], ARTICLE_COMPARE_DEL_MARK)],
+                              "align": "CENTER", "bold": False}]
+            else:
+                cur_cell = _ac_runs_paras(cur_p, cids, head)
+                prop_cell = _ac_runs_paras(prop_p, cids, head)
+            if not cur_cell:
+                cur_cell = [{"text": "", "runs": [(cids["normal"], "")], "align": "LEFT", "bold": False}]
+            if not prop_cell:
+                prop_cell = [{"text": "", "runs": [(cids["normal"], "")], "align": "LEFT", "bold": False}]
+            reason_p = _ac_text_to_paras(art.get("reason"))
+            reason_cell = _ac_runs_paras(reason_p, cids, "", force=False) if reason_p else \
+                [{"text": "", "runs": [(cids["normal"], "")], "align": "LEFT", "bold": False}]
+
+            cells = []
+            for ci, plist in enumerate((cur_cell, prop_cell, reason_cell)):
+                avw = avws[ci]
+                h_sum = 0
+                for pa in plist:
+                    lines = _estimate_runs_words_lines(pa["runs"], avw, 0)
+                    n = max(1, len(lines))
+                    pa["nlines"] = n
+                    h_sum += n * pitch
+                    for _cid, _ in pa["runs"]:
+                        if _cid in u_cids:
+                            underline_runs += 1
+                            break
+                cells.append({"paras": plist, "h": h_sum, "nparas": len(plist), "text": " ".join(p["text"] for p in plist)})
+            row_text_h = max(c["h"] for c in cells)
+            rh = max(int(fs_hu * 1.30) + 180, row_text_h + ARTICLE_COMPARE_ROW_PAD)
+            if rh > int(PAGE_USABLE_H * ARTICLE_COMPARE_MAX_ROW_RATIO):
+                warnings.append({"type": "row_too_tall", "row": ai, "no": str(art.get("no", "")),
+                                 "height_hu": rh, "max_hu": int(PAGE_USABLE_H * ARTICLE_COMPARE_MAX_ROW_RATIO)})
+            rows.append({"status": status, "cells": cells, "h": rh,
+                         "no": str(art.get("no", "") or ""), "title": str(art.get("title", "") or "")})
+            row_heights.append(rh)
+
+        pages = _ac_pack_pages(header_h, row_heights)
+        total_h = header_h + sum(row_heights) + 300
+        return {
+            "fs_hu": fs_hu, "cids": cids, "ratio": ratio, "widths": widths, "avws": avws,
+            "pitch": pitch, "line_sp_hu": pitch - fs_hu,
+            "header_cells": header_cells, "header_h": header_h,
+            "rows": rows, "row_heights": row_heights,
+            "pages": pages, "total_h": total_h, "warnings": warnings,
+            "underline_runs": underline_runs,
+        }
+    finally:
+        _TBL_RATIO = prev_ratio
+
+@lru_cache(maxsize=4000)
+def _ac_total_height_cached(bkey: str, ratio: int) -> int:
+    return _ac_layout_cached(bkey, ratio)["total_h"]
+
+def _ac_total_height(block: dict, tbl_ratio: int) -> int:
+    return _ac_total_height_cached(_block_key(block), int(tbl_ratio))
+
+def _ac_only_blocks(blocks) -> bool:
+    return len(blocks) == 1 and _ac_is_block(blocks[0])
+
+
+# ---------------------------------------------------------
 # 4-c. v6.9 사진 삽입(2/3칸) · v7.0.3 1칸 단독 틀(사진 1장) 레이아웃 계산기 (사진삽입 서식.hwpx 기반)
 # ---------------------------------------------------------
 def _read_image_info(img_path: str) -> tuple:
@@ -1735,6 +2261,9 @@ def _estimate_block_height_cached(bkey: str, line_sp: int, tbl_ratio: int, h1_ga
         return lines * (1300 + int(1300 * sp_factor))
     elif bt == "table":
         return _table_height_cached(bkey, int(tbl_ratio))
+    elif bt == ARTICLE_COMPARE_TYPE:
+        # v7.0.6: 신·구조문대비표 — 전체 높이(한 쪽을 넘으면 그 자체로 독립 쪽을 차지하고 행 단위로 다음 쪽에 이어진다)
+        return _ac_total_height_cached(bkey, int(tbl_ratio))
     elif bt == "photo_grid":
         if _photo_grid_cols(block) == 1:
             # v7.0.3: 1칸 단독 틀(사진 1장)은 한 쪽에 들어가는 최대 높이로 제한 (페이지 넘침 방지)
@@ -1754,7 +2283,8 @@ def _group_atomic_units(blocks: list, split_by_h2: bool = False) -> list:
     h1_groups = []
     cur_h1 = []
     for b in blocks:
-        if b["type"] == "h1" and cur_h1:
+        # v7.0.6: article_compare는 쪽바뀜을 소유한다 — 앞뒤 블록과 같은 원자 유닛으로 묶지 않는다
+        if cur_h1 and (b["type"] == "h1" or _ac_is_block(b) or _ac_is_block(cur_h1[-1])):
             h1_groups.append(cur_h1)
             cur_h1 = [b]
         else:
@@ -1862,6 +2392,13 @@ def _tune_page_params_to_target(blocks: list, base_header_h: int, tbl_ratio: int
     """
     target_h = int(PAGE_USABLE_H * target_fill)
     max_h = int(PAGE_USABLE_H * MAX_SAFE_FILL)
+    # v7.0.6: 신·구조문대비표 단독 쪽 — 행 단위로 쪽이 나뉘므로 줄간격·간격 조정 대상이 아니다.
+    # 첫 쪽 채움률(행 배분 결과)을 그대로 반환한다.
+    if _ac_only_blocks(blocks):
+        _lay = _ac_layout_cached(_block_key(blocks[0]), int(tbl_ratio))
+        _pg0 = _lay["pages"][0]
+        return {"line_sp": max(sp_lo, min(sp_hi, 205)), "h1_gap_pt": 8, "pre_tbl_sp": None,
+                "tbl_bottom_pt": 0, "used_h": _pg0["used_h"], "fill_pct": _pg0["fill_pct"]}
     has_tbl = any(b["type"] == "table" for b in blocks)
     has_pre_tbl = any(_is_pre_table_idx(blocks, bi) for bi in range(len(blocks)))
     has_h1_gap = any((b["type"] == "h1") and ((is_first_page and bi == 0) or bi > 0) for bi, b in enumerate(blocks))
@@ -2016,6 +2553,11 @@ def _normalize_page_break_ownership(blocks: list) -> tuple:
     out = copy.deepcopy(blocks)
     moves = []
     for i, b in enumerate(out):
+        # v7.0.6: article_compare는 새 쪽에서 시작한다(쪽바뀜을 스스로 소유 — □/○로 옮기지 않음)
+        if b.get("type") == ARTICLE_COMPARE_TYPE:
+            if i > 0:
+                out[i]["page_break"] = "1"
+            continue
         if str(b.get("page_break", "0")) != "1":
             continue
         if b.get("type") in PAGE_BREAK_LEVELS:
@@ -2194,6 +2736,107 @@ def _optimize_pagination_and_spacing(blocks: list, summary_text: str, tbl_ratio:
 # ---------------------------------------------------------
 # 5. 생성된 HWPX 자체 실행·파싱 검증기 (Self-Verification)
 # ---------------------------------------------------------
+def _ac_tbl_row_heights(tbl) -> tuple:
+    """article_compare XML 표의 (헤더 행 높이, [조문 행 높이...]) — cellSz height 기준."""
+    trs = tbl.findall(f"{HP}tr")
+    hs = []
+    for tr in trs:
+        h = 0
+        for tc in tr.findall(f"{HP}tc"):
+            cs = tc.find(f"{HP}cellSz")
+            if cs is not None:
+                try:
+                    h = max(h, int(cs.attrib.get("height", "0") or 0))
+                except ValueError:
+                    pass
+        hs.append(h)
+    if not hs:
+        return 0, []
+    return hs[0], hs[1:]
+
+def _ac_check_table_structure(tbl, tid, header_viol, attr_viol, width_viol, underline_viol, row_viol, char_meta):
+    """v7.0.6 신·구조문대비표 XML 구조 검증 —
+    3열 헤더(현행|개정안|개정 이유) · 헤더 셀 header="1" · repeatHeader="1" · pageBreak="CELL" ·
+    pos treatAsChar="0" · 열 폭 38:38:24(±1%p) · 변경 행 밑줄 런 존재 · 리터럴 <u> 0건 · 행 높이 한 쪽 이내."""
+    trs = tbl.findall(f"{HP}tr")
+    if len(trs) < 2:
+        header_viol.append({"table_id": tid, "issue": "no_rows", "rows": len(trs), "advice": ARTICLE_COMPARE_ADVICE})
+        return
+    hdr_tcs = trs[0].findall(f"{HP}tc")
+    hdrs = ["".join((t.text or "") for t in tc.iter(f"{HP}t")).strip() for tc in hdr_tcs]
+    if hdrs != ARTICLE_COMPARE_HEADERS:
+        header_viol.append({"table_id": tid, "issue": "header_text", "headers": hdrs,
+                            "expected": ARTICLE_COMPARE_HEADERS, "advice": ARTICLE_COMPARE_ADVICE})
+    for ci, tc in enumerate(hdr_tcs):
+        if tc.attrib.get("header") != "1":
+            header_viol.append({"table_id": tid, "issue": "header_cell_attr", "col": ci,
+                                "header": tc.attrib.get("header"), "advice": ARTICLE_COMPARE_ADVICE})
+    if tbl.attrib.get("repeatHeader") != "1":
+        attr_viol.append({"table_id": tid, "issue": "repeatHeader", "value": tbl.attrib.get("repeatHeader"),
+                          "advice": ARTICLE_COMPARE_ADVICE})
+    if tbl.attrib.get("pageBreak") != "CELL":
+        attr_viol.append({"table_id": tid, "issue": "pageBreak", "value": tbl.attrib.get("pageBreak"),
+                          "advice": ARTICLE_COMPARE_ADVICE})
+    pos = tbl.find(f"{HP}pos")
+    if pos is None or pos.attrib.get("treatAsChar") != "0":
+        attr_viol.append({"table_id": tid, "issue": "treatAsChar",
+                          "value": (pos.attrib.get("treatAsChar") if pos is not None else None),
+                          "advice": ARTICLE_COMPARE_ADVICE})
+    try:
+        _cc = int(tbl.attrib.get("colCnt", "0") or 0)
+        _rc = int(tbl.attrib.get("rowCnt", "0") or 0)
+    except ValueError:
+        _cc, _rc = 0, 0
+    if _cc != 3 or _rc != len(trs):
+        attr_viol.append({"table_id": tid, "issue": "rowcolcnt", "colCnt": tbl.attrib.get("colCnt"),
+                          "rowCnt": tbl.attrib.get("rowCnt"), "trs": len(trs)})
+    if hdr_tcs:
+        widths = []
+        for tc in hdr_tcs:
+            cs = tc.find(f"{HP}cellSz")
+            widths.append(int(cs.attrib.get("width", "0") or 0) if cs is not None else 0)
+        tot = sum(widths) or 1
+        pcts = [round(w * 100.0 / tot, 1) for w in widths]
+        if any(abs(p - t) > ARTICLE_COMPARE_RATIO_TOL for p, t in zip(pcts, ARTICLE_COMPARE_RATIO_TARGET)):
+            width_viol.append({"table_id": tid, "issue": "width_ratio", "widths": widths, "pct": pcts,
+                               "expected_pct": list(ARTICLE_COMPARE_RATIO_TARGET), "advice": ARTICLE_COMPARE_ADVICE})
+    for ri, tr in enumerate(trs[1:], start=1):
+        tcs = tr.findall(f"{HP}tc")
+        if len(tcs) != 3:
+            header_viol.append({"table_id": tid, "issue": "body_row_cols", "row": ri, "cols": len(tcs)})
+            continue
+        texts = []
+        row_underlined = False
+        for ci, tc in enumerate(tcs):
+            txt = "".join((t.text or "") for t in tc.iter(f"{HP}t"))
+            texts.append(txt)
+            if "<u>" in txt.lower() or "</u>" in txt.lower():
+                underline_viol.append({"table_id": tid, "issue": "literal_u_tag", "row": ri, "col": ci,
+                                       "text": txt[:50], "advice": ARTICLE_COMPARE_LITERAL_U_ADVICE})
+            for cp in tc.iter(f"{HP}p"):
+                for r in cp.findall(f"{HP}run"):
+                    cid = str(r.attrib.get("charPrIDRef", ""))
+                    cm = char_meta.get(cid)
+                    if cm and cm.get("underline", "NONE") != "NONE":
+                        row_underlined = True
+        a_txt = texts[0].strip()
+        b_txt = texts[1].strip()
+        if (a_txt or b_txt) and a_txt != b_txt and not row_underlined:
+            underline_viol.append({"table_id": tid, "issue": "underline_missing", "row": ri,
+                                   "current": a_txt[:40], "proposed": b_txt[:40],
+                                   "advice": ARTICLE_COMPARE_ADVICE})
+        if not (a_txt or b_txt or texts[2].strip()):
+            row_viol.append({"table_id": tid, "issue": "empty_row", "row": ri})
+    hdr_h, rows_h = _ac_tbl_row_heights(tbl)
+    max_row_h = int(PAGE_USABLE_H * ARTICLE_COMPARE_MAX_ROW_RATIO)
+    for ri, rh in enumerate(rows_h, start=1):
+        if rh <= 0:
+            row_viol.append({"table_id": tid, "issue": "row_height_missing", "row": ri, "height_hu": rh})
+        elif rh > max_row_h:
+            row_viol.append({"table_id": tid, "issue": "row_too_tall", "row": ri, "height_hu": rh,
+                             "max_hu": max_row_h, "advice": ARTICLE_COMPARE_ADVICE})
+
+
 def verify_hwpx_file(hwpx_path: str) -> dict:
     """
     생성된 .hwpx 파일을 직접 열어 XML 구조, 페이지별 줄간격(190~230%, 편차 ≤ 20%p),
@@ -2234,10 +2877,13 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
     for cp in h_root.findall(f".//{HH}charPr"):
         ratio_el = cp.find(f"{HH}ratio")
         sp_el = cp.find(f"{HH}spacing")
+        ul_el = cp.find(f"{HH}underline")
         char_meta[cp.attrib.get("id")] = {
             "height": int(cp.attrib.get("height", "0")),
             "ratio": int(ratio_el.attrib.get("hangul", "0")) if ratio_el is not None else 0,
             "spacing": int(sp_el.attrib.get("hangul", "0")) if sp_el is not None else 0,
+            # v7.0.6: 밑줄(charPr underline) 유무 — article_compare 밑줄 런 검증용
+            "underline": (ul_el.attrib.get("type", "NONE") if ul_el is not None else "NONE"),
         }
 
     actual_line_sp = pp_meta.get("27", {}).get("line_sp", 200)
@@ -2248,6 +2894,7 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
     cur_h = 0
     cur_p_idx = 1
     cur_page_body_sps = []
+    cur_page_is_ac = False   # v7.0.6: 현재 쪽이 신·구조문대비표 쪽인지(본문 쪽 채움 집계에서 제외)
     in_ref = False
     ref_h = 0
     ref_page_h = 0
@@ -2286,11 +2933,26 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
     h2_quantified_violations = []
     h2_total_cnt = 0
     h2_quantified_cnt = 0
+    # v7.0.6: 신·구조문대비표(article_compare) 검증 상태
+    ac_table_count = 0
+    ac_table_records = []
+    ac_pages_metrics = []
+    ac_header_violations = []
+    ac_attr_violations = []
+    ac_width_violations = []
+    ac_underline_violations = []
+    ac_row_violations = []
+    ac_in_reference_violations = []   # v7.0.6(보완): 본문 배치(참고자료 섹션 이전·배너 없음) 차단
+    ac_ref_pages_count = 0
+    ac_ref_page_fills = []
+    underline_markup_violations = []
+    ref_carry_next_hu = 0            # 참고자료 문단 사이 간격(y_cursor 누적과 같이 max(prev, 직전 next))
+    ref_gap_acc = 0                  # 이 참고자료 쪽에서 대비표 앞 문단들 사이에 누적된 간격(대비표 첫 쪽 상단 높이 계산용)
 
     def _classify_level(p_el, full_txt):
         tbl = p_el.find(f".//{HP}tbl")
         if tbl is not None:
-            return "table"
+            return "article_compare" if _is_article_compare_tbl(tbl) else "table"
         s = full_txt.lstrip()
         if s.startswith("□"):
             return "h1"
@@ -2304,53 +2966,63 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
 
     for pi, p in enumerate(ps):
         tbl = p.find(f".//{HP}tbl")
+        _is_banner_p = False
         if tbl is not None:
             t_texts = [t.text or "" for t in tbl.findall(f".//{HP}t")]
             if t_texts and t_texts[0].strip() == "참고자료":
-                in_ref = True
+                _is_banner_p = True
+        _new_page = (pi > 0 and p.attrib.get("pageBreak") == "1")
+
+        # v7.0.6(보완): 쪽바뀜마다 직전 쪽을 확정 — 참고자료 배너 문단에서도 직전 본문 쪽을 빠짐없이 기록한다
+        if _new_page:
+            if in_ref:
+                # v7.0.2: 참고자료가 2쪽 이상일 때 쪽바뀜(pageBreak=1)마다 참고자료 페이지 높이를 확정
+                if ref_page_h > 0 and not cur_page_is_ac:
+                    ref_pages_metrics.append({
+                        "page": len(ref_pages_metrics) + 1,
+                        "used_hwpunit": ref_page_h,
+                        "cap_hwpunit": PAGE_USABLE_H,
+                        "fill_percent": round((ref_page_h / PAGE_USABLE_H) * 100, 1)
+                    })
+                ref_page_h = 0
+                ref_carry_next_hu = 0
+                ref_gap_acc = 0
+            else:
+                if not cur_page_is_ac:
+                    pg_sp = max(cur_page_body_sps) if cur_page_body_sps else actual_line_sp
+                    pages_metrics.append({
+                        "page": cur_p_idx,
+                        "used_hwpunit": cur_h,
+                        "cap_hwpunit": PAGE_USABLE_H,
+                        "fill_percent": round((cur_h / PAGE_USABLE_H) * 100, 1),
+                        "line_spacing": pg_sp
+                    })
+                cur_h = 0
+                cur_page_body_sps = []
+            cur_p_idx += 1
+            cur_page_is_ac = False
+        if _is_banner_p:
+            in_ref = True
 
         # v6.7: 쪽바뀜 레벨 검사 — 1순위 □(h1), 2순위 ○(h2)만 허용(참고자료 배너는 예외)
-        if pi > 0 and p.attrib.get("pageBreak") == "1":
+        if _new_page:
             _pb_txt = "".join((tt.text or "") for tt in p.iter(f"{HP}t")).strip()
             _pb_lvl = _classify_level(p, _pb_txt)
-            if tbl is not None and _pb_txt.startswith("참고자료"):
+            if _is_banner_p:
                 _pb_lvl = "ref_banner"
-            if _pb_lvl not in ("h1", "h2", "ref_banner"):
+            if _pb_lvl not in ("h1", "h2", "ref_banner", "article_compare"):
                 page_break_at_body_violations.append({
-                    "page": cur_p_idx + 1, "level": _pb_lvl, "text": _pb_txt[:60],
+                    "page": cur_p_idx, "level": _pb_lvl, "text": _pb_txt[:60],
                     "where": "reference" if in_ref else "body"
                 })
             if not in_ref:
-                page_start_levels.append({"page": cur_p_idx + 1, "level": _pb_lvl, "text": _pb_txt[:50]})
-
-        if not in_ref and pi > 0 and p.attrib.get("pageBreak") == "1":
-            if prev_body_p_info and prev_body_p_info["level"] in ("h1", "h2"):
+                page_start_levels.append({"page": cur_p_idx, "level": _pb_lvl, "text": _pb_txt[:50]})
+            if not in_ref and prev_body_p_info and prev_body_p_info["level"] in ("h1", "h2"):
                 orphan_heading_violations.append({
-                    "page": cur_p_idx,
+                    "page": cur_p_idx - 1,
                     "level": "h1(□)" if prev_body_p_info["level"] == "h1" else "h2(ㅇ)",
                     "text": prev_body_p_info["text"][:50]
                 })
-            pg_sp = max(cur_page_body_sps) if cur_page_body_sps else actual_line_sp
-            pages_metrics.append({
-                "page": cur_p_idx,
-                "used_hwpunit": cur_h,
-                "cap_hwpunit": PAGE_USABLE_H,
-                "fill_percent": round((cur_h / PAGE_USABLE_H) * 100, 1),
-                "line_spacing": pg_sp
-            })
-            cur_p_idx += 1
-            cur_h = 0
-            cur_page_body_sps = []
-
-        # v7.0.2: 참고자료가 2쪽 이상일 때 쪽바뀜(pageBreak=1)마다 참고자료 페이지 높이를 확정
-        if in_ref and pi > 0 and p.attrib.get("pageBreak") == "1" and ref_page_h > 0:
-            ref_pages_metrics.append({
-                "page": len(ref_pages_metrics) + 1,
-                "used_hwpunit": ref_page_h,
-                "cap_hwpunit": PAGE_USABLE_H,
-                "fill_percent": round((ref_page_h / PAGE_USABLE_H) * 100, 1)
-            })
-            ref_page_h = 0
 
         lsa = p.find(f"{HP}linesegarray")
         p_h = 0
@@ -2364,13 +3036,93 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
         pp_id = p.attrib.get("paraPrIDRef", "")
         meta = pp_meta.get(pp_id, {"line_sp": 200, "prev_hu": 0, "next_hu": 0})
 
+        # v7.0.6: 신·구조문대비표는 행 단위로 쪽이 나뉜다 — 호스트 문단 lineseg 대신 XML 행 높이로 쪽별 점유를 계산한다
+        _p_is_ac = (tbl is not None and _is_article_compare_tbl(tbl))
+        _ac_extra_used = []
+        _ac_plan = []
+        _ac_used_list = []
+        if _p_is_ac:
+            _ac_hdr_h, _ac_rows_h = _ac_tbl_row_heights(tbl)
+            ac_table_count += 1
+            try:
+                _ac_tid = int(tbl.attrib.get("id", "0"))
+            except ValueError:
+                _ac_tid = 0
+            # v7.0.6(보완): 신·구조문대비표는 참고자료(붙임) 섹션 전용 — 참고자료 배너 이전 본문에 배치하면 위반
+            if not in_ref:
+                ac_in_reference_violations.append({
+                    "table_id": _ac_tid, "p_index": pi, "page": cur_p_idx,
+                    "issue": "placed_in_body", "advice": ARTICLE_COMPARE_REFERENCE_ADVICE
+                })
+            # 참고자료 쪽에서 대비표 앞까지 차지한 높이(참고자료 배너·제목 줄 등) + 문단 간격 → 첫 쪽 가용 높이에서 뺀다
+            _ac_overhead = 0
+            if in_ref and ref_page_h > 0:
+                _ac_overhead = ref_page_h + ref_gap_acc
+                if not _new_page:
+                    _ac_overhead += max(meta["prev_hu"], ref_carry_next_hu)
+            _ac_plan = _ac_pack_pages(
+                _ac_hdr_h, _ac_rows_h,
+                first_cap=(max(1000, int(PAGE_USABLE_H) - _ac_overhead) if _ac_overhead > 0 else None),
+                first_overhead=_ac_overhead
+            )
+            _ac_used_list = [pg["used_h"] for pg in _ac_plan]
+            _ac_page_used_list = [pg["page_used_h"] for pg in _ac_plan]
+            ac_table_records.append({
+                "p_index": pi, "in_reference": in_ref,
+                "first_page_overhead_hwpunit": _ac_overhead,
+                "rows": len(_ac_rows_h), "header_h": _ac_hdr_h,
+                "page_count": len(_ac_plan),
+                "page_used_hwpunit": _ac_used_list,
+                "page_total_used_hwpunit": _ac_page_used_list,
+                "page_fills": [pg["fill_pct"] for pg in _ac_plan],
+                "row_span": [[pg["row_start"], pg["row_end"]] for pg in _ac_plan],
+            })
+            for _aj, _apg in enumerate(_ac_plan):
+                ac_pages_metrics.append({
+                    "page": cur_p_idx + _aj, "table_index": ac_table_count,
+                    "page_in_table": _aj + 1, "used_hwpunit": _apg["used_h"],
+                    "overhead_hwpunit": _apg.get("overhead_h", 0),
+                    "page_used_hwpunit": _apg.get("page_used_h", _apg["used_h"]),
+                    "fill_percent": _apg["fill_pct"],
+                    "rows": [_apg["row_start"], _apg["row_end"]],
+                    "fits_cap": _apg["fits_cap"],
+                    "remaining_h": _apg["remaining_h"],
+                    "is_last_page_of_table": (_aj == len(_ac_plan) - 1),
+                    "split_risk": _apg["split_risk"],
+                })
+                if in_ref:
+                    ac_ref_pages_count += 1
+                    ac_ref_page_fills.append(_apg["fill_pct"])
+            p_h = _ac_page_used_list[0]
+            _ac_extra_used = _ac_page_used_list[1:]
+            seg_cnt = 0
+            cur_page_is_ac = True
+
         if not in_ref:
             cur_h += p_h
             if pi >= 1:  # v6.7: 요약 박스 문단(pi=1)의 next(첫 □ 위 간격)도 포함
                 cur_h += meta["prev_hu"] + meta["next_hu"]
+            if _ac_extra_used:
+                # v7.0.6: 대비표는 행 단위로 쪽이 넘어간다 — 대비표 쪽은 ac_pages_metrics로만 집계(본문 쪽 채움 검증과 분리)
+                for _u in _ac_extra_used:
+                    cur_p_idx += 1
+                    cur_h = _u
+                    cur_page_body_sps = []
         else:
-            ref_h += p_h
-            ref_page_h += p_h
+            if _p_is_ac:
+                # 대비표 쪽은 ac_pages_metrics로만 집계 — 참고자료 쪽 채움(ref_pages)과 분리(상단 배너 높이는 앞 문단에서 이미 합산)
+                ref_h += _ac_used_list[0] + sum(_ac_used_list[1:])
+                for _u in _ac_extra_used:
+                    cur_p_idx += 1
+                ref_page_h = 0
+                ref_carry_next_hu = 0
+                ref_gap_acc = 0
+            else:
+                if ref_page_h > 0:
+                    ref_gap_acc += max(meta["prev_hu"], ref_carry_next_hu)
+                ref_h += p_h
+                ref_page_h += p_h
+                ref_carry_next_hu = meta["next_hu"]
 
         runs = p.findall(f"{HP}run")
         full_txt = "".join((r.find(f"{HP}t").text or "") for r in runs if r.find(f"{HP}t") is not None)
@@ -2557,7 +3309,7 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
                 _is_ctbl = False
         prev_top_level = {"level": lvl, "next_hu": meta["next_hu"], "is_content_table": _is_ctbl, "is_ref_banner": bool(tbl is not None and "".join((t.text or "") for t in tbl.findall(f".//{HP}t")).strip().startswith("참고자료"))}
 
-    if cur_h > 0:
+    if cur_h > 0 and not cur_page_is_ac:
         pg_sp = max(cur_page_body_sps) if cur_page_body_sps else actual_line_sp
         pages_metrics.append({
             "page": cur_p_idx,
@@ -2567,7 +3319,7 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
             "line_spacing": pg_sp
         })
     # v7.0.2: 마지막 참고자료 페이지 확정
-    if ref_page_h > 0:
+    if ref_page_h > 0 and not cur_page_is_ac:
         ref_pages_metrics.append({
             "page": len(ref_pages_metrics) + 1,
             "used_hwpunit": ref_page_h,
@@ -2714,6 +3466,12 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
                 continue  # 템플릿 고정 표(제목·요약 박스·참고자료 배너)는 제외
             if tbl.attrib.get("borderFillIDRef") == "23":
                 continue  # v6.9 사진틀(photo_grid)은 전용 photo_grid_ok 검증으로 처리
+            _ac_tbl = _is_article_compare_tbl(tbl)
+            # v7.0.6: 신·구조문대비표 전용 구조 검증(3열 헤더·XML 3조건·열 폭 38:38:24·밑줄 런·행 높이)
+            if _ac_tbl:
+                _ac_check_table_structure(tbl, tid, ac_header_violations, ac_attr_violations,
+                                          ac_width_violations, ac_underline_violations, ac_row_violations,
+                                          char_meta)
             for ri, tr in enumerate(tbl.findall(f"{HP}tr")):
                 for ci, tc in enumerate(tr.findall(f"{HP}tc")):
                     sub = tc.find(f"{HP}subList")
@@ -2761,6 +3519,10 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
                     if bad_font:
                         table_cell_font_violations.append({"table_id": tid, "row": ri, "col": ci,
                                                            "text": cell_txt[:40]})
+                    # v7.0.6: article_compare는 조문 본문이 길어 여러 줄을 허용한다(셀 3줄 금지·2줄 셀 불릿/내어쓰기·
+                    # 숫자 셀 1줄·자투리 줄 검증 예외 — 글자 10~12pt·KEEP_WORD·토큰 중간 절단 금지는 유지)
+                    if _ac_tbl:
+                        continue
                     if total_lines > CELL_MAX_LINES:
                         table_cell_line_violations.append({"table_id": tid, "row": ri, "col": ci,
                                                            "lines": total_lines, "text": cell_txt[:40]})
@@ -2824,6 +3586,56 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
     _scan_literal_markup(prv_txt, "prvtext")
     _scan_literal_markup(hpf_str, "content.hpf")
     literal_markup_ok = (len(literal_markup_violations) == 0)
+    # ---------- v7.0.6: 리터럴 `<u>`·`</u>` 마크업 잔여 검사(본문·표 셀·PrvText·content.hpf) ----------
+    def _has_literal_u(_txt) -> bool:
+        if not _txt:
+            return False
+        _l = _txt.lower()
+        return ("<u>" in _l) or ("</u>" in _l) or ("&lt;u&gt;" in _l) or ("&lt;/u&gt;" in _l)
+    for _pi3, _p3 in enumerate(ps):
+        for _t3 in _p3.iter(f"{HP}t"):
+            _tx3 = _t3.text or ""
+            if _has_literal_u(_tx3):
+                underline_markup_violations.append({"where": "body", "p_index": _pi3,
+                                                    "text": _tx3[:60], "advice": UNDERLINE_MARKUP_ADVICE})
+    if _has_literal_u(prv_txt):
+        underline_markup_violations.append({"where": "prvtext", "text": prv_txt[:60],
+                                            "advice": UNDERLINE_MARKUP_ADVICE})
+    if _has_literal_u(hpf_str):
+        underline_markup_violations.append({"where": "content.hpf", "text": hpf_str[:60],
+                                            "advice": UNDERLINE_MARKUP_ADVICE})
+    underline_markup_ok = (len(underline_markup_violations) == 0)
+    # ---------- v7.0.6: 신·구조문대비표(article_compare) 통합 판정 ----------
+    _ac_page_fills = [m["fill_percent"] for m in ac_pages_metrics]
+    # v7.0.6: 대비표 쪽 규칙 — 쪽별 채움 90~100%(쪽 가용 높이 이하, 넘침 없음),
+    #   마지막 쪽을 제외한 대비표 쪽은 쪽 잔여가 한 줄 높이(1,300 HU) 미만이어야 경계 조문 행이 쪼개지지 않는다
+    ac_page_fill_violations = []
+    for _am in ac_pages_metrics:
+        _af = _am["fill_percent"]
+        if not (_am.get("fits_cap", True) and _af <= ARTICLE_COMPARE_MAX_PAGE_FILL_PCT):
+            ac_page_fill_violations.append({"issue": "page_overflow", "page": _am["page"], "fill_pct": _af})
+        elif _af < ARTICLE_COMPARE_MIN_PAGE_FILL_PCT:
+            ac_page_fill_violations.append({"issue": "page_under_fill", "page": _am["page"], "fill_pct": _af,
+                                            "min_pct": ARTICLE_COMPARE_MIN_PAGE_FILL_PCT})
+        if _am.get("split_risk") and not _am.get("is_last_page_of_table"):
+            ac_page_fill_violations.append({"issue": "boundary_row_split_risk", "page": _am["page"],
+                                            "fill_pct": _af, "remaining_h": _am.get("remaining_h"),
+                                            "guard_h": ARTICLE_COMPARE_SPLIT_GUARD_H,
+                                            "advice": "마지막 대비표 쪽을 제외한 대비표 쪽의 잔여 높이가 한 줄(1,300 HU) 미만이 되도록 조문 길이를 조정"})
+    ac_pages_fill_ok = (len(ac_page_fill_violations) == 0) if ac_pages_metrics else True
+    ac_header_ok = (len(ac_header_violations) == 0)
+    ac_attr_ok = (len(ac_attr_violations) == 0)
+    ac_width_ok = (len(ac_width_violations) == 0)
+    ac_underline_ok = (len(ac_underline_violations) == 0)
+    ac_row_ok = (len(ac_row_violations) == 0)
+    # v7.0.6(보완): 신·구조문대비표는 참고자료(붙임) 섹션에만 — 본문 배치 0건이어야 통과
+    ac_in_reference_ok = (len(ac_in_reference_violations) == 0)
+    article_compare_present = (ac_table_count > 0)
+    article_compare_ok = (
+        (not article_compare_present)
+        or (ac_header_ok and ac_attr_ok and ac_width_ok and ac_underline_ok and ac_row_ok
+            and ac_in_reference_ok and underline_markup_ok and ac_pages_fill_ok)
+    )
     # ---------- v7.0.5: 문단 자식 요소 순서(OWPML 스키마: run → linesegarray) 검사 ----------
     paragraph_order_violations = []
     for _po in s_root.iter(f"{HP}p"):
@@ -3074,7 +3886,10 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
         and mid_token_split_ok
         and paragraph_order_ok
         and table_cell_keep_word_ok
+        and article_compare_ok
+        and underline_markup_ok
     )
+    all_v706_rules_ok = all_v70_rules_ok
 
     return {
         "zip_integrity_ok": first_is_stored_mime and (not has_prv_img) and hpf_xml_valid,
@@ -3091,8 +3906,10 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
             "fits_in_1_page": ref_h <= int(PAGE_USABLE_H * MAX_SAFE_FILL),
             "fill_target_pct": REF_FILL_TARGET_PCT,
             "fill_recommended_ok": (round((ref_h / PAGE_USABLE_H) * 100, 1) >= REF_FILL_MIN_PCT),
-            "page_count": len(ref_pages_metrics),
-            "page_fills": _ref_page_fills
+            "page_count": len(ref_pages_metrics) + ac_ref_pages_count,
+            "page_fills": _ref_page_fills + ac_ref_page_fills,
+            "article_compare_page_count": ac_ref_pages_count,
+            "article_compare_page_fills": list(ac_ref_page_fills)
         } if ref_h > 0 else None,
         "ref_pages": ref_pages_metrics,
         "ref_page_fills": _ref_page_fills,
@@ -3191,6 +4008,35 @@ def verify_hwpx_file(hwpx_path: str) -> dict:
         "table_cell_keep_word_ok": table_cell_keep_word_ok,
         "table_cell_keep_word_violations": table_cell_keep_word_violations,
         "table_cell_keep_word_violations_count": len(table_cell_keep_word_violations),
+        # v7.0.6 신규 검증 — 신·구조문대비표(article_compare), 모두 차단(종료코드 3)
+        "article_compare_present": article_compare_present,
+        "article_compare_table_count": ac_table_count,
+        "article_compare_pages": ac_pages_metrics,
+        "article_compare_table_records": ac_table_records,
+        "article_compare_page_fills": _ac_page_fills,
+        "article_compare_page_fill_violations": ac_page_fill_violations,
+        "article_compare_header_ok": ac_header_ok,
+        "article_compare_header_violations": ac_header_violations,
+        "article_compare_attr_ok": ac_attr_ok,
+        "article_compare_attr_violations": ac_attr_violations,
+        "article_compare_width_ok": ac_width_ok,
+        "article_compare_width_violations": ac_width_violations,
+        "article_compare_underline_ok": ac_underline_ok,
+        "article_compare_underline_violations": ac_underline_violations,
+        "article_compare_row_ok": ac_row_ok,
+        "article_compare_row_violations": ac_row_violations,
+        "article_compare_in_reference_ok": ac_in_reference_ok,
+        "article_compare_in_reference_violations": ac_in_reference_violations,
+        "article_compare_in_reference_violations_count": len(ac_in_reference_violations),
+        "article_compare_placement_advice": ARTICLE_COMPARE_REFERENCE_ADVICE,
+        "article_compare_pages_fill_ok": ac_pages_fill_ok,
+        "underline_markup_ok": underline_markup_ok,
+        "underline_markup_violations": underline_markup_violations,
+        "underline_markup_violations_count": len(underline_markup_violations),
+        "underline_markup_advice": UNDERLINE_MARKUP_ADVICE,
+        "article_compare_advice": ARTICLE_COMPARE_ADVICE,
+        "article_compare_ok": article_compare_ok,
+        "all_v706_rules_ok": all_v706_rules_ok,
         "all_v70_rules_ok": all_v70_rules_ok,
     }
 
@@ -3297,8 +4143,9 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
                 bp = bp.replace('keepWithNext="0"', 'keepWithNext="1"')
             h_str = h_str.replace(mp.group(1), bp, 1)
 
-    def make_cp(cid, fid, height, bold=False, ratio=96, spacing=-4):
+    def make_cp(cid, fid, height, bold=False, ratio=96, spacing=-4, underline=False):
         b = "<hh:bold/>" if bold else ""
+        ul_type = "BOTTOM" if underline else "NONE"
         return (
             f'<hh:charPr id="{cid}" height="{height}" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="1">'
             f'<hh:fontRef hangul="{fid}" latin="{fid}" hanja="{fid}" japanese="{fid}" other="{fid}" symbol="{fid}" user="{fid}"/>'
@@ -3306,7 +4153,7 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
             f'<hh:spacing hangul="{spacing}" latin="{spacing}" hanja="{spacing}" japanese="{spacing}" other="{spacing}" symbol="{spacing}" user="{spacing}"/>'
             f'<hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/>'
             f'<hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>{b}'
-            f'<hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/>'
+            f'<hh:underline type="{ul_type}" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/>'
             f'<hh:outline type="NONE"/><hh:shadow type="NONE" color="#B2B2B2" offsetX="10" offsetY="10"/></hh:charPr>'
         )
 
@@ -3342,8 +4189,13 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
         + make_cp(41, 0, rt_paren_h, False, min(96, rt_ratio), rt_sp)
         + make_cp(42, 6, 1200, True, 100, 0)
         + make_cp(43, 0, 1300, True, BODY_RATIO, BODY_SPACING)   # v7.0.5: ※ 노트 굵게(한컴돋움 13pt 굵게)
+        # v7.0.6: 신·구조문대비표 밑줄 런 전용 charPr — 44=10pt 일반 밑줄, 45=10pt 굵게 밑줄, 46=12pt 일반 밑줄, 47=12pt 굵게 밑줄
+        + make_cp(44, 0, 1000, False, tbl_ratio, -4, underline=True)
+        + make_cp(45, 0, 1000, True, tbl_ratio, -4, underline=True)
+        + make_cp(46, 0, 1200, False, tbl_ratio, -4, underline=True)
+        + make_cp(47, 0, 1200, True, tbl_ratio, -4, underline=True)
     )
-    h_str = h_str.replace('<hh:charProperties itemCnt="23">', '<hh:charProperties itemCnt="44">').replace('</hh:charProperties>', cp_add + '</hh:charProperties>')
+    h_str = h_str.replace('<hh:charProperties itemCnt="23">', '<hh:charProperties itemCnt="48">').replace('</hh:charProperties>', cp_add + '</hh:charProperties>')
     bf_add = (
         '<hh:borderFill id="19" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0">'
         '<hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/>'
@@ -3501,6 +4353,32 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
             xml = _set_margins(xml, 1)
         cell_pp_cache[key] = new_id
         dyn_pp_xml.append(xml)
+        return new_id
+
+    # v7.0.6: 신·구조문대비표 셀 전용 paraPr — 좌측(조문 본문)·가운데(<신 설>/<삭 제>)·양쪽 정렬, KEEP_WORD, 줄간격 130%
+    ac_pp_cache = {}
+
+    def _get_ac_pp(align: str = "LEFT") -> str:
+        nonlocal next_pp_id
+        align = align if align in ("LEFT", "CENTER", "JUSTIFY", "RIGHT") else "LEFT"
+        if align in ac_pp_cache:
+            return ac_pp_cache[align]
+        new_id = str(next_pp_id)
+        next_pp_id += 1
+        xml = (
+            f'<hh:paraPr id="{new_id}" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR">'
+            f'<hh:align horizontal="{align}" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/>'
+            '<hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/>'
+            '<hh:autoSpacing eAsianEng="0" eAsianNum="0"/>'
+            '<hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar">'
+            '<hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="40" unit="HWPUNIT"/><hc:right value="40" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin>'
+            '<hh:lineSpacing type="PERCENT" value="130" unit="HWPUNIT"/></hp:case>'
+            '<hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="80" unit="HWPUNIT"/><hc:right value="80" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin>'
+            '<hh:lineSpacing type="PERCENT" value="130" unit="HWPUNIT"/></hp:default></hp:switch>'
+            '<hh:border borderFillIDRef="1" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr>'
+        )
+        dyn_pp_xml.append(xml)
+        ac_pp_cache[align] = new_id
         return new_id
 
     # 각 페이지에 필요한 동적 paraPr 사전 등록
@@ -3735,6 +4613,104 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
             ls_o.attrib["baseline"] = str(int((th + 280) * 0.85))
         return p_tbl
 
+    def make_article_compare(tid: int, block: dict, page_break: str = "0") -> ET.Element:
+        """v7.0.6 신·구조문대비표 생성 — 3열(현행|개정안|개정 이유), treatAsChar=0(글자처럼 취급 해제),
+        pageBreak=CELL·repeatHeader=1(쪽 넘김 시 제목 줄 자동 반복), 헤더 행 셀 header=1.
+        변경 부분은 밑줄 charPr(44~47) 런으로 표현하고, 행 높이는 조문별 줄 수로 계산한다."""
+        lay = _ac_layout_cached(_block_key(block), tbl_ratio)
+        fs_hu = lay["fs_hu"]
+        widths = lay["widths"]
+        avws = lay["avws"]
+        line_sp_hu = lay["line_sp_hu"]
+        p_tbl = copy.deepcopy(tpl_tbl)
+        p_tbl.attrib["pageBreak"] = page_break
+        tbl = p_tbl.find(f".//{HP}tbl")
+        tbl.attrib["id"] = str(tid)
+        tbl.attrib["pageBreak"] = "CELL"
+        tbl.attrib["repeatHeader"] = "1"
+        tbl.attrib["rowCnt"] = str(1 + len(lay["rows"]))
+        tbl.attrib["colCnt"] = "3"
+        tbl.attrib["textWrap"] = "TOP_AND_BOTTOM"
+        tbl.attrib["textFlow"] = "BOTH_SIDES"
+        pos_el = tbl.find(f"{HP}pos")
+        if pos_el is not None:
+            pos_el.attrib["treatAsChar"] = "0"
+            pos_el.attrib["flowWithText"] = "1"
+            pos_el.attrib["allowOverlap"] = "0"
+            pos_el.attrib["vertRelTo"] = "PARA"
+            pos_el.attrib["horzRelTo"] = "PARA"
+            pos_el.attrib["vertAlign"] = "TOP"
+            pos_el.attrib["horzAlign"] = "LEFT"
+        tbl.find(f"{HP}sz").attrib["width"] = str(sum(widths))
+        tbl.find(f"{HP}sz").attrib["height"] = str(lay["total_h"])
+        in_m = tbl.find(f"{HP}inMargin")
+        if in_m is not None:
+            in_m.attrib["left"] = "120"
+            in_m.attrib["right"] = "120"
+            in_m.attrib["top"] = "40"
+            in_m.attrib["bottom"] = "40"
+
+        orig_trs = tbl.findall(f"{HP}tr")
+        tr_hdr, tr_mid, tr_bot = copy.deepcopy(orig_trs[0]), copy.deepcopy(orig_trs[1]), copy.deepcopy(orig_trs[-1])
+        for old_tr in orig_trs:
+            tbl.remove(old_tr)
+
+        def build_ac_row(r_idx, is_hdr, is_last):
+            tr = copy.deepcopy(tr_hdr if is_hdr else (tr_bot if is_last else tr_mid))
+            otcs = tr.findall(f"{HP}tc")
+            tcl, tcm, tcr = copy.deepcopy(otcs[0]), copy.deepcopy(otcs[1]), copy.deepcopy(otcs[2])
+            for old_tc in otcs:
+                tr.remove(old_tc)
+            for ci in range(3):
+                tc = copy.deepcopy(tcl if ci == 0 else (tcr if ci == 2 else tcm))
+                if is_hdr:
+                    tc.attrib["header"] = "1"
+                elif (not is_last) and r_idx >= 2:
+                    tc.attrib["borderFillIDRef"] = "19" if ci == 0 else ("21" if ci == 2 else "20")
+                tc.find(f"{HP}cellAddr").attrib["colAddr"] = str(ci)
+                tc.find(f"{HP}cellAddr").attrib["rowAddr"] = str(r_idx)
+                rh = lay["header_h"] if is_hdr else lay["rows"][r_idx - 1]["h"]
+                tc.find(f"{HP}cellSz").attrib["width"] = str(widths[ci])
+                tc.find(f"{HP}cellSz").attrib["height"] = str(rh)
+                cm = tc.find(f"{HP}cellMargin")
+                if cm is not None:
+                    cm.attrib["left"] = "120"
+                    cm.attrib["right"] = "120"
+                    cm.attrib["top"] = "40"
+                    cm.attrib["bottom"] = "40"
+                sub = tc.find(f"{HP}subList")
+                for old_p in list(sub):
+                    sub.remove(old_p)
+                avw = avws[ci]
+                if is_hdr:
+                    hc = lay["header_cells"][ci]
+                    cp, _cv = _make_para_from_runs("33", hc["runs"], fs_hu, int(fs_hu * 0.10), avw,
+                                                   start_vertpos=0, hanging_indent=0, keep_word=True)
+                    sub.append(cp)
+                else:
+                    for pa in lay["rows"][r_idx - 1]["cells"][ci]["paras"]:
+                        app = _get_ac_pp(pa.get("align", "LEFT"))
+                        cp, _cv = _make_para_from_runs(app, pa["runs"], fs_hu, line_sp_hu, avw,
+                                                       start_vertpos=0, hanging_indent=0, keep_word=True)
+                        sub.append(cp)
+                tr.append(tc)
+            return tr
+
+        n_rows = 1 + len(lay["rows"])
+        for r_idx in range(n_rows):
+            is_hdr = (r_idx == 0)
+            is_last = (r_idx == n_rows - 1) and (not is_hdr)
+            tbl.append(build_ac_row(r_idx, is_hdr, is_last))
+        # treatAsChar=0 앵커 문단: 호스트 문단 lineseg는 일반 줄 높이(실제 HWPX 관례 1500) — 표 높이는 tbl sz가 가진다
+        ls_o = p_tbl.find(f"{HP}linesegarray/{HP}lineseg")
+        if ls_o is not None:
+            ls_o.attrib["vertpos"] = "0"
+            ls_o.attrib["vertsize"] = "1500"
+            ls_o.attrib["textheight"] = "1500"
+            ls_o.attrib["baseline"] = "1275"
+            ls_o.attrib["spacing"] = "0"
+        return p_tbl
+
     tid_seq = 1262696000
     pic_id_seq = 1281454340
     img_idx_seq = 0
@@ -3932,7 +4908,7 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
             bt = b["type"]
             raw_pb = "1" if (bi == 0 and force_first_pb) else str(b.get("page_break", "0"))
             # v6.8: 본문 쪽바뀜은 □(h1)·○(h2)에서만 허용, 참고자료(allow_table_pb=True)에서는 대용량 표 분할(규칙 7)용 table page_break도 허용
-            allowed_pb = (bi == 0) or (bt in PAGE_BREAK_LEVELS) or (allow_table_pb and bt == "table")
+            allowed_pb = (bi == 0) or (bt in PAGE_BREAK_LEVELS) or _ac_is_block(b) or (allow_table_pb and bt == "table")
             pb = "1" if (raw_pb == "1" and allowed_pb) else "0"
             if pb == "1":
                 page_items = []
@@ -4009,6 +4985,22 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
                     elif p_map.get("tbl_host"):
                         p_tbl.attrib["paraPrIDRef"] = p_map["tbl_host"]
                 s_root.append(p_tbl)
+            elif bt == ARTICLE_COMPARE_TYPE:
+                # v7.0.6: 신·구조문대비표 — 항상 새 쪽에서 시작(쪽바뀜 소유), 조문 행 단위로 쪽을 넘기며 헤더 행 반복
+                tid_seq += 1
+                p_ac = make_article_compare(tid_seq, b, page_break=pb)
+                next_is_h1 = (bi + 1 < len(blocks) and blocks[bi + 1]["type"] == "h1"
+                              and str(blocks[bi + 1].get("page_break", "0")) != "1")
+                next_is_h2 = (bi + 1 < len(blocks) and blocks[bi + 1]["type"] == "h2"
+                              and str(blocks[bi + 1].get("page_break", "0")) != "1")
+                if p_map:
+                    if next_is_h1 and p_map.get("tbl_host_h1"):
+                        p_ac.attrib["paraPrIDRef"] = p_map["tbl_host_h1"]
+                    elif next_is_h2 and p_map.get("tbl_host_h2"):
+                        p_ac.attrib["paraPrIDRef"] = p_map["tbl_host_h2"]
+                    elif p_map.get("tbl_host"):
+                        p_ac.attrib["paraPrIDRef"] = p_map["tbl_host"]
+                s_root.append(p_ac)
             elif bt == "photo_grid":
                 tid_seq += 1
                 next_is_h1 = (bi + 1 < len(blocks) and blocks[bi + 1]["type"] == "h1"
@@ -4245,7 +5237,7 @@ def _write_hwpx_once(spec: dict, optimized_pages: list, line_sp: int,
         )
         hpf_str = hpf_str.replace(
             '<opf:meta name="lastsaveby" content="text"></opf:meta>',
-            '<opf:meta name="lastsaveby" content="text">HWPX Report Engine v7.0.5</opf:meta>'
+            '<opf:meta name="lastsaveby" content="text">HWPX Report Engine v7.0.6</opf:meta>'
         )
         if embedded_images:
             img_items = "".join(
@@ -4310,6 +5302,9 @@ def build_report_hwpx(spec: dict, template_path: str, output_path: str, work_dir
     body_blocks, pb_norm_moves = _normalize_page_break_ownership(body_blocks)
     # v6.8: 참고자료 내 대용량 표 분할(page_break="1", 규칙 7)은 보존
     ref_pb_moves = []
+    # v7.0.6(보완): 참고자료 섹션의 article_compare(신·구조문대비표)는 참고자료 배너(와 그 아래 제목 줄) 뒤
+    #   같은 참고자료 쪽에서 시작한다 — 첫 쪽 가용 높이에서 배너·제목 줄 높이를 빼는 계산은 verify_hwpx_file이 한다.
+    #   새 쪽에서 시작하려면 스펙에서 ac 블록에 page_break="1"을 명시한다.
 
     tbl_ratio = max(CELL_RATIO_MIN, min(CELL_RATIO_MAX, int(clean_spec.get("table_ratio", 80))))
     target_max_pages = int(clean_spec.get("max_pages", 3))
@@ -4517,6 +5512,18 @@ def build_report_hwpx(spec: dict, template_path: str, output_path: str, work_dir
             "single_photo_shrink_warnings": verification.get("single_photo_shrink_warnings"),
             "single_photo_shrink_advice": verification.get("single_photo_shrink_advice"),
         },
+        "engine_self_check_v706": {
+            "article_compare_ok": verification.get("article_compare_ok"),
+            "article_compare_present": verification.get("article_compare_present"),
+            "article_compare_in_reference_ok": verification.get("article_compare_in_reference_ok"),
+            "article_compare_in_reference_violations_count": verification.get("article_compare_in_reference_violations_count"),
+            "article_compare_pages_fill_ok": verification.get("article_compare_pages_fill_ok"),
+            "article_compare_page_fills": verification.get("article_compare_page_fills"),
+            "article_compare_table_records": verification.get("article_compare_table_records"),
+            "underline_markup_ok": verification.get("underline_markup_ok"),
+            "article_compare_advice": verification.get("article_compare_advice"),
+            "article_compare_placement_advice": verification.get("article_compare_placement_advice"),
+        },
         "engine_self_check_v705": {
             "literal_markup_ok": verification.get("literal_markup_ok"),
             "literal_markup_violations_count": verification.get("literal_markup_violations_count"),
@@ -4543,7 +5550,7 @@ def build_report_hwpx(spec: dict, template_path: str, output_path: str, work_dir
     }
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="HWPX 일반보고서 생성·자체검증 엔진 v7.0.5")
+    parser = argparse.ArgumentParser(description="HWPX 일반보고서 생성·자체검증 엔진 v7.0.6")
     parser.add_argument("--spec", help="JSON 명세 파일 경로")
     parser.add_argument("--template", default="templates/일반보고서 양식.hwpx", help="원본 HWPX 템플릿")
     parser.add_argument("--out", help="출력 HWPX 파일 경로")
@@ -4715,7 +5722,7 @@ mxoAAENvbnRlbnRzL3NlY3Rpb24wLnhtbFBLBQYAAAAACgAKAHsCAABXJgAAAAA=
 
 ---
 
-## 6. v7.0.5 자체검증 체크리스트 (`verify_hwpx_file` 반환값, `all_v70_rules_ok` (호환 별칭 `all_v692_rules_ok`·`all_v69_rules_ok` 등))
+## 6. v7.0.6 자체검증 체크리스트 (`verify_hwpx_file` 반환값, `all_v70_rules_ok` (호환 별칭 `all_v692_rules_ok`·`all_v69_rules_ok` 등))
 
 | 검증 키 | 규칙 | 0건/true 기준 |
 |---|---|---|
@@ -4751,11 +5758,33 @@ mxoAAENvbnRlbnRzL3NlY3Rpb24wLnhtbFBLBQYAAAAACgAKAHsCAABXJgAAAAA=
 | `table_cell_keep_word_ok` / `table_cell_keep_word_violations` / `table_cell_keep_word_violations_count` | **규칙 28 (v7.0.5)** | 표 셀 문단 `paraPr` `breakNonLatinWord="KEEP_WORD"` 위반 0건 (차단) |
 | `mid_token_split_ok` / `mid_token_split_violations` / `mid_token_split_violations_count` | **규칙 28 (v7.0.5)** | 표 셀 `lineseg`가 다음 줄 가용 폭 안에 들어가는 토큰(수치+단위·약어·한글 어절)을 중간에서 끊은 경우 0건 (`token`·`token_kind`·`token_width_hu`·`line_avail_hu`·`advice`, 차단) |
 | `paragraph_order_ok` / `paragraph_order_violations` / `paragraph_order_violations_count` | **규칙 29 (v7.0.5)** | 모든 문단 자식 순서 `run → linesegarray` (linesegarray 뒤 다른 자식 0건, 차단) |
-| `all_v70_rules_ok` (호환 별칭 `all_v692_rules_ok`·`all_v69_rules_ok`·`all_v68_rules_ok`·`all_v67_rules_ok`) | **전체 (v7.0.5)** | `all_v692_rules_ok` + `single_line_bullet_fill_ok` + `h2_quantified_ok` + `line_limit_ok` + `literal_markup_ok` + `mid_token_split_ok` + `paragraph_order_ok` + `table_cell_keep_word_ok` 모두 충족 시 true (`--verify` 종료코드 0). `single_photo_shrink_warnings`는 경고성 지표로 판정에 미포함. **종료코드 0을 확인하기 전에는 제출 금지(최대 5회 수정·재실행)** |
+| `article_compare_ok` / `article_compare_present` / `article_compare_table_count` | **규칙 30 (v7.0.6)** | 신·구조문대비표(`article_compare`)가 있으면 아래 항목(헤더·속성·열 폭·밑줄·행·**참고자료 배치**·`underline_markup_ok`·쪽 채움) 모두 충족 시 true(표가 없으면 true). `article_compare_present`=대비표 존재 여부, `article_compare_table_count`=대비표 수 |
+| `article_compare_in_reference_ok` / `article_compare_in_reference_violations` / `article_compare_in_reference_violations_count` | **규칙 30 (v7.0.6 보완)** | 신·구조문대비표가 **참고자료(붙임) 섹션(`reference.blocks`)** 안에 참고자료 배너와 함께 배치돼야 true. 본문(참고자료 배너 이전)에 넣거나 배너 없이(`hide_banner`) 배치하면 `issue: placed_in_body` 위반 0건 아님(차단, 종료코드 3). `article_compare_placement_advice` 안내 포함 |
+| `article_compare_header_ok` / `article_compare_header_violations` | **규칙 30 (v7.0.6)** | 첫 행 3열 헤더 글자 = `현행`·`개정안`·`개정 이유`, 헤더 행 셀 `header="1"`, 각 조문 행 3셀 (위반 0건, 차단) |
+| `article_compare_attr_ok` / `article_compare_attr_violations` | **규칙 30 (v7.0.6)** | `<hp:tbl>` `repeatHeader="1"`·`pageBreak="CELL"`·rowCnt/colCnt 일치, `<hp:pos treatAsChar="0">` (위반 0건, 차단) |
+| `article_compare_width_ok` / `article_compare_width_violations` | **규칙 30 (v7.0.6)** | 열 폭 비율 38.0 : 38.0 : 24.0 (±1.0%p) (위반 0건, 차단) |
+| `article_compare_underline_ok` / `article_compare_underline_violations` | **규칙 30 (v7.0.6)** | 현행·개정안 글자가 다른 조문 행마다 밑줄 런(`charPr` underline `type="BOTTOM"`) 1개 이상. 셀 안 리터럴 `<u>`·`</u>` 0건 (`underline_missing`·`literal_u_tag`, 차단) |
+| `article_compare_row_ok` / `article_compare_row_violations` | **규칙 30 (v7.0.6)** | 행 높이 ≤ 한 쪽 가용 높이의 45%(31,403 HWPUNIT)·빈 행 0건 (`row_too_tall`·`row_height_missing`·`empty_row`, 차단) |
+| `article_compare_pages` / `article_compare_page_fills` / `article_compare_pages_fill_ok` / `article_compare_page_fill_violations` | **규칙 30 (v7.0.6·보완)** | 대비표가 차지하는 쪽별 `used_hwpunit`·`overhead_hwpunit`(참고자료 첫 쪽 배너·제목 줄 높이)·`page_used_hwpunit`·`fill_percent`·`rows`·`split_risk`. 첫 쪽은 배너·제목 줄 높이만큼 가용 높이를 줄여 행을 배분하고 채움률에도 그 높이를 포함한다. 쪽별 채움 **90.0~100.0%**(넘침 0) + 마지막 대비표 쪽을 제외한 쪽의 잔여 높이 < 1,300 HWPUNIT(한 줄, 경계 조문 행이 쪼개지지 않음). `page_under_fill`·`page_overflow`·`boundary_row_split_risk` 0건 (차단). 대비표 쪽은 `pages_metrics`(본문 쪽 90~96%)와 분리 집계 |
+| `article_compare_table_records` | **규칙 30 (v7.0.6·보완)** | 대비표별 `in_reference`·`first_page_overhead_hwpunit`·`rows`·`header_h`·`page_count`·`page_used_hwpunit`·`page_total_used_hwpunit`·`page_fills`·`row_span` 기록(참고용) |
+| `underline_markup_ok` / `underline_markup_violations` / `underline_markup_violations_count` | **규칙 30 (v7.0.6)** | 본문·표 셀·`PrvText.txt`·`content.hpf`에 리터럴 `<u>`·`</u>`(또는 `&lt;u&gt;`) 0건 (`where`·`text`·`advice`, 차단) |
+| `all_v70_rules_ok` (= 호환 별칭 `all_v706_rules_ok`·`all_v692_rules_ok`·`all_v69_rules_ok`·`all_v68_rules_ok`·`all_v67_rules_ok`) | **전체 (v7.0.6)** | `all_v692_rules_ok` + `single_line_bullet_fill_ok` + `h2_quantified_ok` + `line_limit_ok` + `literal_markup_ok` + `mid_token_split_ok` + `paragraph_order_ok` + `table_cell_keep_word_ok` + `article_compare_ok` + `underline_markup_ok` 모두 충족 시 true (`--verify` 종료코드 0). `single_photo_shrink_warnings`는 경고성 지표로 판정에 미포함. **종료코드 0을 확인하기 전에는 제출 금지(최대 5회 수정·재실행)** |
 
 ---
 
 ## 부록. 버전 변경 이력
+
+### 0-000000000. v7.0.6 보완 요약 (신·구조문대비표 전용 양식 `article_compare` — 3열 병렬 대비표·변경 부분 밑줄 자동·제목 줄 자동 반복·쪽 배분 검증 + **참고자료(붙임) 배치 보완** — 2027-01-02)
+
+| 항목 | v7.0.5 | v7.0.6 |
+| --- | --- | --- |
+| **신·구조문대비표 양식** | 없음 — 대비표를 일반 요약표(`table`)로 만들어 현행·개정안을 셀 안에 욱여넣고 밑줄·개정 이유 병렬 배치 불가 | **`article_compare` 블록** 신설. 실제 신·구조문대비표식 3열 병렬(**현행 38% | 개정안 38% | 개정 이유 24%**, 열 폭 18,544·18,544·11,712 HWPUNIT). 조문은 `no`·`title`·`current`·`proposed`·`reason`, 조문 표제(`제4조(과징금 부과)`)는 두 칸 첫 줄에 굵게 |
+| **배치 원칙(보완)** | 대비표(`article_compare`)를 본문 블록으로 넣어 본문 쪽(3쪽) 뒤에 대비표 쪽이 이어짐 — 개정 보고서의 본문은 요약 위주가 아니라 대비표가 본문에 들어감 | **법령·시행령·시행규칙·조례·지침·규정·내규 등 조문 개정 문서**의 `article_compare`는 **참고자료(붙임) 섹션(`reference.blocks`)에만 배치**. 본문에는 추진 배경·개정 내용 요약표·핵심 변경점·시행 일정만 기재. 참고자료 배너(와 제목 줄) 높이를 첫 쪽 가용 높이에서 빼고 조문 행을 배분하며, 본문 배치·배너 없는 배치는 `article_compare_in_reference_ok=false`(종료코드 3)로 차단 |
+| **변경 부분 밑줄** | 수동 불가(HWPX 밑줄 charPr 없음) | 현행·개정안을 문단 → 어절 토큰 → 어구·숫자 부분 `difflib` 비교해 **달라진 부분 양쪽에 자동 밑줄**(`3,000만원`→`5,000만원`은 `3,000`·`5,000`, `14일`→`7일`은 `14`·`7`, `5종`→`8종`은 `5`·`8`). 전용 charPr **44·45(10pt)·46·47(12pt)** underline `BOTTOM` 런. 수기 `<u>…</u>`도 밑줄 런으로 변환, 리터럴 `<u>`·`**` 0건 |
+| **신설·삭제·변경 없음** | 없음 | `current` 없음/`<신 설>` → 현행 칸 `<신 설>`·개정안 전체 밑줄. `proposed` 없음/`<삭 제>` → 현행 전체 밑줄·개정안 칸 `<삭 제>`. 같으면 변경 없음(밑줄 없음). `status` 명시 허용 |
+| **쪽 넘김 제목 줄 반복** | 표 속성 3조건(`treatAsChar="0"`·`pageBreak="CELL" repeatHeader="1"`·헤더 셀 `header="1"`) 미적용(수동 안내만) | `article_compare`에 **3조건 모두 적용**. 대비표는 참고자료 배너·제목 줄 뒤 참고자료 쪽에서 시작해(명시 `page_break="1"`이면 새 쪽) **조문 행 단위로 쪽을 넘기고 헤더 행을 자동 반복**. 엔진이 행 높이(줄 수×130% 줄간격+320)를 계산해 쪽별 배분(`article_compare_pages`)·채움(90~100%, 첫 쪽은 배너·제목 줄 높이 포함)·경계 행 쪼개짐(`boundary_row_split_risk`) 검증 |
+| **일반 표 규칙 예외** | — | `article_compare`는 셀 3줄 금지·2줄 셀 불릿/내어쓰기·숫자 셀 1줄·자투리 줄 검증 예외. 글자 10~12pt·장평 80~90%·셀 `KEEP_WORD`·토큰 중간 절단 0·빈 셀 문단 1개는 유지 |
+| **자체검증** | `all_v70_rules_ok` | `article_compare_ok`(헤더/속성/열 폭/밑줄/행/**참고자료 배치**/쪽 채움)·`underline_markup_ok`를 `all_v70_rules_ok`에 포함(별칭 `all_v706_rules_ok`). `article_compare_in_reference_ok`·`article_compare_in_reference_violations` 추가. `--verify` 종료코드 0 전 제출 금지 유지 |
 
 ### 0-00000000. v7.0.5 보완 요약 (※ 주석 굵게·잔여 마크업 검사 + 표 셀 KEEP_WORD·토큰 중간 절단 검출 + 작성자 문단 XML 순서 + --verify 종료코드 0 제출 게이트 — 2026-12-29)
 

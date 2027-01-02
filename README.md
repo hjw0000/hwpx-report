@@ -1,8 +1,8 @@
-# 서울시 보고서 만들기 — HWPX 자동 생성·자체검증 스킬 (v7.0.5)
+# 서울시 보고서 만들기 — HWPX 자동 생성·자체검증 스킬 (v7.0.6)
 
 > **서울시 보고서 만들기 — AI에게 자료만 주고 "이 스킬로 서울시 보고서 만들어줘"라고 하면, 한컴오피스 한글에서 바로 열리는 `.hwpx` 보고서가 완성됩니다.** 서울시 표준 일반보고서 스타일의 작성 규칙 + 파이썬 생성·검증 엔진 + 양식 템플릿이 파일 1개에 모두 들어 있어요.
 
-[![서울시 보고서 만들기 v7.0.5](https://img.shields.io/badge/서울시%20보고서%20만들기-v7.0.5-2f6fed)](#-v705에서-달라진-점)
+[![서울시 보고서 만들기 v7.0.6](https://img.shields.io/badge/서울시%20보고서%20만들기-v7.0.6-2f6fed)](#-v706에서-달라진-점)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ---
@@ -23,7 +23,7 @@
 
 ## 🚀 사용 방법
 
-1. `SKILL_hwpx_report_v7.0.5.md` 파일 **1개만** AI 대화창에 첨부합니다.
+1. `SKILL_hwpx_report_v7.0.6.md` 파일 **1개만** AI 대화창에 첨부합니다.
 2. 보고서 자료(PDF, 텍스트, 기사, 회의 메모 등)를 함께 올리고 이렇게 요청합니다.
    > "이 스킬로 서울시 보고서 만들어줘 — 서울시 표준 일반보고서 스타일 HWPX로"
 3. AI가 만들고 스스로 검증까지 마친 `.hwpx` 파일을 내려받아 한컴오피스 한글에서 열면 끝!
@@ -31,6 +31,17 @@
 > 파일 하나에 규칙·엔진·양식이 모두 들어 있어서 설치할 것도, 여러 파일을 올릴 필요도 없습니다.
 
 ---
+
+## 🆕 v7.0.6에서 달라진 점 (신·구조문대비표 `article_compare` + 조문 개정 문서 참고자료 배치 — 2027-01-02)
+
+| 항목 | 내용 |
+| --- | --- |
+| **신·구조문대비표 전용 양식 `article_compare`** | 법령·시행령·시행규칙·조례·지침·규정·내규 등 **조문을 개정하는 문서**의 신·구조문대비표를 3열 병렬 대비표(**현행 38% | 개정안 38% | 개정 이유 24%**, 열 폭 18,544·18,544·11,712 HWPUNIT)로 생성합니다. 조문은 `{"no": "제4조", "title": "과징금 부과", "current": "① …", "proposed": "① …", "reason": "개정 이유"}`로 쓰고, 조문 표제(`제4조(과징금 부과)`)는 두 칸 첫 줄에 굵게 표시합니다. |
+| **본문 요약 · 참고자료(붙임) 대비표** | 본문(`blocks`)에는 추진 배경·개정 내용 요약(핵심 변경점·수치/기준 변화 요약표·시행 일정)만 간결하게 기재하고, `article_compare`는 **참고자료 섹션(`reference.blocks`)**에만 배치합니다. `reference.title`(예: `신·구조문대비표(안)`) 배너 아래에서 시작하며, 엔진은 배너·제목 줄이 차지한 높이를 뺀 첫 쪽 가용 높이로 조문 행을 배분합니다. 본문 배치나 배너 없는 배치(`hide_banner`)는 `article_compare_in_reference_ok=false`(종료코드 3)로 **차단**합니다. |
+| **변경 부분 밑줄 자동 표시** | 현행·개정안을 문단 → 어절 토큰 → 어구·숫자 부분 순으로 `difflib` 비교해 달라진 부분을 **양쪽 칸 모두에 자동 밑줄**로 그립니다(`3,000만원`→`5,000만원`은 `3,000`·`5,000`, `14일`→`7일`은 `14`·`7`). 신설(`current` null/`<신 설>`)은 `<신 설>` 표기와 개정안 전체 밑줄, 삭제(`proposed` null/`<삭 제>`)는 `<삭 제>` 표기와 현행 전체 밑줄, 양쪽이 같으면 밑줄 없음입니다. 수기 `<u>…</u>`도 밑줄 런으로 변환하며 리터럴 `<u>`·`</u>`·`**`는 남지 않습니다. |
+| **쪽 넘김 제목 줄 자동 반복** | 대비표 표에 `treatAsChar="0"`(글자처럼 취급 해제)·`pageBreak="CELL"`·`repeatHeader="1"`과 헤더 셀 `header="1"`을 모두 적용해 **조문 행 단위로 다음 쪽에 이어지고 쪽마다 헤더 행이 자동 반복**됩니다. |
+| **대비표 쪽별 채움 검증 `article_compare_ok`** | 대비표가 차지하는 쪽은 본문 채움 검증과 분리해 `article_compare_pages`(쪽별 `used_hwpunit`·`overhead_hwpunit`·`fill_percent`·`rows`·`split_risk`)로 기록하고 **쪽별 90~100%**·마지막 쪽을 제외한 쪽의 잔여 < 한 줄(1,300 HWPUNIT)을 검증합니다. `article_compare_ok`·`article_compare_in_reference_ok`·`underline_markup_ok`는 모두 `all_v70_rules_ok`(종료코드 0 기준) **차단 항목**입니다. |
+| **하위 호환** | 기존 보고서 스펙·검증 키·채움률·사진틀·표 서식 규칙은 v7.0.5 그대로입니다. `article_compare`가 없는 문서는 `article_compare_ok=true`로 통과합니다. |
 
 ## 🆕 v7.0.5에서 달라진 점 (※ 주석 굵게·표 셀 KEEP_WORD·잔여 마크업 검사·작성자 문단 순서·제출 게이트 — 2026-12-29)
 
@@ -105,7 +116,7 @@
 - **표 서식:** 셀 10~12pt · 장평 80~90%, 2줄 셀은 좌측 정렬 + `· ` 불릿, 숫자 셀은 한 줄 고정.
 - **간격·줄간격:** 페이지별 줄간격 190~230%(페이지 간 편차 20%p 이내), `□` 위 간격 5~13pt.
 - **보안등급 '높음' 호환 OWPML 패키징:** `mimetype` 무압축 저장, 미리보기 이미지 제거, `CaretPosition` 초기화, XML 무결성 보장.
-- **자동 자체검증(`--verify`):** 생성 직후 `.hwpx`를 다시 열어 핵심 규칙을 검증합니다. 모두 통과하면 `all_v70_rules_ok = true` · 종료코드 `0`, 미충족 시 종료코드 `3`. **종료코드 `0`(페이지 채움 94% · 자투리 줄 0 · 리터럴 `**` 잔여 0)을 확인하기 전에는 제출하지 말고, 미통과 시 최대 5회 수정·재실행합니다.**
+- **자동 자체검증(`--verify`):** 생성 직후 `.hwpx`를 다시 열어 핵심 규칙을 검증합니다. 모두 통과하면 `all_v70_rules_ok = true` · 종료코드 `0`, 미충족 시 종료코드 `3`. **종료코드 `0`(페이지 채움 94% · 자투리 줄 0 · 리터럴 `**` 잔여 0 · `article_compare_ok`)을 확인하기 전에는 제출하지 말고, 미통과 시 최대 5회 수정·재실행합니다.**
 
 ---
 
@@ -121,10 +132,10 @@
 
 | 파일 | 설명 |
 | --- | --- |
-| [`SKILL_hwpx_report_v7.0.5.md`](SKILL_hwpx_report_v7.0.5.md) | **올인원 스킬 단일 파일** — 작성 규칙 + 파이썬 생성·검증 엔진 + 일반보고서 양식 템플릿(Base64) |
-| [`SKILL_hwpx_report_v7.0.5.zip`](SKILL_hwpx_report_v7.0.5.zip) | 스킬 파일 + README + LICENSE 묶음 (릴리스 자산과 동일) |
-| [`index.html`](index.html) | **브라우저 변환기** (GitHub Pages에 그대로 게시) — 릴리스 자산 `hwpx_converter_v7.0.5.html`과 동일한 파일 |
-| [`prompt_free_ai_v7.0.5.md`](prompt_free_ai_v7.0.5.md) | 파이썬 실행이 꺼진 환경에서 서울시 보고서 JSON 스펙을 받기 위한 프롬프트 |
+| [`SKILL_hwpx_report_v7.0.6.md`](SKILL_hwpx_report_v7.0.6.md) | **올인원 스킬 단일 파일** — 작성 규칙 + 파이썬 생성·검증 엔진 + 일반보고서 양식 템플릿(Base64) |
+| [`SKILL_hwpx_report_v7.0.6.zip`](SKILL_hwpx_report_v7.0.6.zip) | 스킬 파일 + README + LICENSE 묶음 (릴리스 자산과 동일) |
+| [`index.html`](index.html) | **브라우저 변환기** (GitHub Pages에 그대로 게시) — 릴리스 자산 `hwpx_converter_v7.0.6.html`과 동일한 파일 |
+| [`prompt_free_ai_v7.0.6.md`](prompt_free_ai_v7.0.6.md) | 파이썬 실행이 꺼진 환경에서 서울시 보고서 JSON 스펙을 받기 위한 프롬프트 |
 | `README.md` | 지금 보고 있는 소개 문서 |
 | [`LICENSE`](LICENSE) | MIT License |
 
@@ -134,17 +145,17 @@
 
 | 자산 | 설명 |
 | --- | --- |
-| `SKILL_hwpx_report_v7.0.5.md` | 올인원 스킬 단일 파일 (사용 방법 1에서 첨부하는 파일) |
-| `SKILL_hwpx_report_v7.0.5.zip` | 스킬 파일 + README + LICENSE 묶음 |
-| `hwpx_converter_v7.0.5.html` | 브라우저 변환기 단일 HTML (내려받아 더블클릭해도 열림, 인터넷 필요) |
-| `prompt_free_ai_v7.0.5.md` | 서울시 보고서 만들기용 JSON 생성 프롬프트 |
+| `SKILL_hwpx_report_v7.0.6.md` | 올인원 스킬 단일 파일 (사용 방법 1에서 첨부하는 파일) |
+| `SKILL_hwpx_report_v7.0.6.zip` | 스킬 파일 + README + LICENSE 묶음 |
+| `hwpx_converter_v7.0.6.html` | 브라우저 변환기 단일 HTML (내려받아 더블클릭해도 열림, 인터넷 필요) |
+| `prompt_free_ai_v7.0.6.md` | 서울시 보고서 만들기용 JSON 생성 프롬프트 |
 
 ---
 
 ## ❓ 자주 묻는 질문 (FAQ)
 
 **Q. 대화창에서 "파이썬 실행이 비활성화됐어요"라고 떠요.**
-A. 맨 아래 브라우저 변환기를 쓰면 같은 v7.0.5 엔진이 내 브라우저 안(Pyodide)에서 돌아갑니다. `📋 프롬프트 복사` → AI에서는 JSON만 받기 → 변환기에 붙여 넣고 `HWPX 생성 · 자체검증`.
+A. 맨 아래 브라우저 변환기를 쓰면 같은 v7.0.6 엔진이 내 브라우저 안(Pyodide)에서 돌아갑니다. `📋 프롬프트 복사` → AI에서는 JSON만 받기 → 변환기에 붙여 넣고 `HWPX 생성 · 자체검증`.
 
 **Q. 변환기가 처음에 몇 초 멈춘 것 같아요.**
 A. 최초 1회 Pyodide 엔진(약 10~15MB)을 내려받는 시간입니다. 인터넷 연결만 있으면 되고, 한 번 열어 둔 뒤에는 빨라집니다. 변환기는 100% 로컬에서 실행되며, 외부 통신은 Pyodide 엔진을 받아오는 공식 CDN 접속뿐입니다.
@@ -156,7 +167,7 @@ A. 그대로 입력창에 붙여 넣으면 됩니다. 코드블록 표시를 자
 A. 변환기의 **`샘플 JSON 넣기`** → **`HWPX 생성 · 자체검증`** 순서로 눌러 보세요. 가상의 예시 보고서가 만들어지고 `PASS`가 표시됩니다.
 
 **Q. 검증 결과가 `CHECK`로 나와요.**
-A. 채움률이 90~96% 범위를 벗어났거나, 1줄 `ㅇ`·`－` 항목이 85% 미만이거나, 2줄 문단의 2째 줄이 90%를 넘어 3줄 밀림 위험이 있거나, `ㅇ` 소제목에 계량 수치가 빠졌거나, 리터럴 `**` 마크업이 남았거나, 표 셀의 수치·약어 토큰이 중간에서 끊겼다는 뜻입니다. 상태 박스 아래 지표를 보고 **내용을 더 써서(내용 보강)** 채우거나 문구를 다듬은 뒤 다시 눌러 보세요. 장평·자간·글자 크기 조정이나 공백 채우기로 맞추면 안 됩니다. 통과(`PASS`·종료코드 0) 전에는 제출하지 말고, 미통과 시 최대 5회 수정·재실행하세요.
+A. 채움률이 90~96% 범위를 벗어났거나, 1줄 `ㅇ`·`－` 항목이 85% 미만이거나, 2줄 문단의 2째 줄이 90%를 넘어 3줄 밀림 위험이 있거나, `ㅇ` 소제목에 계량 수치가 빠졌거나, 리터럴 `**` 마크업이 남았거나, 표 셀의 수치·약어 토큰이 중간에서 끊겼거나, 신·구조문대비표(`article_compare`)의 3열 헤더·열 폭·밑줄·쪽 채움이나 참고자료(붙임) 배치가 규칙을 벗어났다는 뜻입니다. 상태 박스 아래 지표를 보고 **내용을 더 써서(내용 보강)** 채우거나 문구를 다듬은 뒤 다시 눌러 보세요. 장평·자간·글자 크기 조정이나 공백 채우기로 맞추면 안 됩니다. 통과(`PASS`·종료코드 0) 전에는 제출하지 말고, 미통과 시 최대 5회 수정·재실행하세요.
 
 **Q. 차트(도표)도 그려 주나요?**
 A. 기본은 표(Table)입니다. 도표(차트·그래프)는 채팅에서 "차트도 넣어줘"처럼 **따로 요청했을 때만** 작성합니다.
@@ -173,7 +184,7 @@ A. 한컴오피스 한글(한글 2014 이상 OWPML 지원 버전)에서 바로 �
 ```python
 import re, base64, json
 
-md = open("SKILL_hwpx_report_v7.0.5.md", encoding="utf-8").read()
+md = open("SKILL_hwpx_report_v7.0.6.md", encoding="utf-8").read()
 py_code = re.search(r"<!-- EMBED_PY_START -->\n```python\n(.*?)\n```\n<!-- EMBED_PY_END -->", md, re.S).group(1)
 tpl_b64 = re.search(r"<!-- EMBED_TPL_START -->\n```text\n(.*?)\n```\n<!-- EMBED_TPL_END -->", md, re.S).group(1)
 
@@ -193,6 +204,9 @@ print("literal_markup_violations =", sv.get("literal_markup_violations_count"))
 print("mid_token_split_violations =", sv.get("mid_token_split_violations_count"))
 print("table_cell_keep_word_ok =", sv.get("table_cell_keep_word_ok"))
 print("paragraph_order_ok =", sv.get("paragraph_order_ok"))
+print("article_compare_ok =", sv.get("article_compare_ok"), "| in_reference_ok =", sv.get("article_compare_in_reference_ok"))
+print("article_compare_page_fills =", sv.get("article_compare_page_fills"))
+print("underline_markup_ok =", sv.get("underline_markup_ok"))
 print("body_fills =", [p["fill_percent"] for p in sv["body_pages"]])
 ```
 
@@ -212,4 +226,4 @@ python3 hwpx_report_generator.py --verify 결과보고서.hwpx
 
 ---
 
-> 💡 파이썬 실행이 되지 않는 환경이라면 브라우저 변환기에서 바로 만들 수 있어요 — https://hjw0000.github.io/hwpx-report/ (`prompt_free_ai_v7.0.5.md` 함께 사용)
+> 💡 파이썬 실행이 되지 않는 환경이라면 브라우저 변환기에서 바로 만들 수 있어요 — https://hjw0000.github.io/hwpx-report/ (`prompt_free_ai_v7.0.6.md` 함께 사용)
